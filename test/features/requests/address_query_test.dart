@@ -13,9 +13,7 @@ void main() {
     );
     expect(
       addressQuery('Malabata, Tanger', 'Tanger'),
-      'Malabata, Tanger, Maroc'
-          .replaceFirst(', Tanger, Maroc', ', Maroc')
-          .replaceFirst('Malabata, Maroc', 'Malabata, Tanger, Maroc'),
+      'Malabata, Tanger, Maroc',
     );
     expect(addressQuery('Rue Talaa, Fès', 'Fès'), 'Rue Talaa, Fès, Maroc');
     expect(addressQuery('Rue Talaa, Fes', 'Fès'), 'Rue Talaa, Fes, Maroc');
