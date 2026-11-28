@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Règles de sécurité Firestore — version de l'étape 2 (profils uniquement).
+// Règles de sécurité Firestore — version de l'étape 3 (profils + demandes).
 // Elles seront complétées à l'étape 9 (demandes, offres, avis, admin).
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -59,6 +59,63 @@ service cloud.firestore {
       allow update: if isSelf(uid)
         && !request.resource.data.diff(resource.data).affectedKeys()
              .hasAny(['status', 'verified', 'rating', 'ratingCount', 'jobsCount']);
+
+      allow delete: if false;
+    }
+
+    // ---------- requests/{requestId} ----------
+    // Un client ne lit et ne modifie que ses propres demandes.
+    // (Les règles des artisans et des offres arrivent aux étapes 4 et 5.)
+    match /requests/{requestId} {
+      function validWhen(w) {
+        return w == 'now' || w == 'today'
+          || (w is map && w.keys().hasOnly(['scheduledAt'])
+              && w.scheduledAt is timestamp
+              && w.scheduledAt > request.time);
+      }
+
+      allow read: if signedIn() && resource.data.clientId == request.auth.uid;
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+             'clientId', 'trade', 'description', 'photos', 'voiceUrl',
+             'address', 'location', 'when', 'clientPrice', 'status',
+             'assignedArtisanId', 'acceptedOfferId', 'startCode',
+             'createdAt', 'expiresAt'])
+        && request.resource.data.clientId == request.auth.uid
+        && request.resource.data.trade in ['plomberie', 'electricite',
+             'peinture', 'menuiserie', 'climatisation', 'serrurerie']
+        && request.resource.data.description is string
+        && request.resource.data.description.size() >= 10
+        && request.resource.data.description.size() <= 500
+        && request.resource.data.address is string
+        && request.resource.data.address.size() >= 5
+        && request.resource.data.address.size() <= 200
+        && request.resource.data.location.lat is number
+        && request.resource.data.location.lng is number
+        && request.resource.data.location.geohash is string
+        && validWhen(request.resource.data.when)
+        // Prix : absent ou nombre positif.
+        && (request.resource.data.clientPrice == null
+            || (request.resource.data.clientPrice is number
+                && request.resource.data.clientPrice > 0
+                && request.resource.data.clientPrice <= 100000))
+        && request.resource.data.status == 'open'
+        && request.resource.data.assignedArtisanId == null
+        && request.resource.data.acceptedOfferId == null
+        && request.resource.data.startCode == null
+        && request.resource.data.photos.size() == 0
+        && request.resource.data.createdAt == request.time
+        // Ouverte 15 minutes (petite marge pour l'horloge du téléphone).
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt < request.time + duration.value(20, 'm');
+
+      // Le client peut seulement annuler une demande encore ouverte.
+      allow update: if signedIn()
+        && resource.data.clientId == request.auth.uid
+        && resource.data.status == 'open'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status == 'cancelled';
 
       allow delete: if false;
     }

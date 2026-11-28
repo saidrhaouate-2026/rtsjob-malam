@@ -547,6 +547,300 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Bonjour {name}'**
   String helloName(String name);
+
+  /// No description provided for @newRequestTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle demande'**
+  String get newRequestTitle;
+
+  /// No description provided for @tradeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Métier'**
+  String get tradeLabel;
+
+  /// No description provided for @descriptionLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décrivez le problème'**
+  String get descriptionLabel;
+
+  /// No description provided for @descriptionHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. : fuite sous l\'évier de la cuisine, l\'eau coule sans arrêt.'**
+  String get descriptionHint;
+
+  /// No description provided for @descriptionInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décrivez le problème (au moins 10 caractères).'**
+  String get descriptionInvalid;
+
+  /// No description provided for @addPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo'**
+  String get addPhoto;
+
+  /// No description provided for @addVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message vocal'**
+  String get addVoice;
+
+  /// No description provided for @mediaComingSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos et message vocal : bientôt disponibles.'**
+  String get mediaComingSoon;
+
+  /// No description provided for @addressLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse de l\'intervention'**
+  String get addressLabel;
+
+  /// No description provided for @addressHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rue, numéro, quartier'**
+  String get addressHint;
+
+  /// No description provided for @addressInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez l\'adresse de l\'intervention.'**
+  String get addressInvalid;
+
+  /// No description provided for @useMyLocation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utiliser ma position'**
+  String get useMyLocation;
+
+  /// No description provided for @locationServiceDisabled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activez la localisation (GPS) de votre téléphone.'**
+  String get locationServiceDisabled;
+
+  /// No description provided for @locationPermissionDenied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisez Mâlem à accéder à votre position dans les réglages du téléphone.'**
+  String get locationPermissionDenied;
+
+  /// No description provided for @locationUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position introuvable. Tapez l\'adresse à la main.'**
+  String get locationUnavailable;
+
+  /// No description provided for @addressNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse introuvable. Précisez-la ou utilisez votre position.'**
+  String get addressNotFound;
+
+  /// No description provided for @locationFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position trouvée'**
+  String get locationFound;
+
+  /// No description provided for @whenLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quand ?'**
+  String get whenLabel;
+
+  /// No description provided for @whenNow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maintenant'**
+  String get whenNow;
+
+  /// No description provided for @whenToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aujourd\'hui'**
+  String get whenToday;
+
+  /// No description provided for @whenSchedule.
+  ///
+  /// In fr, this message translates to:
+  /// **'Planifier'**
+  String get whenSchedule;
+
+  /// No description provided for @scheduleInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez une date dans le futur (au moins 30 minutes).'**
+  String get scheduleInvalid;
+
+  /// No description provided for @priceLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre prix (facultatif)'**
+  String get priceLabel;
+
+  /// No description provided for @priceHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. : 150'**
+  String get priceHint;
+
+  /// No description provided for @priceInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez un prix entre 10 et 100 000 DH.'**
+  String get priceInvalid;
+
+  /// No description provided for @priceNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Laissez vide pour recevoir des propositions. Main-d\'œuvre uniquement, paiement en espèces ; les pièces sont à part.'**
+  String get priceNote;
+
+  /// No description provided for @currencyDh.
+  ///
+  /// In fr, this message translates to:
+  /// **'DH'**
+  String get currencyDh;
+
+  /// No description provided for @sendRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer la demande'**
+  String get sendRequest;
+
+  /// No description provided for @requestSendError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'envoyer la demande. Vérifiez votre connexion et réessayez.'**
+  String get requestSendError;
+
+  /// No description provided for @requestSentTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre demande'**
+  String get requestSentTitle;
+
+  /// No description provided for @waitingOffers.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente des offres des artisans…'**
+  String get waitingOffers;
+
+  /// No description provided for @offersOpenFor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offres possibles encore {time}'**
+  String offersOpenFor(String time);
+
+  /// No description provided for @requestExpired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Délai terminé'**
+  String get requestExpired;
+
+  /// No description provided for @requestExpiredHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le délai de 15 minutes pour recevoir des offres est terminé.'**
+  String get requestExpiredHint;
+
+  /// No description provided for @offersAppearHere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les offres des artisans s\'afficheront ici.'**
+  String get offersAppearHere;
+
+  /// No description provided for @cancelRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la demande'**
+  String get cancelRequest;
+
+  /// No description provided for @cancelConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler cette demande ?'**
+  String get cancelConfirm;
+
+  /// No description provided for @cancelConfirmYes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, annuler'**
+  String get cancelConfirmYes;
+
+  /// No description provided for @keepRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non, garder'**
+  String get keepRequest;
+
+  /// No description provided for @requestCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande annulée'**
+  String get requestCancelled;
+
+  /// No description provided for @noPriceProposed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de prix proposé'**
+  String get noPriceProposed;
+
+  /// No description provided for @statusOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente d\'offres'**
+  String get statusOpen;
+
+  /// No description provided for @statusAssigned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Artisan choisi'**
+  String get statusAssigned;
+
+  /// No description provided for @statusOnTheWay.
+  ///
+  /// In fr, this message translates to:
+  /// **'En route'**
+  String get statusOnTheWay;
+
+  /// No description provided for @statusOnSite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur place'**
+  String get statusOnSite;
+
+  /// No description provided for @statusDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminée'**
+  String get statusDone;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulée'**
+  String get statusCancelled;
+
+  /// No description provided for @requestNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande introuvable.'**
+  String get requestNotFound;
+
+  /// No description provided for @proposedPrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix proposé'**
+  String get proposedPrice;
 }
 
 class _AppLocalizationsDelegate

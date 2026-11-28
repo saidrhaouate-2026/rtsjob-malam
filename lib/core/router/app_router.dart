@@ -11,6 +11,9 @@ import '../../features/client/home/presentation/client_home_screen.dart';
 import '../../features/profile/presentation/profile_form_screen.dart';
 import '../../features/profile/presentation/profile_providers.dart';
 import '../../features/profile/presentation/role_screen.dart';
+import '../../features/requests/presentation/new_request_screen.dart';
+import '../../features/requests/presentation/request_status_screen.dart';
+import '../../features/trades/domain/trade.dart';
 import '../settings/app_settings.dart';
 import 'session_redirect.dart';
 
@@ -56,6 +59,20 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.clientHome,
         builder: (_, _) => const ClientHomeScreen(),
+        routes: [
+          GoRoute(
+            path: 'new',
+            builder: (_, state) => NewRequestScreen(
+              initialTrade: Trade.fromId(state.uri.queryParameters['trade']),
+              urgent: state.uri.queryParameters['urgent'] == '1',
+            ),
+          ),
+          GoRoute(
+            path: 'request/:id',
+            builder: (_, state) =>
+                RequestStatusScreen(requestId: state.pathParameters['id']!),
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.artisanRequests,

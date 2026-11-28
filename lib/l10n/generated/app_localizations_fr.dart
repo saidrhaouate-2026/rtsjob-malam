@@ -247,4 +247,164 @@ class AppLocalizationsFr extends AppLocalizations {
   String helloName(String name) {
     return 'Bonjour $name';
   }
+
+  @override
+  String get newRequestTitle => 'Nouvelle demande';
+
+  @override
+  String get tradeLabel => 'Métier';
+
+  @override
+  String get descriptionLabel => 'Décrivez le problème';
+
+  @override
+  String get descriptionHint =>
+      'Ex. : fuite sous l\'évier de la cuisine, l\'eau coule sans arrêt.';
+
+  @override
+  String get descriptionInvalid =>
+      'Décrivez le problème (au moins 10 caractères).';
+
+  @override
+  String get addPhoto => 'Photo';
+
+  @override
+  String get addVoice => 'Message vocal';
+
+  @override
+  String get mediaComingSoon =>
+      'Photos et message vocal : bientôt disponibles.';
+
+  @override
+  String get addressLabel => 'Adresse de l\'intervention';
+
+  @override
+  String get addressHint => 'Rue, numéro, quartier';
+
+  @override
+  String get addressInvalid => 'Entrez l\'adresse de l\'intervention.';
+
+  @override
+  String get useMyLocation => 'Utiliser ma position';
+
+  @override
+  String get locationServiceDisabled =>
+      'Activez la localisation (GPS) de votre téléphone.';
+
+  @override
+  String get locationPermissionDenied =>
+      'Autorisez Mâlem à accéder à votre position dans les réglages du téléphone.';
+
+  @override
+  String get locationUnavailable =>
+      'Position introuvable. Tapez l\'adresse à la main.';
+
+  @override
+  String get addressNotFound =>
+      'Adresse introuvable. Précisez-la ou utilisez votre position.';
+
+  @override
+  String get locationFound => 'Position trouvée';
+
+  @override
+  String get whenLabel => 'Quand ?';
+
+  @override
+  String get whenNow => 'Maintenant';
+
+  @override
+  String get whenToday => 'Aujourd\'hui';
+
+  @override
+  String get whenSchedule => 'Planifier';
+
+  @override
+  String get scheduleInvalid =>
+      'Choisissez une date dans le futur (au moins 30 minutes).';
+
+  @override
+  String get priceLabel => 'Votre prix (facultatif)';
+
+  @override
+  String get priceHint => 'Ex. : 150';
+
+  @override
+  String get priceInvalid => 'Entrez un prix entre 10 et 100 000 DH.';
+
+  @override
+  String get priceNote =>
+      'Laissez vide pour recevoir des propositions. Main-d\'œuvre uniquement, paiement en espèces ; les pièces sont à part.';
+
+  @override
+  String get currencyDh => 'DH';
+
+  @override
+  String get sendRequest => 'Envoyer la demande';
+
+  @override
+  String get requestSendError =>
+      'Impossible d\'envoyer la demande. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get requestSentTitle => 'Votre demande';
+
+  @override
+  String get waitingOffers => 'En attente des offres des artisans…';
+
+  @override
+  String offersOpenFor(String time) {
+    return 'Offres possibles encore $time';
+  }
+
+  @override
+  String get requestExpired => 'Délai terminé';
+
+  @override
+  String get requestExpiredHint =>
+      'Le délai de 15 minutes pour recevoir des offres est terminé.';
+
+  @override
+  String get offersAppearHere => 'Les offres des artisans s\'afficheront ici.';
+
+  @override
+  String get cancelRequest => 'Annuler la demande';
+
+  @override
+  String get cancelConfirm => 'Annuler cette demande ?';
+
+  @override
+  String get cancelConfirmYes => 'Oui, annuler';
+
+  @override
+  String get keepRequest => 'Non, garder';
+
+  @override
+  String get requestCancelled => 'Demande annulée';
+
+  @override
+  String get noPriceProposed => 'Pas de prix proposé';
+
+  @override
+  String get statusOpen => 'En attente d\'offres';
+
+  @override
+  String get statusAssigned => 'Artisan choisi';
+
+  @override
+  String get statusOnTheWay => 'En route';
+
+  @override
+  String get statusOnSite => 'Sur place';
+
+  @override
+  String get statusDone => 'Terminée';
+
+  @override
+  String get statusCancelled => 'Annulée';
+
+  @override
+  String get requestNotFound => 'Demande introuvable.';
+
+  @override
+  String get proposedPrice => 'Prix proposé';
 }

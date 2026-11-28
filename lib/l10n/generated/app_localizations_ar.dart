@@ -243,4 +243,158 @@ class AppLocalizationsAr extends AppLocalizations {
   String helloName(String name) {
     return 'مرحبا $name';
   }
+
+  @override
+  String get newRequestTitle => 'طلب جديد';
+
+  @override
+  String get tradeLabel => 'الحرفة';
+
+  @override
+  String get descriptionLabel => 'صف المشكل';
+
+  @override
+  String get descriptionHint =>
+      'مثال: تسرب تحت مغسلة المطبخ، الماء يسيل بدون توقف.';
+
+  @override
+  String get descriptionInvalid => 'صف المشكل (10 أحرف على الأقل).';
+
+  @override
+  String get addPhoto => 'صورة';
+
+  @override
+  String get addVoice => 'رسالة صوتية';
+
+  @override
+  String get mediaComingSoon => 'الصور والرسائل الصوتية: قريبا.';
+
+  @override
+  String get addressLabel => 'عنوان التدخل';
+
+  @override
+  String get addressHint => 'الشارع، الرقم، الحي';
+
+  @override
+  String get addressInvalid => 'أدخل عنوان التدخل.';
+
+  @override
+  String get useMyLocation => 'استعمل موقعي';
+
+  @override
+  String get locationServiceDisabled => 'شغل تحديد الموقع (GPS) في هاتفك.';
+
+  @override
+  String get locationPermissionDenied =>
+      'اسمح لمعلم بالوصول إلى موقعك في إعدادات الهاتف.';
+
+  @override
+  String get locationUnavailable => 'تعذر تحديد الموقع. اكتب العنوان يدويا.';
+
+  @override
+  String get addressNotFound => 'العنوان غير موجود. وضحه أكثر أو استعمل موقعك.';
+
+  @override
+  String get locationFound => 'تم تحديد الموقع';
+
+  @override
+  String get whenLabel => 'متى؟';
+
+  @override
+  String get whenNow => 'الآن';
+
+  @override
+  String get whenToday => 'اليوم';
+
+  @override
+  String get whenSchedule => 'حدد موعدا';
+
+  @override
+  String get scheduleInvalid =>
+      'اختر موعدا في المستقبل (بعد 30 دقيقة على الأقل).';
+
+  @override
+  String get priceLabel => 'ثمنك (اختياري)';
+
+  @override
+  String get priceHint => 'مثال: 150';
+
+  @override
+  String get priceInvalid => 'أدخل ثمنا بين 10 و100000 درهم.';
+
+  @override
+  String get priceNote =>
+      'اتركه فارغا لتتوصل باقتراحات. اليد العاملة فقط، الأداء نقدا؛ قطع الغيار على حدة.';
+
+  @override
+  String get currencyDh => 'درهم';
+
+  @override
+  String get sendRequest => 'أرسل الطلب';
+
+  @override
+  String get requestSendError =>
+      'تعذر إرسال الطلب. تحقق من اتصالك وأعد المحاولة.';
+
+  @override
+  String get requestSentTitle => 'طلبك';
+
+  @override
+  String get waitingOffers => 'في انتظار عروض الحرفيين…';
+
+  @override
+  String offersOpenFor(String time) {
+    return 'العروض ممكنة لمدة $time';
+  }
+
+  @override
+  String get requestExpired => 'انتهت المدة';
+
+  @override
+  String get requestExpiredHint => 'انتهت مدة 15 دقيقة لتلقي العروض.';
+
+  @override
+  String get offersAppearHere => 'ستظهر عروض الحرفيين هنا.';
+
+  @override
+  String get cancelRequest => 'إلغاء الطلب';
+
+  @override
+  String get cancelConfirm => 'إلغاء هذا الطلب؟';
+
+  @override
+  String get cancelConfirmYes => 'نعم، ألغ';
+
+  @override
+  String get keepRequest => 'لا، احتفظ به';
+
+  @override
+  String get requestCancelled => 'تم إلغاء الطلب';
+
+  @override
+  String get noPriceProposed => 'بدون ثمن مقترح';
+
+  @override
+  String get statusOpen => 'في انتظار العروض';
+
+  @override
+  String get statusAssigned => 'تم اختيار الحرفي';
+
+  @override
+  String get statusOnTheWay => 'في الطريق';
+
+  @override
+  String get statusOnSite => 'في عين المكان';
+
+  @override
+  String get statusDone => 'منتهي';
+
+  @override
+  String get statusCancelled => 'ملغى';
+
+  @override
+  String get requestNotFound => 'الطلب غير موجود.';
+
+  @override
+  String get proposedPrice => 'الثمن المقترح';
 }

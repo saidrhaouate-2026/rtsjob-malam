@@ -9,9 +9,12 @@ import '../../../profile/presentation/profile_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/widgets/language_sheet.dart';
+import '../../../requests/domain/service_request.dart';
+import '../../../requests/presentation/request_providers.dart';
+import '../../../requests/presentation/request_widgets.dart';
 import '../../../trades/domain/trade.dart';
 
-/// Accueil client (écran 1). Les actions seront branchées à l'étape 3.
+/// Accueil client (écran 1).
 class ClientHomeScreen extends ConsumerWidget {
   const ClientHomeScreen({super.key});
 
@@ -100,33 +103,21 @@ class ClientHomeScreen extends ConsumerWidget {
             childAspectRatio: 0.95,
             children: [
               for (final trade in Trade.values)
-                _TradeTile(trade: trade, onTap: comingSoon),
+                _TradeTile(
+                  trade: trade,
+                  onTap: () =>
+                      context.push(AppRoutes.newRequest(trade: trade.id)),
+                ),
             ],
           ),
           const SizedBox(height: 16),
-          _UrgentCard(onTap: comingSoon),
+          _UrgentCard(
+            onTap: () => context.push(AppRoutes.newRequest(urgent: true)),
+          ),
           const SizedBox(height: 24),
           Text(l10n.lastRequest, style: text.titleMedium),
           const SizedBox(height: 10),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Icon(Icons.inbox_outlined, color: colors.onSurfaceVariant),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      l10n.noRequestYet,
-                      style: text.bodyMedium?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+          const _LastRequestCard(),
         ],
       ),
     );
@@ -219,6 +210,86 @@ class _UrgentCard extends StatelessWidget {
                 ),
               ),
               Icon(Icons.arrow_forward_ios, size: 16, color: colors.onPrimary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Dernière demande du client, ou message « pas encore de demande ».
+class _LastRequestCard extends ConsumerWidget {
+  const _LastRequestCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+    final ServiceRequest? request = ref.watch(latestRequestProvider).value;
+
+    if (request == null) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Icon(Icons.inbox_outlined, color: colors.onSurfaceVariant),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  l10n.noRequestYet,
+                  style: text.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Card(
+      key: const Key('last-request'),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push(AppRoutes.clientRequest(request.id)),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: colors.primary.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
+                ),
+                child: Icon(request.trade.icon, color: colors.primary),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(request.trade.label(l10n), style: text.titleMedium),
+                    const SizedBox(height: 2),
+                    Text(
+                      request.description,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    StatusChip(request.status),
+                  ],
+                ),
+              ),
+              const Icon(Icons.arrow_forward_ios, size: 16),
             ],
           ),
         ),

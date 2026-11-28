@@ -102,5 +102,61 @@
         "type": "String"
       }
     }
+  },
+  "newRequestTitle": "Nouvelle demande",
+  "tradeLabel": "Métier",
+  "descriptionLabel": "Décrivez le problème",
+  "descriptionHint": "Ex. : fuite sous l'évier de la cuisine, l'eau coule sans arrêt.",
+  "descriptionInvalid": "Décrivez le problème (au moins 10 caractères).",
+  "addPhoto": "Photo",
+  "addVoice": "Message vocal",
+  "mediaComingSoon": "Photos et message vocal : bientôt disponibles.",
+  "addressLabel": "Adresse de l'intervention",
+  "addressHint": "Rue, numéro, quartier",
+  "addressInvalid": "Entrez l'adresse de l'intervention.",
+  "useMyLocation": "Utiliser ma position",
+  "locationServiceDisabled": "Activez la localisation (GPS) de votre téléphone.",
+  "locationPermissionDenied": "Autorisez Mâlem à accéder à votre position dans les réglages du téléphone.",
+  "locationUnavailable": "Position introuvable. Tapez l'adresse à la main.",
+  "addressNotFound": "Adresse introuvable. Précisez-la ou utilisez votre position.",
+  "locationFound": "Position trouvée",
+  "whenLabel": "Quand ?",
+  "whenNow": "Maintenant",
+  "whenToday": "Aujourd'hui",
+  "whenSchedule": "Planifier",
+  "scheduleInvalid": "Choisissez une date dans le futur (au moins 30 minutes).",
+  "priceLabel": "Votre prix (facultatif)",
+  "priceHint": "Ex. : 150",
+  "priceInvalid": "Entrez un prix entre 10 et 100 000 DH.",
+  "priceNote": "Laissez vide pour recevoir des propositions. Main-d'œuvre uniquement, paiement en espèces ; les pièces sont à part.",
+  "currencyDh": "DH",
+  "sendRequest": "Envoyer la demande",
+  "requestSendError": "Impossible d'envoyer la demande. Vérifiez votre connexion et réessayez.",
+  "requestSentTitle": "Votre demande",
+  "waitingOffers": "En attente des offres des artisans…",
+  "offersOpenFor": "Offres possibles encore {time}",
+  "requestExpired": "Délai terminé",
+  "requestExpiredHint": "Le délai de 15 minutes pour recevoir des offres est terminé.",
+  "offersAppearHere": "Les offres des artisans s'afficheront ici.",
+  "cancelRequest": "Annuler la demande",
+  "cancelConfirm": "Annuler cette demande ?",
+  "cancelConfirmYes": "Oui, annuler",
+  "keepRequest": "Non, garder",
+  "requestCancelled": "Demande annulée",
+  "noPriceProposed": "Pas de prix proposé",
+  "statusOpen": "En attente d'offres",
+  "statusAssigned": "Artisan choisi",
+  "statusOnTheWay": "En route",
+  "statusOnSite": "Sur place",
+  "statusDone": "Terminée",
+  "statusCancelled": "Annulée",
+  "requestNotFound": "Demande introuvable.",
+  "proposedPrice": "Prix proposé",
+  "@offersOpenFor": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
   }
 }

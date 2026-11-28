@@ -1,0 +1,103 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import '../../trades/domain/trade.dart';
+import '../domain/service_request.dart';
+
+abstract class RequestRepository {
+  /// Crée la demande et renvoie son identifiant.
+  Future<String> create(RequestDraft draft, {required String clientId});
+
+  Stream<ServiceRequest?> watch(String requestId);
+
+  /// Dernière demande du client (ou null).
+  Stream<ServiceRequest?> watchLatestForClient(String clientId);
+
+  Future<void> cancel(String requestId);
+}
+
+class FirestoreRequestRepository implements RequestRepository {
+  FirestoreRequestRepository(this._db);
+
+  final FirebaseFirestore _db;
+
+  CollectionReference<Map<String, dynamic>> get _requests =>
+      _db.collection('requests');
+
+  @override
+  Future<String> create(RequestDraft draft, {required String clientId}) async {
+    final data = draft.toFirestore(clientId: clientId, now: DateTime.now());
+    final doc = _requests.doc();
+    await doc.set({
+      ..._toTimestamps(data),
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+    return doc.id;
+  }
+
+  @override
+  Stream<ServiceRequest?> watch(String requestId) => _requests
+      .doc(requestId)
+      .snapshots()
+      .map((s) => s.data() == null ? null : _fromDoc(s.id, s.data()!));
+
+  @override
+  Stream<ServiceRequest?> watchLatestForClient(String clientId) {
+    // Filtre simple sur clientId (pas besoin d'index composé) ;
+    // le tri par date se fait ici.
+    return _requests
+        .where('clientId', isEqualTo: clientId)
+        .limit(50)
+        .snapshots()
+        .map((snap) {
+          final list = [for (final d in snap.docs) _fromDoc(d.id, d.data())]
+            ..removeWhere((r) => r == null);
+          if (list.isEmpty) return null;
+          list.sort(
+            (a, b) => (b!.createdAt ?? DateTime.now()).compareTo(
+              a!.createdAt ?? DateTime.now(),
+            ),
+          );
+          return list.first;
+        });
+  }
+
+  @override
+  Future<void> cancel(String requestId) =>
+      _requests.doc(requestId).update({'status': RequestStatus.cancelled.id});
+
+  /// Convertit récursivement les DateTime en Timestamp Firestore.
+  static Object? _convert(Object? v) => switch (v) {
+    DateTime d => Timestamp.fromDate(d),
+    Map m => {for (final e in m.entries) e.key as String: _convert(e.value)},
+    List l => [for (final e in l) _convert(e)],
+    _ => v,
+  };
+
+  static Map<String, Object?> _toTimestamps(Map<String, Object?> m) =>
+      _convert(m)! as Map<String, Object?>;
+
+  static DateTime? _date(Object? v) => v is Timestamp ? v.toDate() : null;
+
+  static ServiceRequest? _fromDoc(String id, Map<String, dynamic> d) {
+    final trade = Trade.fromId(d['trade'] as String?);
+    if (trade == null) return null;
+    final when = d['when'];
+    return ServiceRequest(
+      id: id,
+      clientId: d['clientId'] as String? ?? '',
+      trade: trade,
+      description: d['description'] as String? ?? '',
+      address: d['address'] as String? ?? '',
+      location: GeoLocation.fromMap(d['location']),
+      when: RequestWhen.fromFirestore(
+        when,
+        scheduledAt: when is Map ? _date(when['scheduledAt']) : null,
+      ),
+      clientPrice: (d['clientPrice'] as num?)?.toInt(),
+      status: RequestStatus.fromId(d['status']),
+      expiresAt: _date(d['expiresAt']) ?? DateTime.now(),
+      // Pendant l'écriture, createdAt est encore vide : on prend « maintenant ».
+      createdAt: _date(d['createdAt']) ?? DateTime.now(),
+    );
+  }
+}

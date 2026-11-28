@@ -2,6 +2,9 @@ import 'dart:async';
 
 import '../../features/auth/data/auth_repository.dart';
 import '../../features/profile/data/user_repository.dart';
+import '../../features/requests/data/location_service.dart';
+import '../../features/requests/data/request_repository.dart';
+import '../../features/requests/domain/service_request.dart';
 import '../../features/profile/domain/app_user.dart';
 import '../../features/trades/domain/trade.dart';
 
@@ -89,4 +92,105 @@ class InMemoryUserRepository implements UserRepository {
     _users[user.uid] = user;
     _changes.add(null);
   }
+}
+
+/// Demandes gardées en mémoire.
+class InMemoryRequestRepository implements RequestRepository {
+  InMemoryRequestRepository({DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
+
+  final DateTime Function() _clock;
+  final requests = <String, ServiceRequest>{};
+  final _changes = StreamController<void>.broadcast();
+  int _next = 1;
+
+  @override
+  Future<String> create(RequestDraft draft, {required String clientId}) async {
+    final id = 'req-${_next++}';
+    final now = _clock();
+    requests[id] = ServiceRequest(
+      id: id,
+      clientId: clientId,
+      trade: draft.trade,
+      description: draft.description.trim(),
+      address: draft.address.trim(),
+      location: draft.location,
+      when: draft.when,
+      clientPrice: draft.clientPrice,
+      status: RequestStatus.open,
+      expiresAt: now.add(ServiceRequest.openDuration),
+      createdAt: now,
+    );
+    _changes.add(null);
+    return id;
+  }
+
+  @override
+  Stream<ServiceRequest?> watch(String requestId) async* {
+    yield requests[requestId];
+    await for (final _ in _changes.stream) {
+      yield requests[requestId];
+    }
+  }
+
+  ServiceRequest? _latest(String clientId) {
+    final mine = requests.values.where((r) => r.clientId == clientId).toList()
+      ..sort((a, b) => b.createdAt!.compareTo(a.createdAt!));
+    return mine.isEmpty ? null : mine.first;
+  }
+
+  @override
+  Stream<ServiceRequest?> watchLatestForClient(String clientId) async* {
+    yield _latest(clientId);
+    await for (final _ in _changes.stream) {
+      yield _latest(clientId);
+    }
+  }
+
+  @override
+  Future<void> cancel(String requestId) async {
+    final r = requests[requestId];
+    if (r == null) return;
+    requests[requestId] = ServiceRequest(
+      id: r.id,
+      clientId: r.clientId,
+      trade: r.trade,
+      description: r.description,
+      address: r.address,
+      location: r.location,
+      when: r.when,
+      clientPrice: r.clientPrice,
+      status: RequestStatus.cancelled,
+      expiresAt: r.expiresAt,
+      createdAt: r.createdAt,
+    );
+    _changes.add(null);
+  }
+}
+
+/// Fausse localisation : toujours le centre de Casablanca (Maârif).
+class FakeLocationService implements LocationService {
+  FakeLocationService({this.failure, this.knownAddresses = true});
+
+  /// Si non null, « Utiliser ma position » échoue avec cette erreur.
+  LocationFailure? failure;
+
+  /// Si false, aucune adresse tapée à la main n'est trouvée.
+  bool knownAddresses;
+
+  static const maarif = GeoLocation(lat: 33.5850, lng: -7.6326);
+
+  @override
+  Future<GeoLocation> currentPosition() async {
+    if (failure != null) throw LocationException(failure!);
+    return maarif;
+  }
+
+  @override
+  Future<String?> addressFor(GeoLocation location) async =>
+      '12 Rue Abou Bakr Ibnou Koutia, Maârif, Casablanca';
+
+  @override
+  Future<GeoLocation?> locate(String address) async =>
+      knownAddresses ? maarif : null;
 }

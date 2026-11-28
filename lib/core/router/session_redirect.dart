@@ -32,6 +32,15 @@ abstract final class AppRoutes {
   static const setupRole = '/setup/role';
   static const setupProfile = '/setup/profile';
   static const clientHome = '/client';
+  static const clientNewRequest = '/client/new';
+
+  /// Nouvelle demande, avec un métier présélectionné ou en mode urgent.
+  static String newRequest({String? trade, bool urgent = false}) => Uri(
+    path: clientNewRequest,
+    queryParameters: {'trade': ?trade, if (urgent) 'urgent': '1'},
+  ).toString();
+
+  static String clientRequest(String id) => '/client/request/$id';
   static const artisanRequests = '/artisan';
   static const profile = '/profile';
 
