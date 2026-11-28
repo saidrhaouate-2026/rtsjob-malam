@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Règles de sécurité Firestore — version de l'étape 8 (… suivi, avis, administration).
+// Règles de sécurité Firestore — version de l'étape 7 (… avis, administration, notifications).
 // Les administrateurs sont listés dans la collection admins/{uid} (console seulement).
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -52,10 +52,12 @@ service cloud.firestore {
         && request.resource.data.phone == request.auth.token.phone_number
         && request.resource.data.createdAt == request.time;
 
-      // Modification : uniquement nom, quartier, photo et jeton de notification.
+      // Modification : uniquement nom, quartier, photo, jeton de notification
+      // et langue (pour recevoir les notifications en français ou en arabe).
       allow update: if isSelf(uid)
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['name', 'district', 'photoUrl', 'fcmToken'])
+             .hasOnly(['name', 'district', 'photoUrl', 'fcmToken', 'locale'])
+        && request.resource.data.get('locale', 'fr') in ['fr', 'ar']
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2
         && request.resource.data.name.size() <= 50;

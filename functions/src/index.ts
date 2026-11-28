@@ -1,0 +1,209 @@
+// Cloud Functions de Mâlem : notifications push (étape 7).
+// Région europe-west1 (même région que la base Firestore).
+import { initializeApp } from 'firebase-admin/app';
+import { FieldValue, Timestamp, getFirestore } from 'firebase-admin/firestore';
+import { getMessaging } from 'firebase-admin/messaging';
+import { setGlobalOptions } from 'firebase-functions/v2';
+import {
+  onDocumentCreated,
+  onDocumentUpdated,
+} from 'firebase-functions/v2/firestore';
+import { onSchedule } from 'firebase-functions/v2/scheduler';
+import { logger } from 'firebase-functions';
+import {
+  ArtisanCandidate,
+  EXTENDED_RADIUS_KM,
+  Event,
+  GeoPoint,
+  RADIUS_KM,
+  langOf,
+  message,
+  selectArtisans,
+  statusEvent,
+} from './logic';
+
+initializeApp();
+setGlobalOptions({ region: 'europe-west1', maxInstances: 5 });
+
+const db = getFirestore();
+
+interface Target {
+  token: string;
+  lang: 'fr' | 'ar';
+}
+
+/** Jeton de notification et langue d'un utilisateur (ou null). */
+async function targetOf(uid: string): Promise<Target | null> {
+  const snap = await db.collection('users').doc(uid).get();
+  const token = snap.get('fcmToken');
+  if (typeof token !== 'string' || token.length === 0) return null;
+  return { token, lang: langOf(snap.get('locale')) };
+}
+
+/**
+ * Envoie la notification à chaque destinataire dans sa langue.
+ * `data.route` indique à l'application quel écran ouvrir au toucher.
+ */
+async function notify(uids: string[], event: Event, route: string) {
+  const targets = (await Promise.all(uids.map(targetOf))).filter(
+    (t): t is Target => t !== null,
+  );
+  if (targets.length === 0) return;
+  const res = await getMessaging().sendEach(
+    targets.map((t) => {
+      const m = message(event, t.lang);
+      return {
+        token: t.token,
+        notification: { title: m.title, body: m.body },
+        data: { route },
+        android: {
+          priority: 'high' as const,
+          notification: { channelId: 'malem', sound: 'default' },
+        },
+      };
+    }),
+  );
+  logger.info(`${event.kind} : ${res.successCount} envoyée(s), ${res.failureCount} échec(s)`);
+}
+
+/** Artisans validés, disponibles et du bon métier. */
+async function availableArtisans(trade: string): Promise<ArtisanCandidate[]> {
+  // Un seul filtre côté base (pas d'index composé) ; le reste ici.
+  const snap = await db
+    .collection('artisans')
+    .where('trades', 'array-contains', trade)
+    .get();
+  const docs = snap.docs.filter(
+    (d) => d.get('status') === 'approved' && d.get('online') === true,
+  );
+  return docs.map((d) => {
+    const loc = d.get('location');
+    return {
+      uid: d.id,
+      location:
+        loc && typeof loc.lat === 'number' && typeof loc.lng === 'number'
+          ? { lat: loc.lat, lng: loc.lng }
+          : null,
+    };
+  });
+}
+
+async function notifyArtisansAround(
+  requestId: string,
+  data: FirebaseFirestore.DocumentData,
+  minKm: number,
+  maxKm: number,
+) {
+  const location = data.location as GeoPoint | undefined;
+  if (!location) return;
+  const chosen = selectArtisans(
+    { clientId: data.clientId, location },
+    await availableArtisans(data.trade),
+    minKm,
+    maxKm,
+  );
+  // Chaque artisan reçoit la distance qui le concerne.
+  await Promise.all(
+    chosen.map((a) =>
+      notify(
+        [a.uid],
+        {
+          kind: 'newRequest',
+          trade: data.trade,
+          km: a.km,
+          price: typeof data.clientPrice === 'number' ? data.clientPrice : null,
+        },
+        `/artisan/offer/${requestId}`,
+      ),
+    ),
+  );
+}
+
+/** Nouvelle demande → artisans à moins de 5 km. */
+export const onRequestCreated = onDocumentCreated(
+  'requests/{requestId}',
+  async (event) => {
+    const data = event.data?.data();
+    if (!data || data.status !== 'open') return;
+    await notifyArtisansAround(event.params.requestId, data, 0, RADIUS_KM);
+  },
+);
+
+/**
+ * Chaque minute : les demandes ouvertes depuis 5 à 15 minutes, sans aucune
+ * offre, sont envoyées aux artisans de 5 à 10 km (une seule fois).
+ */
+export const widenSearch = onSchedule('every 1 minutes', async () => {
+  const now = Date.now();
+  // Filtre sur la date seulement (pas d'index composé) ; le statut ici.
+  const snap = await db
+    .collection('requests')
+    .where('createdAt', '<=', Timestamp.fromMillis(now - 5 * 60 * 1000))
+    .where('createdAt', '>=', Timestamp.fromMillis(now - 15 * 60 * 1000))
+    .get();
+  for (const doc of snap.docs) {
+    if (doc.get('status') !== 'open' || doc.get('widenedAt')) continue;
+    const offers = await doc.ref.collection('offers').limit(1).get();
+    // Marqué d'abord : jamais deux fois, même si l'envoi échoue.
+    await doc.ref.update({ widenedAt: FieldValue.serverTimestamp() });
+    if (offers.empty) {
+      await notifyArtisansAround(doc.id, doc.data(), RADIUS_KM, EXTENDED_RADIUS_KM);
+    }
+  }
+});
+
+/** Nouvelle offre → le client. */
+export const onOfferCreated = onDocumentCreated(
+  'requests/{requestId}/offers/{artisanId}',
+  async (event) => {
+    const offer = event.data?.data();
+    if (!offer) return;
+    const req = await db.collection('requests').doc(event.params.requestId).get();
+    const clientId = req.get('clientId');
+    if (!clientId) return;
+    await notify(
+      [clientId],
+      { kind: 'newOffer', artisanName: offer.artisanName ?? '', price: offer.price },
+      `/client/request/${event.params.requestId}`,
+    );
+  },
+);
+
+/** Changement de statut → l'artisan (acceptée, annulée) ou le client (suivi). */
+export const onRequestUpdated = onDocumentUpdated(
+  'requests/{requestId}',
+  async (event) => {
+    const before = event.data?.before.data();
+    const after = event.data?.after.data();
+    if (!before || !after) return;
+    const kind = statusEvent(before.status, after.status);
+    if (!kind) return;
+    const id = event.params.requestId;
+    const artisanId: string | undefined = after.assignedArtisanId;
+
+    if (kind === 'offerAccepted' || kind === 'cancelled') {
+      if (!artisanId) return;
+      await notify(
+        [artisanId],
+        kind === 'offerAccepted'
+          ? { kind, address: after.address ?? '' }
+          : { kind },
+        `/artisan/mission/${id}`,
+      );
+      return;
+    }
+
+    // En route / sur place / terminé : le client, avec le nom de l'artisan.
+    let artisanName = '';
+    if (artisanId) {
+      const offer = await db
+        .collection('requests')
+        .doc(id)
+        .collection('offers')
+        .doc(artisanId)
+        .get();
+      artisanName = offer.get('artisanName') ?? '';
+    }
+    await notify([after.clientId], { kind, artisanName }, `/client/request/${id}`);
+  },
+);

@@ -422,3 +422,11 @@ test('admin : voit les demandes récentes', async () => {
   await assertSucceeds(getDocs(query(collection(admin(), 'requests'),
     where('createdAt', '>=', Timestamp.fromMillis(Date.now() - 86400000)))));
 });
+
+// ---------------- Étape 7 : notifications ----------------
+test('chacun enregistre son jeton de notification et sa langue', async () => {
+  await setDoc(doc(said(), 'users/said'), profile('client'));
+  await assertSucceeds(updateDoc(doc(said(), 'users/said'), { fcmToken: 'abc', locale: 'ar' }));
+  await assertFails(updateDoc(doc(said(), 'users/said'), { locale: 'xx' }));
+  await assertFails(updateDoc(doc(other(), 'users/said'), { fcmToken: 'pirate' }));
+});

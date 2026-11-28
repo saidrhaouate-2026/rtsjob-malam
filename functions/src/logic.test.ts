@@ -1,0 +1,40 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { distanceKm, message, selectArtisans, statusEvent } from './logic';
+
+const malabata = { lat: 35.778, lng: -5.787 };
+
+test('distance : 0,01° de latitude ≈ 1,1 km', () => {
+  assert.ok(Math.abs(distanceKm(malabata, { lat: 35.788, lng: -5.787 }) - 1.11) < 0.02);
+});
+
+test('sélection 0–5 km puis 5–10 km, jamais le client', () => {
+  const artisans = [
+    { uid: 'proche', location: { lat: 35.79, lng: -5.787 } }, // ~1,3 km
+    { uid: 'moyen', location: { lat: 35.84, lng: -5.787 } }, // ~6,9 km
+    { uid: 'loin', location: { lat: 35.9, lng: -5.787 } }, // ~13,6 km
+    { uid: 'client', location: malabata },
+    { uid: 'sans-position', location: null },
+  ];
+  const req = { clientId: 'client', location: malabata };
+  assert.deepEqual(selectArtisans(req, artisans, 0, 5).map((a) => a.uid), ['proche']);
+  assert.deepEqual(selectArtisans(req, artisans, 5, 10).map((a) => a.uid), ['moyen']);
+});
+
+test('messages en français et en arabe', () => {
+  const fr = message({ kind: 'newRequest', trade: 'plomberie', km: 1.24, price: 250 }, 'fr');
+  assert.equal(fr.title, 'Nouvelle demande de plomberie à 1,2 km');
+  assert.equal(fr.body, 'Le client propose 250 DH.');
+  const ar = message({ kind: 'newOffer', artisanName: 'Haitam', price: 300 }, 'ar');
+  assert.equal(ar.body, 'Haitam يقترح 300 درهم.');
+});
+
+test('changements de statut → notification', () => {
+  assert.equal(statusEvent('open', 'assigned'), 'offerAccepted');
+  assert.equal(statusEvent('assigned', 'on_the_way'), 'onTheWay');
+  assert.equal(statusEvent('on_the_way', 'on_site'), 'onSite');
+  assert.equal(statusEvent('on_site', 'done'), 'done');
+  assert.equal(statusEvent('assigned', 'cancelled'), 'cancelled');
+  assert.equal(statusEvent('open', 'cancelled'), null);
+  assert.equal(statusEvent('open', 'open'), null);
+});
