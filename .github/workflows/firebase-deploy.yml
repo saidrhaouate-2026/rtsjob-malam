@@ -90,15 +90,19 @@ jobs:
           cd firestore-tests && node deploy-rules.mjs firestore
           rm -f "$RUNNER_TEMP/sa.json"
 
-      - name: Publier les règles Storage
+      - name: Préparer et publier Storage (espace + règles + autorisation Firestore)
         if: steps.key.outputs.present == 'true'
-        continue-on-error: true
         env:
           KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
           printf '%s' "$KEY" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          cd firestore-tests && node deploy-rules.mjs storage
+          (cd firestore-tests && node setup-storage.mjs)
+          # L'outil officiel publie les règles et accorde à Storage le droit de
+          # lire Firestore (règles « inter-services »), comme la console.
+          npx --prefix firestore-tests firebase deploy \
+            --only storage \
+            --project malam-a1f50 --non-interactive --force
           rm -f "$RUNNER_TEMP/sa.json"
 
       - name: Publier les Cloud Functions
