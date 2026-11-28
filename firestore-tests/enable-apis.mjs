@@ -3,7 +3,7 @@
 import { GoogleAuth } from 'google-auth-library';
 
 const PROJECT = 'malam-a1f50';
-const APIS = ['cloudbilling.googleapis.com'];
+const APIS = ['cloudbilling.googleapis.com', 'firebasestorage.googleapis.com'];
 
 const client = await new GoogleAuth({
   scopes: ['https://www.googleapis.com/auth/cloud-platform'],

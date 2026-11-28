@@ -97,7 +97,7 @@ jobs:
         run: |
           printf '%s' "$KEY" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          (cd firestore-tests && node setup-storage.mjs)
+          (cd firestore-tests && node enable-apis.mjs && node setup-storage.mjs)
           # L'outil officiel publie les règles et accorde à Storage le droit de
           # lire Firestore (règles « inter-services »), comme la console.
           npx --prefix firestore-tests firebase deploy \
