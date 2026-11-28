@@ -40,7 +40,7 @@ Future<void> signIn(WidgetTester tester, {String code = '123456'}) async {
 
 Future<void> fillProfile(WidgetTester tester) async {
   await tester.enterText(find.byKey(const Key('name-field')), 'Sara Bennani');
-  await tester.enterText(find.byKey(const Key('district-field')), 'Maârif');
+  await tester.enterText(find.byKey(const Key('district-field')), 'Malabata');
 }
 
 Future<void> tapSave(WidgetTester tester) async {

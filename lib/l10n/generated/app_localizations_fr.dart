@@ -212,7 +212,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get districtLabel => 'Quartier';
 
   @override
-  String get districtHint => 'Ex. : Maârif, Hay Hassani, Sidi Maârouf…';
+  String get districtHint => 'Ex. : Malabata, Iberia, Beni Makada…';
 
   @override
   String get districtInvalid => 'Entrez votre quartier.';

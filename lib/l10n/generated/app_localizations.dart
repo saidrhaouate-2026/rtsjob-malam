@@ -485,7 +485,7 @@ abstract class AppLocalizations {
   /// No description provided for @districtHint.
   ///
   /// In fr, this message translates to:
-  /// **'Ex. : Maârif, Hay Hassani, Sidi Maârouf…'**
+  /// **'Ex. : Malabata, Iberia, Beni Makada…'**
   String get districtHint;
 
   /// No description provided for @districtInvalid.

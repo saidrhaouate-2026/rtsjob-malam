@@ -77,9 +77,10 @@ class DeviceLocationService implements LocationService {
   @override
   Future<GeoLocation?> locate(String address) async {
     try {
-      final query = address.toLowerCase().contains('casablanca')
-          ? address
-          : '$address, Casablanca, Maroc';
+      // Sans ville précisée, on cherche à Tanger (ville de lancement).
+      final lower = address.toLowerCase();
+      final hasCity = ['tanger', 'tangier', 'طنجة'].any(lower.contains);
+      final query = hasCity ? address : '$address, Tanger, Maroc';
       final results = await _geocoding.locationFromAddress(query);
       if (results.isEmpty) return null;
       return GeoLocation(

@@ -30,7 +30,7 @@ Future<void> pumpSignedInClient(WidgetTester tester) async {
       role: UserRole.client,
       name: 'Sara',
       phone: '+212600000001',
-      district: 'Maârif',
+      district: 'Malabata',
     ),
   );
   requests = InMemoryRequestRepository(clock: () => now);
@@ -114,10 +114,7 @@ void main() {
       'Fuite sous l’évier de la cuisine',
     );
     await tapVisible(tester, find.byKey(const Key('use-location')));
-    expect(
-      find.text('12 Rue Abou Bakr Ibnou Koutia, Maârif, Casablanca'),
-      findsOneWidget,
-    );
+    expect(find.text('Avenue Mohammed VI, Malabata, Tanger'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('price-field')), '150');
     await tapVisible(
       tester,
@@ -131,7 +128,7 @@ void main() {
     expect(r.trade, Trade.plumbing);
     expect(r.clientPrice, 150);
     expect(r.when, isA<WhenNow>());
-    expect(r.location, FakeLocationService.maarif);
+    expect(r.location, FakeLocationService.malabata);
 
     // Écran de suivi
     expect(find.text('Votre demande'), findsOneWidget);
@@ -210,7 +207,7 @@ void main() {
     );
     await tester.enterText(
       find.byKey(const Key('address-field')),
-      'Rue 1, Maârif',
+      'Rue 1, Malabata',
     );
     await tapVisible(tester, find.byKey(const Key('send-request')));
     expect(find.text('Choisissez au moins un métier.'), findsOneWidget);
@@ -235,7 +232,7 @@ void main() {
     );
     await tester.enterText(
       find.byKey(const Key('address-field')),
-      'Rue 1, Maârif',
+      'Rue 1, Malabata',
     );
     await tapVisible(
       tester,

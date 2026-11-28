@@ -7,7 +7,7 @@
 
 Un client publie une demande (plomberie, électricité, peinture…) et propose un prix ;
 les artisans proches répondent chacun avec leur prix et leur délai ; le client choisit
-(modèle « InDrive » appliqué aux artisans). Marché : Maroc, lancement à Casablanca.
+(modèle « InDrive » appliqué aux artisans). Marché : Maroc, lancement à Tanger.
 
 ## 2. Choix techniques (à respecter)
 

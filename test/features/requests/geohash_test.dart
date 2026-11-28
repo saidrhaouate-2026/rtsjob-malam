@@ -7,18 +7,18 @@ void main() {
   });
 
   test('précision par défaut : 9 caractères', () {
-    expect(Geohash.encode(33.5731, -7.5898), hasLength(9));
+    expect(Geohash.encode(35.7595, -5.8340), hasLength(9));
   });
 
-  test('deux points proches à Casablanca partagent le même début', () {
-    final a = Geohash.encode(33.5850, -7.6326); // Maârif
-    final b = Geohash.encode(33.5860, -7.6316); // ~150 m plus loin
+  test('deux points proches à Tanger partagent le même début', () {
+    final a = Geohash.encode(35.7780, -5.7870); // Malabata
+    final b = Geohash.encode(35.7790, -5.7860); // ~140 m plus loin
     expect(a.substring(0, 5), b.substring(0, 5));
   });
 
   test('deux villes différentes n’ont pas le même début', () {
-    final casa = Geohash.encode(33.5731, -7.5898);
+    final tanger = Geohash.encode(35.7595, -5.8340);
     final rabat = Geohash.encode(34.0209, -6.8416);
-    expect(casa.substring(0, 4), isNot(rabat.substring(0, 4)));
+    expect(tanger.substring(0, 4), isNot(rabat.substring(0, 4)));
   });
 }

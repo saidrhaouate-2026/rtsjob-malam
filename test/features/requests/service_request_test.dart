@@ -53,7 +53,7 @@ void main() {
     final map = RequestDraft(
       trade: Trade.plumbing,
       description: '  Fuite sous l’évier  ',
-      address: ' 12 rue X, Maârif ',
+      address: ' 12 rue X, Malabata ',
       location: loc,
       when: const WhenNow(),
       clientPrice: 150,
@@ -62,7 +62,7 @@ void main() {
     expect(map['clientId'], 'u1');
     expect(map['trade'], 'plomberie');
     expect(map['description'], 'Fuite sous l’évier');
-    expect(map['address'], '12 rue X, Maârif');
+    expect(map['address'], '12 rue X, Malabata');
     expect(map['when'], 'now');
     expect(map['clientPrice'], 150);
     expect(map['status'], 'open');
@@ -98,7 +98,7 @@ void main() {
       clientId: 'u',
       trade: Trade.painting,
       description: 'Peindre un salon',
-      address: 'Maârif',
+      address: 'Malabata',
       location: loc,
       when: const WhenToday(),
       clientPrice: null,

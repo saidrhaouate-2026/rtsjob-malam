@@ -8,14 +8,14 @@ void main() {
       role: UserRole.artisan,
       name: 'Youssef',
       phone: '+212612345678',
-      district: 'Maârif',
+      district: 'Malabata',
     );
     final back = AppUser.fromMap('u1', user.toMap());
     expect(back.role, UserRole.artisan);
     expect(back.name, 'Youssef');
     expect(back.phone, '+212612345678');
-    expect(back.city, 'Casablanca');
-    expect(back.district, 'Maârif');
+    expect(back.city, 'Tanger');
+    expect(back.district, 'Malabata');
     expect(user.toMap()['role'], 'artisan');
   });
 
@@ -29,6 +29,6 @@ void main() {
     expect(ProfileValidation.isValidName('  Sara  '), isTrue);
     expect(ProfileValidation.isValidName('x' * 51), isFalse);
     expect(ProfileValidation.isValidDistrict('   '), isFalse);
-    expect(ProfileValidation.isValidDistrict('Hay Hassani'), isTrue);
+    expect(ProfileValidation.isValidDistrict('Beni Makada'), isTrue);
   });
 }

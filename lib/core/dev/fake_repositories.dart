@@ -168,7 +168,7 @@ class InMemoryRequestRepository implements RequestRepository {
   }
 }
 
-/// Fausse localisation : toujours le centre de Casablanca (Maârif).
+/// Fausse localisation : toujours Tanger (Malabata).
 class FakeLocationService implements LocationService {
   FakeLocationService({this.failure, this.knownAddresses = true});
 
@@ -178,19 +178,19 @@ class FakeLocationService implements LocationService {
   /// Si false, aucune adresse tapée à la main n'est trouvée.
   bool knownAddresses;
 
-  static const maarif = GeoLocation(lat: 33.5850, lng: -7.6326);
+  static const malabata = GeoLocation(lat: 35.7780, lng: -5.7870);
 
   @override
   Future<GeoLocation> currentPosition() async {
     if (failure != null) throw LocationException(failure!);
-    return maarif;
+    return malabata;
   }
 
   @override
   Future<String?> addressFor(GeoLocation location) async =>
-      '12 Rue Abou Bakr Ibnou Koutia, Maârif, Casablanca';
+      'Avenue Mohammed VI, Malabata, Tanger';
 
   @override
   Future<GeoLocation?> locate(String address) async =>
-      knownAddresses ? maarif : null;
+      knownAddresses ? malabata : null;
 }

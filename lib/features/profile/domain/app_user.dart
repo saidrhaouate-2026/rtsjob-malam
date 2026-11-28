@@ -8,7 +8,7 @@ enum UserRole {
 }
 
 /// Ville de lancement (multi-villes hors périmètre de la version 1).
-const launchCity = 'Casablanca';
+const launchCity = 'Tanger';
 
 /// Profil d'un utilisateur : document `users/{uid}` (CLAUDE.md §4).
 class AppUser {

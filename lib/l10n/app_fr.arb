@@ -71,7 +71,7 @@
   "phoneReadOnlyLabel": "Téléphone",
   "cityLabel": "Ville",
   "districtLabel": "Quartier",
-  "districtHint": "Ex. : Maârif, Hay Hassani, Sidi Maârouf…",
+  "districtHint": "Ex. : Malabata, Iberia, Beni Makada…",
   "districtInvalid": "Entrez votre quartier.",
   "tradesLabel": "Vos métiers",
   "tradesInvalid": "Choisissez au moins un métier.",

@@ -64,7 +64,7 @@
   "phoneReadOnlyLabel": "الهاتف",
   "cityLabel": "المدينة",
   "districtLabel": "الحي",
-  "districtHint": "مثال: المعاريف، الحي الحسني، سيدي معروف…",
+  "districtHint": "مثال: ملاباطا، إيبيريا، بني مكادة…",
   "districtInvalid": "أدخل حيك.",
   "tradesLabel": "حرفك",
   "tradesInvalid": "اختر حرفة واحدة على الأقل.",

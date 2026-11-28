@@ -209,7 +209,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get districtLabel => 'الحي';
 
   @override
-  String get districtHint => 'مثال: المعاريف، الحي الحسني، سيدي معروف…';
+  String get districtHint => 'مثال: ملاباطا، إيبيريا، بني مكادة…';
 
   @override
   String get districtInvalid => 'أدخل حيك.';
