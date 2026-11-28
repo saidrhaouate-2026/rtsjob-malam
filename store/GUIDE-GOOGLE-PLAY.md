@@ -37,7 +37,7 @@ Play Console → **Créer une application**
 - **Image de présentation** : `store/banniere-play-1024x500.png`
 - **Captures d'écran du téléphone** : au moins 2 (faites-les sur votre téléphone :
   accueil client, offres reçues, demandes artisan, profil et gains).
-- Catégorie : **Maison et intérieur** (ou « Outils »). E-mail de contact : le vôtre.
+- Catégorie : **Maison et intérieur** (ou « Outils »). E-mail de contact : rtsjob.contact@gmail.com
 
 ## 3. Contenu de l'application (Règles → Contenu de l'application)
 | Rubrique | Réponse |
