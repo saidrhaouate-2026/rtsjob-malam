@@ -70,7 +70,6 @@ const request = (overrides = {}) => ({
   when: 'now', clientPrice: 150, status: 'open',
   assignedArtisanId: null, acceptedOfferId: null, startCode: null,
   createdAt: serverTimestamp(),
-  expiresAt: Timestamp.fromMillis(Date.now() + 15 * 60 * 1000),
   ...overrides,
 });
 
@@ -100,4 +99,14 @@ test('un client annule sa demande, pas celle des autres', async () => {
   await assertFails(updateDoc(doc(other(), 'requests/r1'), { status: 'cancelled' }));
   await assertFails(updateDoc(doc(said(), 'requests/r1'), { status: 'done' }));
   await assertSucceeds(updateDoc(doc(said(), 'requests/r1'), { status: 'cancelled' }));
+});
+
+test('téléphone avec une heure de retard : la demande passe quand même', async () => {
+  // Plus aucune date calculée par le téléphone n'est envoyée.
+  await assertSucceeds(setDoc(doc(said(), 'requests/r1'), request()));
+});
+
+test('champ inconnu (ex. expiresAt envoyé par le téléphone) refusé', async () => {
+  await assertFails(setDoc(doc(said(), 'requests/r1'),
+    request({ expiresAt: Timestamp.fromMillis(Date.now() - 3600 * 1000) })));
 });

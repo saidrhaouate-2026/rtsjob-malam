@@ -61,7 +61,8 @@ requests/{requestId}
   clientPrice: number | null          // en DH
   status: "open" | "assigned" | "on_the_way" | "on_site" | "done" | "cancelled"
   assignedArtisanId, acceptedOfferId, startCode (4 chiffres)
-  createdAt, expiresAt
+  createdAt, expiresAt   // expiresAt = createdAt + 15 min, calculé (pas stocké) :
+                         // l'heure du téléphone n'est jamais utilisée
 
 requests/{requestId}/offers/{offerId}
   artisanId, price, etaMinutes, message

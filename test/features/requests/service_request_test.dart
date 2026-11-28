@@ -57,7 +57,7 @@ void main() {
       location: loc,
       when: const WhenNow(),
       clientPrice: 150,
-    ).toFirestore(clientId: 'u1', now: now);
+    ).toFirestore(clientId: 'u1');
 
     expect(map['clientId'], 'u1');
     expect(map['trade'], 'plomberie');
@@ -68,7 +68,10 @@ void main() {
     expect(map['status'], 'open');
     expect(map['photos'], isEmpty);
     expect(map['startCode'], isNull);
-    expect(map['expiresAt'], now.add(const Duration(minutes: 15)));
+    expect(
+      map.containsKey('expiresAt'),
+      isFalse,
+    ); // calculé : createdAt + 15 min
     final location = map['location']! as Map;
     expect(location['geohash'], hasLength(9));
     expect(location['lat'], 33.585);

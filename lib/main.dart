@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
 import 'core/config/build_flags.dart';
+import 'core/time/server_clock.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,5 +17,13 @@ Future<void> main() async {
       appVerificationDisabledForTesting: true,
     );
   }
-  runApp(const ProviderScope(child: MalemApp()));
+  // Mesure l'écart avec l'heure officielle (sans bloquer le démarrage).
+  final clock = ServerClock();
+  clock.sync();
+  runApp(
+    ProviderScope(
+      overrides: [serverClockProvider.overrideWithValue(clock)],
+      child: const MalemApp(),
+    ),
+  );
 }

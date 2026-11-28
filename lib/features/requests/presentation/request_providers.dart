@@ -1,13 +1,17 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/time/server_clock.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../data/location_service.dart';
 import '../data/request_repository.dart';
 import '../domain/service_request.dart';
 
 final requestRepositoryProvider = Provider<RequestRepository>(
-  (ref) => FirestoreRequestRepository(FirebaseFirestore.instance),
+  (ref) => FirestoreRequestRepository(
+    FirebaseFirestore.instance,
+    ref.watch(serverClockProvider),
+  ),
 );
 
 final locationServiceProvider = Provider<LocationService>(
@@ -26,5 +30,7 @@ final latestRequestProvider = StreamProvider<ServiceRequest?>((ref) {
   return ref.watch(requestRepositoryProvider).watchLatestForClient(uid);
 });
 
-/// Heure actuelle (remplaçable dans les tests).
-final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+/// Heure actuelle, recalée sur celle des serveurs (remplaçable dans les tests).
+final clockProvider = Provider<DateTime Function()>(
+  (ref) => ref.watch(serverClockProvider).now,
+);

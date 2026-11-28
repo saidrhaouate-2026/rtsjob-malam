@@ -133,11 +133,9 @@ class RequestDraft {
   final int? clientPrice;
 
   /// Champs Firestore de la nouvelle demande. `createdAt` est ajouté par le
-  /// serveur ; les dates restent des DateTime (converties par la couche data).
-  Map<String, Object?> toFirestore({
-    required String clientId,
-    required DateTime now,
-  }) => {
+  /// serveur ; la fin des offres = createdAt + 15 min (jamais l'heure du
+  /// téléphone, qui peut être fausse). Les dates restent des DateTime.
+  Map<String, Object?> toFirestore({required String clientId}) => {
     'clientId': clientId,
     'trade': trade.id,
     'description': description.trim(),
@@ -151,7 +149,6 @@ class RequestDraft {
     'assignedArtisanId': null,
     'acceptedOfferId': null,
     'startCode': null,
-    'expiresAt': now.add(ServiceRequest.openDuration),
   };
 }
 

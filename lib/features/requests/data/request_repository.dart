@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../../core/time/server_clock.dart';
 import '../../trades/domain/trade.dart';
 import '../domain/service_request.dart';
 
@@ -22,21 +23,31 @@ abstract class RequestRepository {
 }
 
 class FirestoreRequestRepository implements RequestRepository {
-  FirestoreRequestRepository(this._db);
+  FirestoreRequestRepository(this._db, this._clock);
 
   final FirebaseFirestore _db;
+  final ServerClock _clock;
 
   CollectionReference<Map<String, dynamic>> get _requests =>
       _db.collection('requests');
 
   @override
   Future<String> create(RequestDraft draft, {required String clientId}) async {
-    final data = draft.toFirestore(clientId: clientId, now: DateTime.now());
+    final data = draft.toFirestore(clientId: clientId);
     final doc = _requests.doc();
     await doc.set({
       ..._toTimestamps(data),
       'createdAt': FieldValue.serverTimestamp(),
     });
+    // L'heure d'enregistrement fixée par le serveur permet de recaler
+    // l'horloge (compte à rebours juste même si le téléphone n'est pas à l'heure).
+    try {
+      final snap = await doc.get(const GetOptions(source: Source.server));
+      final created = snap.data()?['createdAt'];
+      if (created is Timestamp) {
+        _clock.calibrate(created.toDate(), DateTime.now());
+      }
+    } catch (_) {}
     return doc.id;
   }
 
@@ -116,7 +127,7 @@ class FirestoreRequestRepository implements RequestRepository {
 
   static DateTime? _date(Object? v) => v is Timestamp ? v.toDate() : null;
 
-  static ServiceRequest? _fromDoc(String id, Map<String, dynamic> d) {
+  ServiceRequest? _fromDoc(String id, Map<String, dynamic> d) {
     final trade = Trade.fromId(d['trade'] as String?);
     if (trade == null) return null;
     final when = d['when'];
@@ -133,9 +144,11 @@ class FirestoreRequestRepository implements RequestRepository {
       ),
       clientPrice: (d['clientPrice'] as num?)?.toInt(),
       status: RequestStatus.fromId(d['status']),
-      expiresAt: _date(d['expiresAt']) ?? DateTime.now(),
       // Pendant l'écriture, createdAt est encore vide : on prend « maintenant ».
-      createdAt: _date(d['createdAt']) ?? DateTime.now(),
+      createdAt: _date(d['createdAt']) ?? _clock.now(),
+      expiresAt: (_date(d['createdAt']) ?? _clock.now()).add(
+        ServiceRequest.openDuration,
+      ),
     );
   }
 }
