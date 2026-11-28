@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/artisan/requests/presentation/artisan_requests_screen.dart';
 import '../../features/auth/presentation/auth_providers.dart';
 import '../../features/auth/presentation/otp_screen.dart';
+import '../../features/offers/presentation/offer_screen.dart';
 import '../../features/auth/presentation/phone_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/client/home/presentation/client_home_screen.dart';
@@ -77,6 +78,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.artisanRequests,
         builder: (_, _) => const ArtisanRequestsScreen(),
+        routes: [
+          GoRoute(
+            path: 'offer/:id',
+            builder: (_, state) => OfferScreen(
+              requestId: state.pathParameters['id']!,
+              initialPrice: int.tryParse(
+                state.uri.queryParameters['price'] ?? '',
+              ),
+            ),
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.profile,

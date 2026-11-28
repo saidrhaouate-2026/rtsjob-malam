@@ -1,7 +1,7 @@
 rules_version = '2';
 
-// Règles de sécurité Firestore — version de l'étape 3b (profils + demandes).
-// Elles seront complétées à l'étape 9 (demandes, offres, avis, admin).
+// Règles de sécurité Firestore — version de l'étape 4 (profils, demandes, offres).
+// Elles seront complétées à l'étape 9 (avis, admin).
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -11,6 +11,18 @@ service cloud.firestore {
 
     function isSelf(uid) {
       return signedIn() && request.auth.uid == uid;
+    }
+
+    // Fiche artisan de la personne connectée.
+    function myArtisan() {
+      return get(/databases/$(database)/documents/artisans/$(request.auth.uid)).data;
+    }
+
+    // Artisan validé par l'admin (seul l'admin peut passer status à 'approved').
+    function isApprovedArtisan() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/artisans/$(request.auth.uid))
+        && myArtisan().status == 'approved';
     }
 
     // ---------- users/{uid} : chacun ne lit et ne modifie que son profil ----------
@@ -75,7 +87,13 @@ service cloud.firestore {
               && w.scheduledAt > request.time - duration.value(2, 'h'));
       }
 
-      allow read: if signedIn() && resource.data.clientId == request.auth.uid;
+      // Le client lit ses demandes ; un artisan validé lit les demandes
+      // ouvertes de ses métiers.
+      allow read: if signedIn() && (
+        resource.data.clientId == request.auth.uid
+        || (isApprovedArtisan()
+            && resource.data.status == 'open'
+            && resource.data.trade in myArtisan().trades));
 
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly([
@@ -118,6 +136,56 @@ service cloud.firestore {
         && request.resource.data.status == 'cancelled';
 
       allow delete: if false;
+
+      // ---------- requests/{requestId}/offers/{artisanId} ----------
+      // Une seule offre par artisan et par demande : l'identifiant du
+      // document est celui de l'artisan.
+      match /offers/{artisanId} {
+        function parent() {
+          return get(/databases/$(database)/documents/requests/$(requestId)).data;
+        }
+
+        // La demande est encore ouverte aux offres (15 min après sa création,
+        // heure du serveur) et correspond aux métiers de l'artisan.
+        function canOffer() {
+          return isSelf(artisanId)
+            && isApprovedArtisan()
+            && parent().status == 'open'
+            && parent().clientId != request.auth.uid
+            && parent().trade in myArtisan().trades
+            && request.time < parent().createdAt + duration.value(15, 'm');
+        }
+
+        function validOffer(o) {
+          return o.artisanId == artisanId
+            && o.artisanName is string && o.artisanName.size() <= 50
+            && o.price is int && o.price >= 10 && o.price <= 100000
+            && o.etaMinutes in [15, 30, 45, 60]
+            && o.message is string && o.message.size() <= 200;
+        }
+
+        // L'artisan lit son offre ; le client lit les offres de sa demande.
+        allow read: if isSelf(artisanId)
+          || (signedIn() && parent().clientId == request.auth.uid);
+
+        allow create: if canOffer()
+          && request.resource.data.keys().hasOnly([
+               'artisanId', 'artisanName', 'price', 'etaMinutes', 'message',
+               'status', 'createdAt'])
+          && validOffer(request.resource.data)
+          && request.resource.data.status == 'pending'
+          && request.resource.data.createdAt == request.time;
+
+        // Modifier (prix, délai, message) ou retirer, tant qu'elle est en attente.
+        allow update: if canOffer()
+          && resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+               'artisanName', 'price', 'etaMinutes', 'message', 'status'])
+          && validOffer(request.resource.data)
+          && request.resource.data.status in ['pending', 'withdrawn'];
+
+        allow delete: if false;
+      }
     }
 
     // Tout le reste est fermé pour l'instant.

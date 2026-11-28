@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:malem/app.dart';
 import 'package:malem/core/dev/fake_repositories.dart';
+import 'package:malem/features/artisan/presentation/artisan_providers.dart';
 import 'package:malem/features/auth/presentation/auth_providers.dart';
 import 'package:malem/features/profile/domain/app_user.dart';
 import 'package:malem/features/profile/presentation/profile_providers.dart';
@@ -16,12 +17,15 @@ Future<void> pumpApp(WidgetTester tester) async {
   tester.view.devicePixelRatio = 2.75;
   addTearDown(tester.view.reset);
   auth = FakeAuthRepository();
-  users = InMemoryUserRepository();
+  final artisans = InMemoryArtisanRepository();
+  users = InMemoryUserRepository(artisans: artisans);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         authRepositoryProvider.overrideWithValue(auth),
         userRepositoryProvider.overrideWithValue(users),
+        artisanRepositoryProvider.overrideWithValue(artisans),
+        offerRepositoryProvider.overrideWithValue(InMemoryOfferRepository()),
       ],
       child: const MalemApp(),
     ),
@@ -129,6 +133,8 @@ void main() {
     expect(users.userFor(uid)!.role, UserRole.artisan);
     expect(users.artisanTrades[uid], [Trade.plumbing, Trade.electricity]);
     expect(find.text('Hors ligne'), findsOneWidget);
+    // Nouvel artisan : en attente de validation par l'admin.
+    expect(find.text('Compte en attente de validation'), findsOneWidget);
     expect(
       Theme.of(tester.element(find.text('Hors ligne'))).brightness,
       Brightness.dark,

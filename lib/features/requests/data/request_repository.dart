@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -14,6 +15,10 @@ abstract class RequestRepository {
 
   /// Dernière demande du client (ou null).
   Stream<ServiceRequest?> watchLatestForClient(String clientId);
+
+  /// Demandes ouvertes de ces métiers (pour les artisans). Le tri par distance
+  /// et l'expiration sont faits ensuite, dans l'application.
+  Stream<List<ServiceRequest>> watchOpen(List<Trade> trades);
 
   Future<void> cancel(String requestId);
 
@@ -76,6 +81,40 @@ class FirestoreRequestRepository implements RequestRepository {
           );
           return list.first;
         });
+  }
+
+  @override
+  Stream<List<ServiceRequest>> watchOpen(List<Trade> trades) {
+    if (trades.isEmpty) return Stream.value(const []);
+    // Une requête par métier (« status == open » et « trade == X ») : simple
+    // à vérifier pour les règles de sécurité et sans index composé.
+    final latest = <Trade, List<ServiceRequest>>{};
+    late final StreamController<List<ServiceRequest>> controller;
+    final subs = <StreamSubscription<void>>[];
+    controller = StreamController<List<ServiceRequest>>(
+      onListen: () {
+        for (final t in trades) {
+          subs.add(
+            _requests
+                .where('status', isEqualTo: RequestStatus.open.id)
+                .where('trade', isEqualTo: t.id)
+                .snapshots()
+                .listen((snap) {
+                  latest[t] = [
+                    for (final d in snap.docs) ?_fromDoc(d.id, d.data()),
+                  ];
+                  controller.add([for (final l in latest.values) ...l]);
+                }, onError: controller.addError),
+          );
+        }
+      },
+      onCancel: () async {
+        for (final s in subs) {
+          await s.cancel();
+        }
+      },
+    );
+    return controller.stream;
   }
 
   @override

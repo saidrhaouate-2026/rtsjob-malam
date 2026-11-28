@@ -407,4 +407,111 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get proposedPrice => 'Prix proposé';
+
+  @override
+  String get accountPending => 'Compte en attente de validation';
+
+  @override
+  String get accountPendingHint =>
+      'Notre équipe vérifie votre compte. Vous recevrez des demandes dès qu\'il sera validé.';
+
+  @override
+  String get accountSuspended => 'Compte suspendu';
+
+  @override
+  String get accountSuspendedHint =>
+      'Votre compte ne reçoit plus de demandes. Contactez l\'équipe Mâlem.';
+
+  @override
+  String distanceKm(String km) {
+    return '$km km';
+  }
+
+  @override
+  String timeLeft(String time) {
+    return 'Encore $time';
+  }
+
+  @override
+  String acceptClientPrice(int price) {
+    return 'Accepter $price DH';
+  }
+
+  @override
+  String get proposeMyPrice => 'Proposer mon prix';
+
+  @override
+  String get noClientPriceHint => 'Pas de prix proposé : faites votre offre';
+
+  @override
+  String myOfferSummary(int price, int eta) {
+    return 'Votre offre : $price DH · $eta min';
+  }
+
+  @override
+  String get editMyOffer => 'Modifier mon offre';
+
+  @override
+  String get offerWithdrawnLabel => 'Offre retirée';
+
+  @override
+  String get offerTitle => 'Proposer mon prix';
+
+  @override
+  String get yourPrice => 'Votre prix';
+
+  @override
+  String clientProposes(int price) {
+    return 'Le client propose $price DH';
+  }
+
+  @override
+  String get decreasePrice => 'Baisser de 10 DH';
+
+  @override
+  String get increasePrice => 'Augmenter de 10 DH';
+
+  @override
+  String get etaLabel => 'Délai d\'arrivée';
+
+  @override
+  String etaMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get offerMessageLabel => 'Message au client (facultatif)';
+
+  @override
+  String get offerMessageHint =>
+      'Ex. : J\'ai les pièces, je peux venir tout de suite.';
+
+  @override
+  String get sendOffer => 'Envoyer l\'offre';
+
+  @override
+  String get updateOffer => 'Mettre à jour l\'offre';
+
+  @override
+  String get withdrawOffer => 'Retirer mon offre';
+
+  @override
+  String get offerSent => 'Offre envoyée au client';
+
+  @override
+  String get offerWithdrawn => 'Offre retirée';
+
+  @override
+  String get offerError =>
+      'Impossible d\'envoyer l\'offre. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get requestNoLongerOpen => 'Cette demande n\'accepte plus d\'offres.';
+
+  @override
+  String get laborOnlyNote =>
+      'Prix de la main-d\'œuvre, payé en espèces à la fin. Les pièces sont à part.';
+
+  @override
+  String get goingOnline => 'Recherche de votre position…';
 }

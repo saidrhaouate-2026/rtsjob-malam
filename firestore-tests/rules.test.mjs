@@ -5,7 +5,8 @@ import {
   initializeTestEnvironment, assertSucceeds, assertFails,
 } from '@firebase/rules-unit-testing';
 import {
-  doc, setDoc, updateDoc, getDoc, writeBatch, serverTimestamp, Timestamp,
+  doc, setDoc, updateDoc, getDoc, getDocs, writeBatch, serverTimestamp, Timestamp,
+  collection, query, where,
 } from 'firebase/firestore';
 
 let env;
@@ -109,4 +110,89 @@ test('téléphone avec une heure de retard : la demande passe quand même', asyn
 test('champ inconnu (ex. expiresAt envoyé par le téléphone) refusé', async () => {
   await assertFails(setDoc(doc(said(), 'requests/r1'),
     request({ expiresAt: Timestamp.fromMillis(Date.now() - 3600 * 1000) })));
+});
+
+// ---------------- Étape 4 : artisans et offres ----------------
+const youssef = () => env.authenticatedContext('youssef', { phone_number: '+212622222222' }).firestore();
+
+async function seed({ status = 'approved', trades = ['plomberie'] } = {}) {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'artisans/youssef'), { ...artisan, trades, status });
+    await setDoc(doc(db, 'requests/r1'), { ...request(), createdAt: Timestamp.now() });
+  });
+}
+
+const offer = (o = {}) => ({
+  artisanId: 'youssef', artisanName: 'Youssef', price: 200, etaMinutes: 30,
+  message: 'Je peux venir', status: 'pending', createdAt: serverTimestamp(), ...o,
+});
+
+test('artisan validé : voit les demandes ouvertes de son métier', async () => {
+  await seed();
+  const q = query(collection(youssef(), 'requests'),
+    where('status', '==', 'open'), where('trade', '==', 'plomberie'));
+  await assertSucceeds(getDocs(q));
+});
+
+test('artisan validé : ne voit pas les demandes d’un autre métier', async () => {
+  await seed({ trades: ['peinture'] });
+  const q = query(collection(youssef(), 'requests'),
+    where('status', '==', 'open'), where('trade', '==', 'plomberie'));
+  await assertFails(getDocs(q));
+});
+
+test('artisan en attente : ne voit aucune demande', async () => {
+  await seed({ status: 'pending' });
+  const q = query(collection(youssef(), 'requests'),
+    where('status', '==', 'open'), where('trade', '==', 'plomberie'));
+  await assertFails(getDocs(q));
+});
+
+test('artisan validé : envoie, modifie puis retire son offre', async () => {
+  await seed();
+  const ref = doc(youssef(), 'requests/r1/offers/youssef');
+  await assertSucceeds(setDoc(ref, offer()));
+  await assertSucceeds(updateDoc(ref, { price: 220, etaMinutes: 15 }));
+  await assertSucceeds(updateDoc(ref, { status: 'withdrawn' }));
+  // Retirée : plus modifiable.
+  await assertFails(updateDoc(ref, { status: 'pending' }));
+});
+
+test('offre au nom d’un autre artisan refusée', async () => {
+  await seed();
+  await assertFails(setDoc(doc(youssef(), 'requests/r1/offers/autre'), offer({ artisanId: 'autre' })));
+});
+
+test('prix d’offre négatif ou délai bizarre refusés', async () => {
+  await seed();
+  const ref = doc(youssef(), 'requests/r1/offers/youssef');
+  await assertFails(setDoc(ref, offer({ price: -50 })));
+  await assertFails(setDoc(ref, offer({ etaMinutes: 20 })));
+});
+
+test('l’artisan ne peut pas se déclarer accepté', async () => {
+  await seed();
+  await assertFails(setDoc(doc(youssef(), 'requests/r1/offers/youssef'), offer({ status: 'accepted' })));
+});
+
+test('artisan en attente : ne peut pas faire d’offre', async () => {
+  await seed({ status: 'pending' });
+  await assertFails(setDoc(doc(youssef(), 'requests/r1/offers/youssef'), offer()));
+});
+
+test('demande de plus de 15 minutes : plus d’offre possible', async () => {
+  await seed();
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await updateDoc(doc(ctx.firestore(), 'requests/r1'),
+      { createdAt: Timestamp.fromMillis(Date.now() - 16 * 60 * 1000) });
+  });
+  await assertFails(setDoc(doc(youssef(), 'requests/r1/offers/youssef'), offer()));
+});
+
+test('le client lit les offres de sa demande, un inconnu non', async () => {
+  await seed();
+  await setDoc(doc(youssef(), 'requests/r1/offers/youssef'), offer());
+  await assertSucceeds(getDoc(doc(said(), 'requests/r1/offers/youssef')));
+  await assertFails(getDoc(doc(other(), 'requests/r1/offers/youssef')));
 });

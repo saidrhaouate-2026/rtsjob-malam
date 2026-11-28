@@ -841,6 +841,186 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Prix proposé'**
   String get proposedPrice;
+
+  /// No description provided for @accountPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte en attente de validation'**
+  String get accountPending;
+
+  /// No description provided for @accountPendingHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notre équipe vérifie votre compte. Vous recevrez des demandes dès qu\'il sera validé.'**
+  String get accountPendingHint;
+
+  /// No description provided for @accountSuspended.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte suspendu'**
+  String get accountSuspended;
+
+  /// No description provided for @accountSuspendedHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte ne reçoit plus de demandes. Contactez l\'équipe Mâlem.'**
+  String get accountSuspendedHint;
+
+  /// No description provided for @distanceKm.
+  ///
+  /// In fr, this message translates to:
+  /// **'{km} km'**
+  String distanceKm(String km);
+
+  /// No description provided for @timeLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encore {time}'**
+  String timeLeft(String time);
+
+  /// No description provided for @acceptClientPrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter {price} DH'**
+  String acceptClientPrice(int price);
+
+  /// No description provided for @proposeMyPrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposer mon prix'**
+  String get proposeMyPrice;
+
+  /// No description provided for @noClientPriceHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de prix proposé : faites votre offre'**
+  String get noClientPriceHint;
+
+  /// No description provided for @myOfferSummary.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre offre : {price} DH · {eta} min'**
+  String myOfferSummary(int price, int eta);
+
+  /// No description provided for @editMyOffer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier mon offre'**
+  String get editMyOffer;
+
+  /// No description provided for @offerWithdrawnLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offre retirée'**
+  String get offerWithdrawnLabel;
+
+  /// No description provided for @offerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposer mon prix'**
+  String get offerTitle;
+
+  /// No description provided for @yourPrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre prix'**
+  String get yourPrice;
+
+  /// No description provided for @clientProposes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client propose {price} DH'**
+  String clientProposes(int price);
+
+  /// No description provided for @decreasePrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Baisser de 10 DH'**
+  String get decreasePrice;
+
+  /// No description provided for @increasePrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Augmenter de 10 DH'**
+  String get increasePrice;
+
+  /// No description provided for @etaLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Délai d\'arrivée'**
+  String get etaLabel;
+
+  /// No description provided for @etaMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'{minutes} min'**
+  String etaMinutes(int minutes);
+
+  /// No description provided for @offerMessageLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message au client (facultatif)'**
+  String get offerMessageLabel;
+
+  /// No description provided for @offerMessageHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. : J\'ai les pièces, je peux venir tout de suite.'**
+  String get offerMessageHint;
+
+  /// No description provided for @sendOffer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer l\'offre'**
+  String get sendOffer;
+
+  /// No description provided for @updateOffer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mettre à jour l\'offre'**
+  String get updateOffer;
+
+  /// No description provided for @withdrawOffer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer mon offre'**
+  String get withdrawOffer;
+
+  /// No description provided for @offerSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offre envoyée au client'**
+  String get offerSent;
+
+  /// No description provided for @offerWithdrawn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offre retirée'**
+  String get offerWithdrawn;
+
+  /// No description provided for @offerError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'envoyer l\'offre. Vérifiez votre connexion et réessayez.'**
+  String get offerError;
+
+  /// No description provided for @requestNoLongerOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette demande n\'accepte plus d\'offres.'**
+  String get requestNoLongerOpen;
+
+  /// No description provided for @laborOnlyNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix de la main-d\'œuvre, payé en espèces à la fin. Les pièces sont à part.'**
+  String get laborOnlyNote;
+
+  /// No description provided for @goingOnline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche de votre position…'**
+  String get goingOnline;
 }
 
 class _AppLocalizationsDelegate

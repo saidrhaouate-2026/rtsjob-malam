@@ -42,6 +42,12 @@ abstract final class AppRoutes {
 
   static String clientRequest(String id) => '/client/request/$id';
   static const artisanRequests = '/artisan';
+
+  /// Proposer son prix sur une demande (prix de départ facultatif).
+  static String artisanOffer(String requestId, {int? price}) => Uri(
+    path: '/artisan/offer/$requestId',
+    queryParameters: {if (price != null) 'price': '$price'},
+  ).toString();
   static const profile = '/profile';
 
   static const _authScreens = {login, loginCode};

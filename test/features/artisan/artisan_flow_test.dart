@@ -1,0 +1,265 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:malem/app.dart';
+import 'package:malem/core/dev/fake_repositories.dart';
+import 'package:malem/features/artisan/domain/artisan_profile.dart';
+import 'package:malem/features/artisan/presentation/artisan_providers.dart';
+import 'package:malem/features/auth/presentation/auth_providers.dart';
+import 'package:malem/features/offers/domain/offer.dart';
+import 'package:malem/features/profile/domain/app_user.dart';
+import 'package:malem/features/profile/presentation/profile_providers.dart';
+import 'package:malem/features/requests/domain/service_request.dart';
+import 'package:malem/features/requests/presentation/request_providers.dart';
+import 'package:malem/features/trades/domain/trade.dart';
+import 'package:material_ui/material_ui.dart';
+
+late InMemoryArtisanRepository artisans;
+late InMemoryRequestRepository requests;
+late InMemoryOfferRepository offers;
+late DateTime now;
+
+ServiceRequest demand(
+  String id, {
+  required GeoLocation at,
+  Trade trade = Trade.plumbing,
+  int? price = 200,
+}) => ServiceRequest(
+  id: id,
+  clientId: 'client',
+  trade: trade,
+  description: 'Demande $id à traiter',
+  address: 'Adresse $id',
+  location: at,
+  when: const WhenNow(),
+  clientPrice: price,
+  status: RequestStatus.open,
+  createdAt: now,
+  expiresAt: now.add(ServiceRequest.openDuration),
+);
+
+/// Youssef, plombier à Malabata.
+Future<void> pumpArtisan(
+  WidgetTester tester, {
+  ArtisanStatus status = ArtisanStatus.approved,
+}) async {
+  tester.view.physicalSize = const Size(1080, 7200);
+  tester.view.devicePixelRatio = 2.75;
+  addTearDown(tester.view.reset);
+  now = DateTime(2026, 12, 1, 10);
+  artisans = InMemoryArtisanRepository()
+    ..put(
+      ArtisanProfile(
+        uid: 'youssef',
+        trades: const [Trade.plumbing],
+        status: status,
+        online: false,
+      ),
+    );
+  final users = InMemoryUserRepository(artisans: artisans);
+  await users.createProfile(
+    const AppUser(
+      uid: 'youssef',
+      role: UserRole.artisan,
+      name: 'Youssef',
+      phone: '+212622222222',
+      district: 'Malabata',
+    ),
+    trades: const [Trade.plumbing],
+  );
+  // createProfile a recréé la fiche en « pending » : on remet le statut voulu.
+  artisans.put(
+    ArtisanProfile(
+      uid: 'youssef',
+      trades: const [Trade.plumbing],
+      status: status,
+      online: false,
+    ),
+  );
+  requests = InMemoryRequestRepository(clock: () => now)
+    // ~300 m : visible
+    ..addRequest(
+      demand('proche', at: const GeoLocation(lat: 35.7807, lng: -5.7870)),
+    )
+    // ~8,9 km : visible seulement après 5 min
+    ..addRequest(
+      demand('loin', at: const GeoLocation(lat: 35.8580, lng: -5.7870)),
+    )
+    // autre métier : jamais visible
+    ..addRequest(
+      demand(
+        'peinture',
+        at: const GeoLocation(lat: 35.7790, lng: -5.7870),
+        trade: Trade.painting,
+      ),
+    );
+  offers = InMemoryOfferRepository();
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(
+          FakeAuthRepository(signedInUid: 'youssef'),
+        ),
+        userRepositoryProvider.overrideWithValue(users),
+        artisanRepositoryProvider.overrideWithValue(artisans),
+        requestRepositoryProvider.overrideWithValue(requests),
+        offerRepositoryProvider.overrideWithValue(offers),
+        locationServiceProvider.overrideWithValue(FakeLocationService()),
+        clockProvider.overrideWithValue(() => now),
+      ],
+      child: const MalemApp(),
+    ),
+  );
+  await settle(tester);
+}
+
+/// L'écran se met à jour chaque seconde (comptes à rebours) : on avance le
+/// temps au lieu d'attendre qu'il soit immobile.
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+Future<void> tap(WidgetTester tester, Finder f) async {
+  await tester.ensureVisible(f);
+  await settle(tester);
+  await tester.tap(f);
+  await settle(tester);
+}
+
+void main() {
+  testWidgets('artisan en attente : message, interrupteur bloqué', (
+    tester,
+  ) async {
+    await pumpArtisan(tester, status: ArtisanStatus.pending);
+    expect(find.text('Compte en attente de validation'), findsOneWidget);
+    final sw = tester.widget<SwitchListTile>(
+      find.byKey(const Key('online-switch')),
+    );
+    expect(sw.onChanged, isNull);
+  });
+
+  testWidgets('hors ligne : aucune demande ; disponible : la plus proche', (
+    tester,
+  ) async {
+    await pumpArtisan(tester);
+    expect(find.byKey(const Key('request-proche')), findsNothing);
+
+    await tap(tester, find.byKey(const Key('online-switch')));
+    expect(artisans.artisans['youssef']!.online, isTrue);
+    expect(
+      artisans.artisans['youssef']!.location,
+      FakeLocationService.malabata,
+    );
+    expect(find.byKey(const Key('request-proche')), findsOneWidget);
+    expect(find.byKey(const Key('request-loin')), findsNothing);
+    expect(find.byKey(const Key('request-peinture')), findsNothing);
+    expect(find.text('Accepter 200 DH'), findsOneWidget);
+
+    // Sa propre demande (publiée en mode client) n'apparaît pas.
+    requests.addRequest(
+      ServiceRequest(
+        id: 'mienne',
+        clientId: 'youssef',
+        trade: Trade.plumbing,
+        description: 'Ma propre demande',
+        address: 'Chez moi',
+        location: FakeLocationService.malabata,
+        when: const WhenNow(),
+        clientPrice: 100,
+        status: RequestStatus.open,
+        createdAt: now,
+        expiresAt: now.add(ServiceRequest.openDuration),
+      ),
+    );
+    await settle(tester);
+    expect(find.byKey(const Key('request-mienne')), findsNothing);
+
+    // 5 minutes sans réponse : le rayon passe à 10 km.
+    now = now.add(const Duration(minutes: 5));
+    await settle(tester);
+    expect(find.byKey(const Key('request-loin')), findsOneWidget);
+
+    // 15 minutes : plus rien.
+    now = now.add(const Duration(minutes: 10));
+    await settle(tester);
+    expect(find.byKey(const Key('request-proche')), findsNothing);
+  });
+
+  testWidgets('proposer son prix : +/−, délai, message, envoi, retrait', (
+    tester,
+  ) async {
+    await pumpArtisan(tester);
+    await tap(tester, find.byKey(const Key('online-switch')));
+    await tap(tester, find.byKey(const Key('accept-price-proche')));
+
+    expect(find.text('Proposer mon prix'), findsWidgets);
+    expect(find.text('200 DH'), findsWidgets);
+    await tap(tester, find.byKey(const Key('price-plus')));
+    await tap(tester, find.byKey(const Key('price-plus')));
+    expect(
+      tester.widget<Text>(find.byKey(const Key('price-value'))).data,
+      '220 DH',
+    );
+    await tap(tester, find.byKey(const Key('price-minus')));
+    await tap(tester, find.byKey(const Key('eta-15')));
+    await tester.enterText(
+      find.byKey(const Key('offer-message')),
+      'J’ai les pièces',
+    );
+    await tap(tester, find.byKey(const Key('send-offer')));
+
+    final saved =
+        offers.offers[InMemoryOfferRepository.key('proche', 'youssef')]!;
+    expect(saved.price, 210);
+    expect(saved.etaMinutes, 15);
+    expect(saved.message, 'J’ai les pièces');
+    expect(saved.artisanName, 'Youssef');
+    expect(saved.status, OfferStatus.pending);
+
+    // De retour sur la liste : l'offre est affichée.
+    expect(find.text('Votre offre : 210 DH · 15 min'), findsOneWidget);
+
+    // Modifier : l'écran reprend l'offre envoyée, puis on la retire.
+    await tap(tester, find.text('Modifier mon offre'));
+    expect(
+      tester.widget<Text>(find.byKey(const Key('price-value'))).data,
+      '210 DH',
+    );
+    expect(find.text('Mettre à jour l\'offre'), findsOneWidget);
+    await tap(tester, find.byKey(const Key('withdraw-offer')));
+    expect(
+      offers.offers[InMemoryOfferRepository.key('proche', 'youssef')]!.status,
+      OfferStatus.withdrawn,
+    );
+    expect(find.text('Offre retirée'), findsWidgets);
+  });
+
+  testWidgets('sans prix client : départ à 150 DH et raccourcis', (
+    tester,
+  ) async {
+    await pumpArtisan(tester);
+    requests.addRequest(
+      demand(
+        'sansprix',
+        at: const GeoLocation(lat: 35.7785, lng: -5.7870),
+        price: null,
+      ),
+    );
+    await tap(tester, find.byKey(const Key('online-switch')));
+    expect(
+      find.text('Pas de prix proposé : faites votre offre'),
+      findsOneWidget,
+    );
+    await tap(tester, find.byKey(const Key('propose-sansprix')));
+    expect(
+      tester.widget<Text>(find.byKey(const Key('price-value'))).data,
+      '150 DH',
+    );
+    await tap(tester, find.byKey(const Key('shortcut-250')));
+    expect(
+      tester.widget<Text>(find.byKey(const Key('price-value'))).data,
+      '250 DH',
+    );
+  });
+}

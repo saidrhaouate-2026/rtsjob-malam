@@ -158,5 +158,80 @@
         "type": "String"
       }
     }
+  },
+  "accountPending": "Compte en attente de validation",
+  "accountPendingHint": "Notre équipe vérifie votre compte. Vous recevrez des demandes dès qu'il sera validé.",
+  "accountSuspended": "Compte suspendu",
+  "accountSuspendedHint": "Votre compte ne reçoit plus de demandes. Contactez l'équipe Mâlem.",
+  "distanceKm": "{km} km",
+  "timeLeft": "Encore {time}",
+  "acceptClientPrice": "Accepter {price} DH",
+  "proposeMyPrice": "Proposer mon prix",
+  "noClientPriceHint": "Pas de prix proposé : faites votre offre",
+  "myOfferSummary": "Votre offre : {price} DH · {eta} min",
+  "editMyOffer": "Modifier mon offre",
+  "offerWithdrawnLabel": "Offre retirée",
+  "offerTitle": "Proposer mon prix",
+  "yourPrice": "Votre prix",
+  "clientProposes": "Le client propose {price} DH",
+  "decreasePrice": "Baisser de 10 DH",
+  "increasePrice": "Augmenter de 10 DH",
+  "etaLabel": "Délai d'arrivée",
+  "etaMinutes": "{minutes} min",
+  "offerMessageLabel": "Message au client (facultatif)",
+  "offerMessageHint": "Ex. : J'ai les pièces, je peux venir tout de suite.",
+  "sendOffer": "Envoyer l'offre",
+  "updateOffer": "Mettre à jour l'offre",
+  "withdrawOffer": "Retirer mon offre",
+  "offerSent": "Offre envoyée au client",
+  "offerWithdrawn": "Offre retirée",
+  "offerError": "Impossible d'envoyer l'offre. Vérifiez votre connexion et réessayez.",
+  "requestNoLongerOpen": "Cette demande n'accepte plus d'offres.",
+  "laborOnlyNote": "Prix de la main-d'œuvre, payé en espèces à la fin. Les pièces sont à part.",
+  "goingOnline": "Recherche de votre position…",
+  "@distanceKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "@timeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@acceptClientPrice": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "@myOfferSummary": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      },
+      "eta": {
+        "type": "int"
+      }
+    }
+  },
+  "@clientProposes": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "@etaMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
   }
 }

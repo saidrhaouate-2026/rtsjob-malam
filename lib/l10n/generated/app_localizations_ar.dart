@@ -397,4 +397,109 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get proposedPrice => 'الثمن المقترح';
+
+  @override
+  String get accountPending => 'الحساب في انتظار التحقق';
+
+  @override
+  String get accountPendingHint =>
+      'فريقنا يتحقق من حسابك. ستتوصل بالطلبات بمجرد التحقق منه.';
+
+  @override
+  String get accountSuspended => 'الحساب موقوف';
+
+  @override
+  String get accountSuspendedHint =>
+      'حسابك لم يعد يتوصل بالطلبات. اتصل بفريق معلم.';
+
+  @override
+  String distanceKm(String km) {
+    return '$km كلم';
+  }
+
+  @override
+  String timeLeft(String time) {
+    return 'باقي $time';
+  }
+
+  @override
+  String acceptClientPrice(int price) {
+    return 'قبول $price درهم';
+  }
+
+  @override
+  String get proposeMyPrice => 'اقترح ثمني';
+
+  @override
+  String get noClientPriceHint => 'بدون ثمن مقترح: قدم عرضك';
+
+  @override
+  String myOfferSummary(int price, int eta) {
+    return 'عرضك: $price درهم · $eta دقيقة';
+  }
+
+  @override
+  String get editMyOffer => 'تعديل عرضي';
+
+  @override
+  String get offerWithdrawnLabel => 'تم سحب العرض';
+
+  @override
+  String get offerTitle => 'اقترح ثمني';
+
+  @override
+  String get yourPrice => 'ثمنك';
+
+  @override
+  String clientProposes(int price) {
+    return 'الزبون يقترح $price درهم';
+  }
+
+  @override
+  String get decreasePrice => 'خفض 10 دراهم';
+
+  @override
+  String get increasePrice => 'زيادة 10 دراهم';
+
+  @override
+  String get etaLabel => 'مدة الوصول';
+
+  @override
+  String etaMinutes(int minutes) {
+    return '$minutes دقيقة';
+  }
+
+  @override
+  String get offerMessageLabel => 'رسالة للزبون (اختياري)';
+
+  @override
+  String get offerMessageHint => 'مثال: عندي قطع الغيار، يمكنني المجيء الآن.';
+
+  @override
+  String get sendOffer => 'أرسل العرض';
+
+  @override
+  String get updateOffer => 'حدث العرض';
+
+  @override
+  String get withdrawOffer => 'اسحب عرضي';
+
+  @override
+  String get offerSent => 'تم إرسال العرض للزبون';
+
+  @override
+  String get offerWithdrawn => 'تم سحب العرض';
+
+  @override
+  String get offerError => 'تعذر إرسال العرض. تحقق من اتصالك وأعد المحاولة.';
+
+  @override
+  String get requestNoLongerOpen => 'هذا الطلب لم يعد يقبل العروض.';
+
+  @override
+  String get laborOnlyNote =>
+      'ثمن اليد العاملة، يؤدى نقدا في النهاية. قطع الغيار على حدة.';
+
+  @override
+  String get goingOnline => 'جاري تحديد موقعك…';
 }
