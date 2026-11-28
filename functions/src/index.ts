@@ -133,7 +133,9 @@ export const onRequestCreated = onDocumentCreated(
  * Chaque minute : les demandes ouvertes depuis 5 à 15 minutes, sans aucune
  * offre, sont envoyées aux artisans de 5 à 10 km (une seule fois).
  */
-export const widenSearch = onSchedule('every 1 minutes', async () => {
+export const widenSearch = onSchedule(
+  { schedule: 'every 1 minutes', timeZone: 'Africa/Casablanca' },
+  async () => {
   const now = Date.now();
   // Filtre sur la date seulement (pas d'index composé) ; le statut ici.
   const snap = await db
