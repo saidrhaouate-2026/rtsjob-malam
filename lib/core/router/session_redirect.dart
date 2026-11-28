@@ -43,6 +43,9 @@ abstract final class AppRoutes {
   static String clientRequest(String id) => '/client/request/$id';
   static const artisanRequests = '/artisan';
 
+  static String artisanMission(String requestId) =>
+      '/artisan/mission/$requestId';
+
   /// Proposer son prix sur une demande (prix de départ facultatif).
   static String artisanOffer(String requestId, {int? price}) => Uri(
     path: '/artisan/offer/$requestId',

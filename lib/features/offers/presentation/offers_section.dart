@@ -6,9 +6,11 @@ import '../../../core/theme/app_colors.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/error_snackbar.dart';
 import '../../artisan/presentation/artisan_providers.dart';
+import '../../profile/presentation/profile_providers.dart';
 import '../../requests/domain/geo_distance.dart';
 import '../../requests/domain/service_request.dart';
 import '../../requests/presentation/request_providers.dart';
+import '../../tracking/presentation/tracking_widgets.dart';
 import '../domain/offer.dart';
 
 /// Offres reçues par le client, en temps réel (écran 3).
@@ -107,7 +109,11 @@ class _OfferCardState extends ConsumerState<OfferCard> {
     try {
       await ref
           .read(requestRepositoryProvider)
-          .acceptOffer(widget.request, widget.offer);
+          .acceptOffer(
+            widget.request,
+            widget.offer,
+            clientPhone: ref.read(currentUserProvider).value?.phone ?? '',
+          );
     } catch (e) {
       showErrorSnackBar(messenger, l10n.acceptError, e);
     } finally {
@@ -299,7 +305,7 @@ class _OfferCardState extends ConsumerState<OfferCard> {
   }
 }
 
-/// Après acceptation : l'artisan choisi, le prix convenu et le code de début.
+/// Après acceptation : suivi (étapes), contact, prix, code de début, notation.
 class AssignedSection extends ConsumerWidget {
   const AssignedSection({super.key, required this.request});
 
@@ -315,51 +321,92 @@ class AssignedSection extends ConsumerWidget {
         .where((o) => o.artisanId == request.assignedArtisanId)
         .firstOrNull;
     final code = ref.watch(startCodeProvider(request.id)).value;
+    final name = chosen?.artisanName ?? '';
+    final status = request.status;
+    final showCode =
+        status == RequestStatus.assigned || status == RequestStatus.onTheWay;
 
-    return Card(
-      key: const Key('assigned-section'),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.artisanChosenTitle, style: text.titleMedium),
-            if (chosen != null) ...[
-              const SizedBox(height: 8),
-              Text(chosen.artisanName, style: text.headlineSmall),
-              const SizedBox(height: 4),
-              Text(l10n.arrivesIn(chosen.etaMinutes), style: text.bodyMedium),
-              Text(l10n.agreedPrice(chosen.price), style: text.bodyMedium),
-            ],
-            if (code != null) ...[
-              const Divider(height: 28),
-              Text(l10n.startCodeTitle, style: text.titleMedium),
-              const SizedBox(height: 8),
-              Directionality(
-                textDirection: TextDirection.ltr,
-                child: Text(
-                  code.split('').join(' '),
-                  key: const Key('start-code'),
-                  style: text.displaySmall?.copyWith(
-                    color: colors.primary,
-                    letterSpacing: 6,
-                  ),
+    final title = switch (status) {
+      RequestStatus.onTheWay => l10n.statusOnTheWayClient(name),
+      RequestStatus.onSite => l10n.statusOnSiteClient(name),
+      RequestStatus.done => l10n.statusDoneClient,
+      _ => l10n.artisanChosenTitle,
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Card(
+          key: const Key('assigned-section'),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  title,
+                  key: const Key('tracking-title'),
+                  style: text.titleMedium,
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.startCodeHint,
-                style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-              ),
-            ],
-            const SizedBox(height: 8),
-            Text(
-              l10n.trackingComingSoon,
-              style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                if (status == RequestStatus.assigned && chosen != null) ...[
+                  const SizedBox(height: 6),
+                  Text(name, style: text.headlineSmall),
+                ],
+                const SizedBox(height: 16),
+                TrackingStepper(status: status),
+                if (chosen != null && showCode) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    l10n.arrivesIn(chosen.etaMinutes),
+                    style: text.bodyMedium,
+                  ),
+                ],
+                if (chosen != null && status != RequestStatus.done) ...[
+                  const SizedBox(height: 12),
+                  ContactButtons(phone: chosen.artisanPhone),
+                ],
+                if (showCode && code != null) ...[
+                  const Divider(height: 28),
+                  Text(l10n.startCodeTitle, style: text.titleMedium),
+                  const SizedBox(height: 8),
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Text(
+                      code.split('').join(' '),
+                      key: const Key('start-code'),
+                      style: text.displaySmall?.copyWith(
+                        color: colors.primary,
+                        letterSpacing: 6,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.startCodeHint,
+                    style: text.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+                if (request.agreedPrice != null || chosen != null) ...[
+                  const Divider(height: 28),
+                  PriceDetail(price: request.agreedPrice ?? chosen!.price),
+                ],
+              ],
             ),
-          ],
+          ),
         ),
-      ),
+        if (status == RequestStatus.done &&
+            request.assignedArtisanId != null) ...[
+          const SizedBox(height: 12),
+          ReviewCard(
+            request: request,
+            toUid: request.assignedArtisanId!,
+            title: l10n.rateArtisanTitle(name),
+            artisanRated: true,
+          ),
+        ],
+      ],
     );
   }
 }

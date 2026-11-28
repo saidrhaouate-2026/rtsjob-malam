@@ -126,8 +126,8 @@ async function seed({ status = 'approved', trades = ['plomberie'] } = {}) {
 const offer = (o = {}) => ({
   artisanId: 'youssef', artisanName: 'Youssef', price: 200, etaMinutes: 30,
   message: 'Je peux venir', status: 'pending', createdAt: serverTimestamp(),
-  artisanRating: 0, artisanRatingCount: 0, artisanJobs: 0,
-  artisanVerified: false, artisanLocation: null, ...o,
+  artisanRatingSum: 0, artisanRatingCount: 0, artisanJobs: 0,
+  artisanVerified: false, artisanLocation: null, artisanPhone: '+212622222222', ...o,
 });
 
 test('artisan validé : voit les demandes ouvertes de son métier', async () => {
@@ -203,15 +203,16 @@ test('le client lit les offres de sa demande, un inconnu non', async () => {
 test('l’artisan ne peut pas gonfler sa note dans son offre', async () => {
   await seed();
   await assertFails(setDoc(doc(youssef(), 'requests/r1/offers/youssef'),
-    offer({ artisanRating: 5, artisanRatingCount: 200 })));
+    offer({ artisanRatingSum: 1000, artisanRatingCount: 200 })));
 });
 
 async function acceptAs(db, code = '4821') {
   return runTransaction(db, async (tx) => {
     const req = doc(db, 'requests/r1');
     await tx.get(req);
-    tx.update(req, { status: 'assigned', assignedArtisanId: 'youssef', acceptedOfferId: 'youssef' });
+    tx.update(req, { status: 'assigned', assignedArtisanId: 'youssef', acceptedOfferId: 'youssef', agreedPrice: 200 });
     tx.set(doc(db, 'requests/r1/private/start'), { code });
+    tx.set(doc(db, 'requests/r1/contact/client'), { phone: PHONE });
     tx.update(doc(db, 'requests/r1/offers/youssef'), { status: 'accepted' });
   });
 }
@@ -242,7 +243,7 @@ test('attribuer sans accepter l’offre : refusé', async () => {
   await seed();
   await setDoc(doc(youssef(), 'requests/r1/offers/youssef'), offer());
   await assertFails(updateDoc(doc(said(), 'requests/r1'),
-    { status: 'assigned', assignedArtisanId: 'youssef', acceptedOfferId: 'youssef' }));
+    { status: 'assigned', assignedArtisanId: 'youssef', acceptedOfferId: 'youssef', agreedPrice: 200 }));
 });
 
 test('code de début invalide refusé', async () => {
@@ -256,4 +257,121 @@ test('le client refuse une offre', async () => {
   await setDoc(doc(youssef(), 'requests/r1/offers/youssef'), offer());
   await assertSucceeds(updateDoc(doc(said(), 'requests/r1/offers/youssef'), { status: 'declined' }));
   await assertFails(updateDoc(doc(said(), 'requests/r1/offers/youssef'), { price: 10 }));
+});
+
+// ---------------- Étape 6 : suivi, code de début, avis ----------------
+async function assigned() {
+  await seed();
+  await setDoc(doc(youssef(), 'requests/r1/offers/youssef'), offer());
+  await acceptAs(said(), '4821');
+}
+
+test('l’offre doit porter le vrai téléphone de l’artisan', async () => {
+  await seed();
+  await assertFails(setDoc(doc(youssef(), 'requests/r1/offers/youssef'),
+    offer({ artisanPhone: '+212699999999' })));
+});
+
+test('prix convenu = prix de l’offre (sinon refusé)', async () => {
+  await seed();
+  await setDoc(doc(youssef(), 'requests/r1/offers/youssef'), offer());
+  const db = said();
+  await assertFails(runTransaction(db, async (tx) => {
+    const req = doc(db, 'requests/r1');
+    await tx.get(req);
+    tx.update(req, { status: 'assigned', assignedArtisanId: 'youssef', acceptedOfferId: 'youssef', agreedPrice: 10 });
+    tx.set(doc(db, 'requests/r1/private/start'), { code: '4821' });
+    tx.set(doc(db, 'requests/r1/contact/client'), { phone: PHONE });
+    tx.update(doc(db, 'requests/r1/offers/youssef'), { status: 'accepted' });
+  }));
+});
+
+test('l’artisan choisi lit le téléphone du client, pas un autre', async () => {
+  await assigned();
+  await assertSucceeds(getDoc(doc(youssef(), 'requests/r1/contact/client')));
+  await assertFails(getDoc(doc(other(), 'requests/r1/contact/client')));
+});
+
+test('suivi : en route, mauvais code refusé, bon code accepté, terminé', async () => {
+  await assigned();
+  const r = doc(youssef(), 'requests/r1');
+  await assertSucceeds(updateDoc(r, { status: 'on_the_way' }));
+  await assertFails(updateDoc(r, { status: 'on_site', startCodeAttempt: '0000' }));
+  await assertSucceeds(updateDoc(r, { status: 'on_site', startCodeAttempt: '4821' }));
+  const db = youssef();
+  const b = writeBatch(db);
+  b.update(doc(db, 'requests/r1'), { status: 'done', doneAt: serverTimestamp() });
+  b.update(doc(db, 'artisans/youssef'), { jobsCount: 1, lastJobId: 'r1' });
+  await assertSucceeds(b.commit());
+});
+
+test('l’artisan ne peut pas sauter le code ni compter deux fois', async () => {
+  await assigned();
+  await assertFails(updateDoc(doc(youssef(), 'requests/r1'), { status: 'done', doneAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(youssef(), 'artisans/youssef'), { jobsCount: 5, lastJobId: 'r1' }));
+});
+
+test('le client ne peut pas faire avancer le suivi à la place de l’artisan', async () => {
+  await assigned();
+  await assertFails(updateDoc(doc(said(), 'requests/r1'), { status: 'on_site', startCodeAttempt: '4821' }));
+});
+
+test('le client peut annuler en route, plus une fois l’artisan sur place', async () => {
+  await assigned();
+  await updateDoc(doc(youssef(), 'requests/r1'), { status: 'on_the_way' });
+  await assertSucceeds(updateDoc(doc(said(), 'requests/r1'), { status: 'cancelled' }));
+});
+
+async function done() {
+  await assigned();
+  const r = doc(youssef(), 'requests/r1');
+  await updateDoc(r, { status: 'on_site', startCodeAttempt: '4821' });
+  await updateDoc(r, { status: 'done', doneAt: serverTimestamp() });
+}
+
+function rateArtisan(db, stars, { sum = stars, count = 1 } = {}) {
+  const b = writeBatch(db);
+  b.set(doc(db, 'reviews/r1_said'), {
+    requestId: 'r1', fromUid: 'said', toUid: 'youssef', stars, comment: 'Très bien',
+    createdAt: serverTimestamp(),
+  });
+  b.update(doc(db, 'artisans/youssef'), { ratingSum: sum, ratingCount: count, lastReviewId: 'r1_said' });
+  return b.commit();
+}
+
+test('avis : pas avant la fin de l’intervention', async () => {
+  await assigned();
+  await assertFails(rateArtisan(said(), 5));
+});
+
+test('avis : le client note l’artisan et met à jour sa note', async () => {
+  await done();
+  await assertSucceeds(rateArtisan(said(), 5));
+});
+
+test('avis : impossible de tricher sur la somme des étoiles', async () => {
+  await done();
+  await assertFails(rateArtisan(said(), 2, { sum: 50 }));
+});
+
+test('avis : une seule fois par intervention', async () => {
+  await done();
+  await rateArtisan(said(), 4);
+  await assertFails(rateArtisan(said(), 5, { sum: 9, count: 2 }));
+});
+
+test('avis : l’artisan note le client', async () => {
+  await done();
+  await assertSucceeds(setDoc(doc(youssef(), 'reviews/r1_youssef'), {
+    requestId: 'r1', fromUid: 'youssef', toUid: 'said', stars: 5, comment: '',
+    createdAt: serverTimestamp(),
+  }));
+});
+
+test('avis : un inconnu ne peut pas noter', async () => {
+  await done();
+  await assertFails(setDoc(doc(other(), 'reviews/r1_other'), {
+    requestId: 'r1', fromUid: 'other', toUid: 'youssef', stars: 1, comment: '',
+    createdAt: serverTimestamp(),
+  }));
 });

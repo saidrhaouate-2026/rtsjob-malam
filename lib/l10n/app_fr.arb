@@ -314,5 +314,77 @@
         "type": "int"
       }
     }
+  },
+  "stepAccepted": "Acceptée",
+  "stepOnTheWay": "En route",
+  "stepOnSite": "Sur place",
+  "stepDone": "Terminée",
+  "callButton": "Appeler",
+  "whatsappButton": "WhatsApp",
+  "cannotOpenLink": "Impossible d'ouvrir cette application sur ce téléphone.",
+  "priceDetailTitle": "Détail du prix",
+  "laborLine": "Main-d'œuvre",
+  "partsLine": "Pièces",
+  "partsExtra": "à part, selon besoin",
+  "cashLine": "Paiement en espèces à l'artisan, à la fin.",
+  "missionTitle": "Mission",
+  "openMission": "Voir la mission",
+  "clientLabel": "Client",
+  "directionsButton": "Itinéraire",
+  "imOnTheWay": "Je suis en route",
+  "imArrived": "Je suis arrivé : saisir le code",
+  "finishJob": "Intervention terminée",
+  "enterCodeTitle": "Code de début",
+  "enterCodeHint": "Demandez au client le code à 4 chiffres affiché sur son téléphone.",
+  "wrongCode": "Code incorrect. Vérifiez avec le client.",
+  "confirmButton": "Valider",
+  "finishConfirmTitle": "L'intervention est terminée ?",
+  "finishConfirmBody": "Le client sera invité à vous noter. Encaissez {price} DH en espèces (plus les pièces éventuelles).",
+  "statusOnTheWayClient": "{name} est en route",
+  "statusOnSiteClient": "{name} est sur place",
+  "statusDoneClient": "Intervention terminée",
+  "rateArtisanTitle": "Notez {name}",
+  "rateClientTitle": "Notez le client",
+  "rateCommentHint": "Un commentaire ? (facultatif)",
+  "sendReview": "Envoyer la note",
+  "reviewThanks": "Merci pour votre note !",
+  "reviewError": "Impossible d'envoyer la note. Réessayez.",
+  "starsLabel": "{count} étoiles sur 5",
+  "missionCancelled": "Le client a annulé cette demande.",
+  "doneTodayLabel": "Terminée",
+  "@finishConfirmBody": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "@statusOnTheWayClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@statusOnSiteClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@rateArtisanTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@starsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

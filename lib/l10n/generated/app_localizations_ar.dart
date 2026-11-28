@@ -595,4 +595,126 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get trackingComingSoon =>
       'التتبع المفصل (خريطة، مراحل، اتصال) في المرحلة القادمة.';
+
+  @override
+  String get stepAccepted => 'مقبولة';
+
+  @override
+  String get stepOnTheWay => 'في الطريق';
+
+  @override
+  String get stepOnSite => 'في عين المكان';
+
+  @override
+  String get stepDone => 'منتهية';
+
+  @override
+  String get callButton => 'اتصال';
+
+  @override
+  String get whatsappButton => 'واتساب';
+
+  @override
+  String get cannotOpenLink => 'تعذر فتح هذا التطبيق على هذا الهاتف.';
+
+  @override
+  String get priceDetailTitle => 'تفاصيل الثمن';
+
+  @override
+  String get laborLine => 'اليد العاملة';
+
+  @override
+  String get partsLine => 'قطع الغيار';
+
+  @override
+  String get partsExtra => 'على حدة، حسب الحاجة';
+
+  @override
+  String get cashLine => 'الأداء نقدا للحرفي في النهاية.';
+
+  @override
+  String get missionTitle => 'المهمة';
+
+  @override
+  String get openMission => 'عرض المهمة';
+
+  @override
+  String get clientLabel => 'الزبون';
+
+  @override
+  String get directionsButton => 'الطريق';
+
+  @override
+  String get imOnTheWay => 'أنا في الطريق';
+
+  @override
+  String get imArrived => 'وصلت: أدخل الرمز';
+
+  @override
+  String get finishJob => 'انتهى التدخل';
+
+  @override
+  String get enterCodeTitle => 'رمز البدء';
+
+  @override
+  String get enterCodeHint =>
+      'اطلب من الزبون الرمز المكون من 4 أرقام الظاهر على هاتفه.';
+
+  @override
+  String get wrongCode => 'الرمز غير صحيح. تحقق مع الزبون.';
+
+  @override
+  String get confirmButton => 'تأكيد';
+
+  @override
+  String get finishConfirmTitle => 'هل انتهى التدخل؟';
+
+  @override
+  String finishConfirmBody(int price) {
+    return 'ستتم دعوة الزبون لتقييمك. استلم $price درهم نقدا (بالإضافة إلى قطع الغيار إن وجدت).';
+  }
+
+  @override
+  String statusOnTheWayClient(String name) {
+    return '$name في الطريق';
+  }
+
+  @override
+  String statusOnSiteClient(String name) {
+    return '$name في عين المكان';
+  }
+
+  @override
+  String get statusDoneClient => 'انتهى التدخل';
+
+  @override
+  String rateArtisanTitle(String name) {
+    return 'قيم $name';
+  }
+
+  @override
+  String get rateClientTitle => 'قيم الزبون';
+
+  @override
+  String get rateCommentHint => 'تعليق؟ (اختياري)';
+
+  @override
+  String get sendReview => 'أرسل التقييم';
+
+  @override
+  String get reviewThanks => 'شكرا على تقييمك!';
+
+  @override
+  String get reviewError => 'تعذر إرسال التقييم. أعد المحاولة.';
+
+  @override
+  String starsLabel(int count) {
+    return '$count نجوم من 5';
+  }
+
+  @override
+  String get missionCancelled => 'ألغى الزبون هذا الطلب.';
+
+  @override
+  String get doneTodayLabel => 'منتهية';
 }

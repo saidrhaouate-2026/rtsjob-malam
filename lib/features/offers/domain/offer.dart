@@ -26,8 +26,9 @@ class Offer {
     required this.message,
     required this.status,
     this.createdAt,
-    this.artisanRating = 0,
+    this.artisanRatingSum = 0,
     this.artisanRatingCount = 0,
+    this.artisanPhone = '',
     this.artisanJobs = 0,
     this.artisanVerified = false,
     this.artisanLocation,
@@ -44,8 +45,15 @@ class Offer {
 
   // Copie de la fiche artisan au moment de l'offre (vérifiée par les règles
   // de sécurité) : le client voit la note, l'expérience et la distance.
-  final double artisanRating;
+  final int artisanRatingSum;
   final int artisanRatingCount;
+
+  /// Téléphone de l'artisan (affiché au client une fois l'offre acceptée).
+  final String artisanPhone;
+
+  /// Note moyenne sur 5 (0 si aucun avis).
+  double get artisanRating =>
+      artisanRatingCount == 0 ? 0 : artisanRatingSum / artisanRatingCount;
   final int artisanJobs;
   final bool artisanVerified;
   final GeoLocation? artisanLocation;
@@ -61,8 +69,9 @@ class Offer {
     message: message,
     status: s,
     createdAt: createdAt,
-    artisanRating: artisanRating,
+    artisanRatingSum: artisanRatingSum,
     artisanRatingCount: artisanRatingCount,
+    artisanPhone: artisanPhone,
     artisanJobs: artisanJobs,
     artisanVerified: artisanVerified,
     artisanLocation: artisanLocation,

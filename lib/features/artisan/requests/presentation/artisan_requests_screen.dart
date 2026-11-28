@@ -19,6 +19,7 @@ import '../../../requests/domain/service_request.dart';
 import '../../../requests/presentation/request_providers.dart';
 import '../../../requests/presentation/request_widgets.dart';
 import '../../domain/artisan_profile.dart';
+import '../../../tracking/domain/mission_flow.dart';
 import '../../presentation/artisan_providers.dart';
 
 /// Demandes à proximité (écran 6).
@@ -87,12 +88,28 @@ class _ArtisanRequestsScreenState extends ConsumerState<ArtisanRequestsScreen> {
     final text = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
     final artisan = ref.watch(currentArtisanProvider).value;
+    final now0 = ref.watch(clockProvider)();
+    bool today(DateTime? d) =>
+        d != null &&
+        d.year == now0.year &&
+        d.month == now0.month &&
+        d.day == now0.day;
+    final assigned = ref.watch(assignedToMeProvider).value ?? const [];
+    // Missions en cours + missions terminées aujourd'hui.
     final missions = [
-      for (final r in ref.watch(assignedToMeProvider).value ?? const [])
-        if (r.status != RequestStatus.cancelled &&
-            r.status != RequestStatus.done)
+      for (final r in assigned)
+        if (MissionFlow.isActive(r.status) ||
+            (r.status == RequestStatus.done && today(r.doneAt)))
           r,
     ];
+    final doneToday = [
+      for (final r in assigned)
+        if (r.status == RequestStatus.done && today(r.doneAt)) r,
+    ];
+    final earningsToday = doneToday.fold<int>(
+      0,
+      (sum, r) => sum + (r.agreedPrice ?? 0),
+    );
     final openAsync = ref.watch(openRequestsForArtisanProvider);
     final open = openAsync.value ?? const [];
     // Erreur de lecture (ex. règles de sécurité pas à jour) : on l'affiche.
@@ -180,12 +197,15 @@ class _ArtisanRequestsScreenState extends ConsumerState<ArtisanRequestsScreen> {
               Expanded(
                 child: _StatCard(
                   label: l10n.todayEarnings,
-                  value: l10n.priceInDirhams(0),
+                  value: l10n.priceInDirhams(earningsToday),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: _StatCard(label: l10n.todayJobs, value: '0'),
+                child: _StatCard(
+                  label: l10n.todayJobs,
+                  value: '${doneToday.length}',
+                ),
               ),
             ],
           ),
@@ -478,7 +498,12 @@ class _MissionCard extends ConsumerWidget {
               Icon(Icons.check_circle, color: colors.primary),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(l10n.missionAccepted, style: text.titleMedium),
+                child: Text(
+                  request.status == RequestStatus.assigned
+                      ? l10n.missionAccepted
+                      : request.status.label(l10n),
+                  style: text.titleMedium,
+                ),
               ),
             ],
           ),
@@ -495,10 +520,22 @@ class _MissionCard extends ConsumerWidget {
               icon: Icons.payments_outlined,
               text: l10n.agreedPrice(offer.price),
             ),
-          const SizedBox(height: 6),
-          Text(
-            l10n.missionHint,
-            style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+          if (request.status == RequestStatus.assigned) ...[
+            const SizedBox(height: 6),
+            Text(
+              l10n.missionHint,
+              style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+            ),
+          ],
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              key: Key('open-mission-${request.id}'),
+              onPressed: () =>
+                  context.push(AppRoutes.artisanMission(request.id)),
+              child: Text(l10n.openMission),
+            ),
           ),
         ],
       ),

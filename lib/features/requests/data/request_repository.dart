@@ -24,10 +24,27 @@ abstract class RequestRepository {
   /// Le client accepte une offre, en une seule opération (transaction) :
   /// demande « attribuée », offre acceptée, autres offres refusées, code de
   /// début créé. Renvoie le code.
-  Future<String> acceptOffer(ServiceRequest request, Offer offer);
+  Future<String> acceptOffer(
+    ServiceRequest request,
+    Offer offer, {
+    required String clientPhone,
+  });
 
   /// Code de début (lisible par le client seulement).
   Stream<String?> watchStartCode(String requestId);
+
+  /// Téléphone du client (lisible par l'artisan choisi).
+  Stream<String?> watchClientPhone(String requestId);
+
+  /// L'artisan part chez le client.
+  Future<void> markOnTheWay(String requestId);
+
+  /// L'artisan est arrivé et saisit le code donné par le client.
+  /// Échoue (permission refusée) si le code est faux.
+  Future<void> arriveWithCode(String requestId, String code);
+
+  /// Intervention terminée (+1 intervention pour l'artisan).
+  Future<void> markDone(String requestId, {required String artisanId});
 
   /// Demandes attribuées à cet artisan.
   Stream<List<ServiceRequest>> watchAssignedTo(String artisanId);
@@ -130,7 +147,11 @@ class FirestoreRequestRepository implements RequestRepository {
   }
 
   @override
-  Future<String> acceptOffer(ServiceRequest request, Offer offer) async {
+  Future<String> acceptOffer(
+    ServiceRequest request,
+    Offer offer, {
+    required String clientPhone,
+  }) async {
     final reqRef = _requests.doc(request.id);
     final offersRef = reqRef.collection('offers');
     // Les autres offres en attente, lues juste avant la transaction.
@@ -151,9 +172,14 @@ class FirestoreRequestRepository implements RequestRepository {
         'status': RequestStatus.assigned.id,
         'assignedArtisanId': offer.artisanId,
         'acceptedOfferId': offer.artisanId,
+        'agreedPrice': offer.price,
       });
       // Le code reste privé : l'artisan ne peut pas le lire.
       tx.set(reqRef.collection('private').doc('start'), {'code': code});
+      // Le téléphone du client, pour l'artisan choisi seulement.
+      tx.set(reqRef.collection('contact').doc('client'), {
+        'phone': clientPhone,
+      });
       tx.update(offersRef.doc(offer.artisanId), {
         'status': OfferStatus.accepted.name,
       });
@@ -173,6 +199,38 @@ class FirestoreRequestRepository implements RequestRepository {
       .doc('start')
       .snapshots()
       .map((s) => s.data()?['code'] as String?);
+
+  @override
+  Stream<String?> watchClientPhone(String requestId) => _requests
+      .doc(requestId)
+      .collection('contact')
+      .doc('client')
+      .snapshots()
+      .map((s) => s.data()?['phone'] as String?);
+
+  @override
+  Future<void> markOnTheWay(String requestId) =>
+      _requests.doc(requestId).update({'status': RequestStatus.onTheWay.id});
+
+  @override
+  Future<void> arriveWithCode(String requestId, String code) => _requests
+      .doc(requestId)
+      .update({'status': RequestStatus.onSite.id, 'startCodeAttempt': code});
+
+  @override
+  Future<void> markDone(String requestId, {required String artisanId}) {
+    final batch = _db.batch();
+    batch.update(_requests.doc(requestId), {
+      'status': RequestStatus.done.id,
+      'doneAt': FieldValue.serverTimestamp(),
+    });
+    // Compteur d'interventions (vérifié par les règles : +1 par mission).
+    batch.update(_db.collection('artisans').doc(artisanId), {
+      'jobsCount': FieldValue.increment(1),
+      'lastJobId': requestId,
+    });
+    return batch.commit();
+  }
 
   @override
   Stream<List<ServiceRequest>> watchAssignedTo(String artisanId) => _requests
@@ -248,6 +306,8 @@ class FirestoreRequestRepository implements RequestRepository {
       status: RequestStatus.fromId(d['status']),
       assignedArtisanId: d['assignedArtisanId'] as String?,
       acceptedOfferId: d['acceptedOfferId'] as String?,
+      agreedPrice: (d['agreedPrice'] as num?)?.toInt(),
+      doneAt: _date(d['doneAt']),
       // Pendant l'écriture, createdAt est encore vide : on prend « maintenant ».
       createdAt: _date(d['createdAt']) ?? _clock.now(),
       expiresAt: (_date(d['createdAt']) ?? _clock.now()).add(

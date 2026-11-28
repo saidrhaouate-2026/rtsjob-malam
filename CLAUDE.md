@@ -51,7 +51,9 @@ artisans/{uid}
   status: "pending" | "approved" | "suspended"
   online: bool
   location: { geohash, lat, lng }
-  rating: number, ratingCount: number, jobsCount: number
+  ratingSum: number, ratingCount: number, jobsCount: number
+  // note moyenne = ratingSum / ratingCount (calculée ; additions vérifiées par les règles,
+  // sans Cloud Function pour rester sur le forfait gratuit)
   portfolio: [photoUrl]
 
 requests/{requestId}
@@ -60,20 +62,21 @@ requests/{requestId}
   when: "now" | "today" | { scheduledAt }
   clientPrice: number | null          // en DH
   status: "open" | "assigned" | "on_the_way" | "on_site" | "done" | "cancelled"
-  assignedArtisanId, acceptedOfferId
+  assignedArtisanId, acceptedOfferId, agreedPrice (prix de l'offre acceptée), doneAt
+  // contact/client { phone } : lisible par le client et l'artisan choisi
   // startCode (4 chiffres) : rangé à part dans requests/{id}/private/start,
   // lisible par le client seulement (l'artisan le reçoit du client sur place)
   createdAt, expiresAt   // expiresAt = createdAt + 15 min, calculé (pas stocké) :
                          // l'heure du téléphone n'est jamais utilisée
 
 requests/{requestId}/offers/{artisanId}   // id = uid de l'artisan : 1 offre max
-  artisanId, artisanName, price, etaMinutes, message
-  artisanRating, artisanRatingCount, artisanJobs, artisanVerified, artisanLocation
+  artisanId, artisanName, artisanPhone, price, etaMinutes, message
+  artisanRatingSum, artisanRatingCount, artisanJobs, artisanVerified, artisanLocation
   // copie de la fiche artisan, vérifiée par les règles (le client ne lit pas artisans/)
   status: "pending" | "accepted" | "declined" | "withdrawn"
   createdAt
 
-reviews/{reviewId}
+reviews/{requestId}_{fromUid}   // un avis par personne et par intervention
   requestId, fromUid, toUid, stars (1–5), comment, createdAt
 ```
 

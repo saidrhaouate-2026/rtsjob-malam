@@ -9,6 +9,8 @@ import '../../features/profile/data/user_repository.dart';
 import '../../features/requests/data/location_service.dart';
 import '../../features/requests/data/request_repository.dart';
 import '../../features/requests/domain/service_request.dart';
+import '../../features/reviews/data/review_repository.dart';
+import '../../features/reviews/domain/review.dart';
 import '../../features/profile/domain/app_user.dart';
 import '../../features/trades/domain/trade.dart';
 
@@ -181,8 +183,17 @@ class InMemoryRequestRepository implements RequestRepository {
   InMemoryOfferRepository? offers;
   final startCodes = <String, String>{};
 
+  final clientPhones = <String, String>{};
+
+  /// Fiches artisans liées (compteur d'interventions).
+  InMemoryArtisanRepository? artisans;
+
   @override
-  Future<String> acceptOffer(ServiceRequest request, Offer offer) async {
+  Future<String> acceptOffer(
+    ServiceRequest request,
+    Offer offer, {
+    required String clientPhone,
+  }) async {
     final current = requests[request.id];
     if (current == null || current.status != RequestStatus.open) {
       throw StateError('request-not-open');
@@ -192,8 +203,10 @@ class InMemoryRequestRepository implements RequestRepository {
       status: RequestStatus.assigned,
       assignedArtisanId: offer.artisanId,
       acceptedOfferId: offer.artisanId,
+      agreedPrice: offer.price,
     );
     startCodes[request.id] = code;
+    clientPhones[request.id] = clientPhone;
     for (final o in offers?.forRequest(request.id) ?? const <Offer>[]) {
       if (o.artisanId == offer.artisanId) {
         offers!.put(o.withStatus(OfferStatus.accepted));
@@ -210,6 +223,55 @@ class InMemoryRequestRepository implements RequestRepository {
     yield startCodes[requestId];
     await for (final _ in _changes.stream) {
       yield startCodes[requestId];
+    }
+  }
+
+  @override
+  Stream<String?> watchClientPhone(String requestId) async* {
+    yield clientPhones[requestId];
+    await for (final _ in _changes.stream) {
+      yield clientPhones[requestId];
+    }
+  }
+
+  void _setStatus(String id, RequestStatus s, {DateTime? doneAt}) {
+    final r = requests[id];
+    if (r == null) return;
+    requests[id] = r.copyWith(status: s, doneAt: doneAt);
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> markOnTheWay(String requestId) async =>
+      _setStatus(requestId, RequestStatus.onTheWay);
+
+  @override
+  Future<void> arriveWithCode(String requestId, String code) async {
+    if (startCodes[requestId] != code) {
+      throw StateError('permission-denied');
+    }
+    _setStatus(requestId, RequestStatus.onSite);
+  }
+
+  @override
+  Future<void> markDone(String requestId, {required String artisanId}) async {
+    _setStatus(requestId, RequestStatus.done, doneAt: _clock());
+    final a = artisans?.artisans[artisanId];
+    if (a != null) {
+      artisans!.put(
+        ArtisanProfile(
+          uid: a.uid,
+          trades: a.trades,
+          status: a.status,
+          online: a.online,
+          location: a.location,
+          locationRaw: a.locationRaw,
+          ratingSum: a.ratingSum,
+          ratingCount: a.ratingCount,
+          jobsCount: a.jobsCount + 1,
+          verifiedCin: a.verifiedCin,
+        ),
+      );
     }
   }
 
@@ -315,7 +377,7 @@ class InMemoryArtisanRepository implements ArtisanRepository {
         online: online,
         location: at ?? a.location,
         locationRaw: (at ?? a.location)?.toMap(),
-        rating: a.rating,
+        ratingSum: a.ratingSum,
         ratingCount: a.ratingCount,
         jobsCount: a.jobsCount,
         verifiedCin: a.verifiedCin,
@@ -364,6 +426,7 @@ class InMemoryOfferRepository implements OfferRepository {
     OfferDraft draft, {
     required ArtisanProfile artisan,
     required String artisanName,
+    required String artisanPhone,
   }) async {
     put(
       Offer(
@@ -375,7 +438,8 @@ class InMemoryOfferRepository implements OfferRepository {
         message: draft.message.trim(),
         status: OfferStatus.pending,
         createdAt: DateTime.now(),
-        artisanRating: artisan.rating,
+        artisanRatingSum: artisan.ratingSum,
+        artisanPhone: artisanPhone,
         artisanRatingCount: artisan.ratingCount,
         artisanJobs: artisan.jobsCount,
         artisanVerified: artisan.verifiedCin,
@@ -396,4 +460,45 @@ class InMemoryOfferRepository implements OfferRepository {
   @override
   Future<void> decline(String requestId, String artisanId) async =>
       _setStatus(requestId, artisanId, OfferStatus.declined);
+}
+
+/// Avis en mémoire.
+class InMemoryReviewRepository implements ReviewRepository {
+  InMemoryReviewRepository({this.artisans});
+
+  final InMemoryArtisanRepository? artisans;
+  final reviews = <String, Review>{};
+  final _changes = StreamController<void>.broadcast();
+
+  @override
+  Stream<Review?> watchMine(String requestId, String fromUid) async* {
+    yield reviews[Review.idFor(requestId, fromUid)];
+    await for (final _ in _changes.stream) {
+      yield reviews[Review.idFor(requestId, fromUid)];
+    }
+  }
+
+  @override
+  Future<void> submit(Review review, {required bool artisanRated}) async {
+    if (reviews.containsKey(review.id)) throw StateError('already-reviewed');
+    reviews[review.id] = review;
+    final a = artisans?.artisans[review.toUid];
+    if (artisanRated && a != null) {
+      artisans!.put(
+        ArtisanProfile(
+          uid: a.uid,
+          trades: a.trades,
+          status: a.status,
+          online: a.online,
+          location: a.location,
+          locationRaw: a.locationRaw,
+          ratingSum: a.ratingSum + review.stars,
+          ratingCount: a.ratingCount + 1,
+          jobsCount: a.jobsCount,
+          verifiedCin: a.verifiedCin,
+        ),
+      );
+    }
+    _changes.add(null);
+  }
 }

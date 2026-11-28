@@ -21,7 +21,7 @@ Offer offerFrom(
   String name,
   int price, {
   int eta = 30,
-  double rating = 0,
+  int ratingSum = 0,
   int count = 0,
   bool verified = false,
 }) => Offer(
@@ -33,8 +33,9 @@ Offer offerFrom(
   message: 'Message de $name',
   status: OfferStatus.pending,
   createdAt: now,
-  artisanRating: rating,
+  artisanRatingSum: ratingSum,
   artisanRatingCount: count,
+  artisanPhone: '+212622222222',
   artisanJobs: count,
   artisanVerified: verified,
   artisanLocation: const GeoLocation(lat: 35.7880, lng: -5.7870),
@@ -123,7 +124,7 @@ void main() {
         'youssef',
         'Youssef',
         250,
-        rating: 4.8,
+        ratingSum: 58,
         count: 12,
         verified: true,
       ),
@@ -132,7 +133,7 @@ void main() {
     expect(find.text('Offres reçues (1)'), findsOneWidget);
     expect(find.text('Youssef'), findsOneWidget);
     expect(find.text('Vérifié'), findsOneWidget);
-    expect(find.text('4,8 (12 avis)'), findsOneWidget);
+    expect(find.text('4,8 (12 avis)'), findsOneWidget); // 58 / 12 = 4,83
     expect(find.text('12 interventions'), findsOneWidget);
     expect(find.text('1,1 km · arrive en 30 min'), findsOneWidget);
     expect(find.text('«\u00A0Message de Youssef\u00A0»'), findsOneWidget);
@@ -183,10 +184,12 @@ void main() {
     expect(StartCode.isValid(code), isTrue);
 
     expect(find.byKey(const Key('assigned-section')), findsOneWidget);
-    expect(find.text('Prix convenu : 250 DH'), findsOneWidget);
+    expect(find.text('Main-d\'œuvre'), findsOneWidget); // détail du prix
+    expect(find.text('250 DH'), findsWidgets);
     expect(find.text(code.split('').join(' ')), findsOneWidget);
     expect(find.byKey(const Key('accept-karim')), findsNothing);
-    expect(find.byKey(const Key('cancel-request')), findsNothing);
+    // Annulation encore possible tant que l'artisan n'est pas sur place.
+    expect(find.byKey(const Key('cancel-request')), findsOneWidget);
   });
 
   test('code de début : toujours 4 chiffres', () {

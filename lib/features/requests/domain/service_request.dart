@@ -90,6 +90,8 @@ class ServiceRequest {
     this.createdAt,
     this.assignedArtisanId,
     this.acceptedOfferId,
+    this.agreedPrice,
+    this.doneAt,
   });
 
   /// Durée pendant laquelle les artisans peuvent faire une offre.
@@ -113,12 +115,20 @@ class ServiceRequest {
   final String? assignedArtisanId;
   final String? acceptedOfferId;
 
+  /// Prix de l'offre acceptée (main-d'œuvre, en DH).
+  final int? agreedPrice;
+
+  /// Heure de fin de l'intervention (heure du serveur).
+  final DateTime? doneAt;
+
   bool isExpired(DateTime now) => !now.isBefore(expiresAt);
 
   ServiceRequest copyWith({
     RequestStatus? status,
     String? assignedArtisanId,
     String? acceptedOfferId,
+    int? agreedPrice,
+    DateTime? doneAt,
   }) => ServiceRequest(
     id: id,
     clientId: clientId,
@@ -133,6 +143,8 @@ class ServiceRequest {
     createdAt: createdAt,
     assignedArtisanId: assignedArtisanId ?? this.assignedArtisanId,
     acceptedOfferId: acceptedOfferId ?? this.acceptedOfferId,
+    agreedPrice: agreedPrice ?? this.agreedPrice,
+    doneAt: doneAt ?? this.doneAt,
   );
 
   /// Encore ouverte aux offres ?

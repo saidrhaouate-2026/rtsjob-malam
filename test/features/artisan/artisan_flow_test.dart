@@ -273,7 +273,11 @@ void main() {
     await tap(tester, find.byKey(const Key('send-offer')));
     final offer =
         offers.offers[InMemoryOfferRepository.key('proche', 'youssef')]!;
-    await requests.acceptOffer(requests.requests['proche']!, offer);
+    await requests.acceptOffer(
+      requests.requests['proche']!,
+      offer,
+      clientPhone: '+212600000001',
+    );
     await settle(tester);
     expect(find.byKey(const Key('mission-proche')), findsOneWidget);
     expect(find.text('Offre acceptée par le client'), findsOneWidget);

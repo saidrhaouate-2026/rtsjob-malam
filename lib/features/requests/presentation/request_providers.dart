@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/time/server_clock.dart';
 import '../../auth/presentation/auth_providers.dart';
+import '../../reviews/data/review_repository.dart';
+import '../../reviews/domain/review.dart';
 import '../data/location_service.dart';
 import '../data/request_repository.dart';
 import '../domain/service_request.dart';
@@ -39,3 +41,19 @@ final clockProvider = Provider<DateTime Function()>(
 final startCodeProvider = StreamProvider.family<String?, String>(
   (ref, id) => ref.watch(requestRepositoryProvider).watchStartCode(id),
 );
+
+/// Téléphone du client d'une demande (pour l'artisan choisi).
+final clientPhoneProvider = StreamProvider.family<String?, String>(
+  (ref, id) => ref.watch(requestRepositoryProvider).watchClientPhone(id),
+);
+
+final reviewRepositoryProvider = Provider<ReviewRepository>(
+  (ref) => FirestoreReviewRepository(FirebaseFirestore.instance),
+);
+
+/// L'avis déjà laissé par l'utilisateur connecté sur une intervention.
+final myReviewProvider = StreamProvider.family<Review?, String>((ref, id) {
+  final uid = ref.watch(authStateProvider).value;
+  if (uid == null) return Stream.value(null);
+  return ref.watch(reviewRepositoryProvider).watchMine(id, uid);
+});

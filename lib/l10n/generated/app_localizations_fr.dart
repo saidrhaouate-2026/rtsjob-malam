@@ -607,4 +607,127 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get trackingComingSoon =>
       'Le suivi détaillé (carte, étapes, appel) arrive à l\'étape suivante.';
+
+  @override
+  String get stepAccepted => 'Acceptée';
+
+  @override
+  String get stepOnTheWay => 'En route';
+
+  @override
+  String get stepOnSite => 'Sur place';
+
+  @override
+  String get stepDone => 'Terminée';
+
+  @override
+  String get callButton => 'Appeler';
+
+  @override
+  String get whatsappButton => 'WhatsApp';
+
+  @override
+  String get cannotOpenLink =>
+      'Impossible d\'ouvrir cette application sur ce téléphone.';
+
+  @override
+  String get priceDetailTitle => 'Détail du prix';
+
+  @override
+  String get laborLine => 'Main-d\'œuvre';
+
+  @override
+  String get partsLine => 'Pièces';
+
+  @override
+  String get partsExtra => 'à part, selon besoin';
+
+  @override
+  String get cashLine => 'Paiement en espèces à l\'artisan, à la fin.';
+
+  @override
+  String get missionTitle => 'Mission';
+
+  @override
+  String get openMission => 'Voir la mission';
+
+  @override
+  String get clientLabel => 'Client';
+
+  @override
+  String get directionsButton => 'Itinéraire';
+
+  @override
+  String get imOnTheWay => 'Je suis en route';
+
+  @override
+  String get imArrived => 'Je suis arrivé : saisir le code';
+
+  @override
+  String get finishJob => 'Intervention terminée';
+
+  @override
+  String get enterCodeTitle => 'Code de début';
+
+  @override
+  String get enterCodeHint =>
+      'Demandez au client le code à 4 chiffres affiché sur son téléphone.';
+
+  @override
+  String get wrongCode => 'Code incorrect. Vérifiez avec le client.';
+
+  @override
+  String get confirmButton => 'Valider';
+
+  @override
+  String get finishConfirmTitle => 'L\'intervention est terminée ?';
+
+  @override
+  String finishConfirmBody(int price) {
+    return 'Le client sera invité à vous noter. Encaissez $price DH en espèces (plus les pièces éventuelles).';
+  }
+
+  @override
+  String statusOnTheWayClient(String name) {
+    return '$name est en route';
+  }
+
+  @override
+  String statusOnSiteClient(String name) {
+    return '$name est sur place';
+  }
+
+  @override
+  String get statusDoneClient => 'Intervention terminée';
+
+  @override
+  String rateArtisanTitle(String name) {
+    return 'Notez $name';
+  }
+
+  @override
+  String get rateClientTitle => 'Notez le client';
+
+  @override
+  String get rateCommentHint => 'Un commentaire ? (facultatif)';
+
+  @override
+  String get sendReview => 'Envoyer la note';
+
+  @override
+  String get reviewThanks => 'Merci pour votre note !';
+
+  @override
+  String get reviewError => 'Impossible d\'envoyer la note. Réessayez.';
+
+  @override
+  String starsLabel(int count) {
+    return '$count étoiles sur 5';
+  }
+
+  @override
+  String get missionCancelled => 'Le client a annulé cette demande.';
+
+  @override
+  String get doneTodayLabel => 'Terminée';
 }

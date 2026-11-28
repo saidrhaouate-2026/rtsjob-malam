@@ -21,29 +21,30 @@ class ArtisanProfile {
     required this.status,
     required this.online,
     this.location,
-    this.rating = 0,
+    this.ratingSum = 0,
     this.ratingCount = 0,
     this.jobsCount = 0,
     this.verifiedCin = false,
-    num? ratingRaw,
     Map<String, Object?>? locationRaw,
-  }) : ratingRaw = ratingRaw ?? rating,
-       locationRaw = locationRaw ?? const {};
+  }) : locationRaw = locationRaw ?? const {};
 
   final String uid;
   final List<Trade> trades;
   final ArtisanStatus status;
   final bool online;
   final GeoLocation? location;
-  final double rating;
+
+  /// Somme des étoiles reçues ; la moyenne = ratingSum / ratingCount.
+  final int ratingSum;
   final int ratingCount;
+
+  double get rating => ratingCount == 0 ? 0 : ratingSum / ratingCount;
   final int jobsCount;
 
   /// CIN vérifiée par l'admin (badge « Vérifié »).
   final bool verifiedCin;
 
-  /// Valeurs exactes telles qu'enregistrées, recopiées dans les offres.
-  final num ratingRaw;
+  /// Position telle qu'enregistrée, recopiée à l'identique dans les offres.
   final Map<String, Object?> locationRaw;
 
   bool get isApproved => status == ArtisanStatus.approved;

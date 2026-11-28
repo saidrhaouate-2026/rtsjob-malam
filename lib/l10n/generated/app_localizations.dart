@@ -1159,6 +1159,228 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Le suivi détaillé (carte, étapes, appel) arrive à l\'étape suivante.'**
   String get trackingComingSoon;
+
+  /// No description provided for @stepAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acceptée'**
+  String get stepAccepted;
+
+  /// No description provided for @stepOnTheWay.
+  ///
+  /// In fr, this message translates to:
+  /// **'En route'**
+  String get stepOnTheWay;
+
+  /// No description provided for @stepOnSite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sur place'**
+  String get stepOnSite;
+
+  /// No description provided for @stepDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminée'**
+  String get stepDone;
+
+  /// No description provided for @callButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler'**
+  String get callButton;
+
+  /// No description provided for @whatsappButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'WhatsApp'**
+  String get whatsappButton;
+
+  /// No description provided for @cannotOpenLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir cette application sur ce téléphone.'**
+  String get cannotOpenLink;
+
+  /// No description provided for @priceDetailTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Détail du prix'**
+  String get priceDetailTitle;
+
+  /// No description provided for @laborLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Main-d\'œuvre'**
+  String get laborLine;
+
+  /// No description provided for @partsLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièces'**
+  String get partsLine;
+
+  /// No description provided for @partsExtra.
+  ///
+  /// In fr, this message translates to:
+  /// **'à part, selon besoin'**
+  String get partsExtra;
+
+  /// No description provided for @cashLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement en espèces à l\'artisan, à la fin.'**
+  String get cashLine;
+
+  /// No description provided for @missionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mission'**
+  String get missionTitle;
+
+  /// No description provided for @openMission.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir la mission'**
+  String get openMission;
+
+  /// No description provided for @clientLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client'**
+  String get clientLabel;
+
+  /// No description provided for @directionsButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Itinéraire'**
+  String get directionsButton;
+
+  /// No description provided for @imOnTheWay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je suis en route'**
+  String get imOnTheWay;
+
+  /// No description provided for @imArrived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je suis arrivé : saisir le code'**
+  String get imArrived;
+
+  /// No description provided for @finishJob.
+  ///
+  /// In fr, this message translates to:
+  /// **'Intervention terminée'**
+  String get finishJob;
+
+  /// No description provided for @enterCodeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code de début'**
+  String get enterCodeTitle;
+
+  /// No description provided for @enterCodeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandez au client le code à 4 chiffres affiché sur son téléphone.'**
+  String get enterCodeHint;
+
+  /// No description provided for @wrongCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code incorrect. Vérifiez avec le client.'**
+  String get wrongCode;
+
+  /// No description provided for @confirmButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider'**
+  String get confirmButton;
+
+  /// No description provided for @finishConfirmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'intervention est terminée ?'**
+  String get finishConfirmTitle;
+
+  /// No description provided for @finishConfirmBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client sera invité à vous noter. Encaissez {price} DH en espèces (plus les pièces éventuelles).'**
+  String finishConfirmBody(int price);
+
+  /// No description provided for @statusOnTheWayClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} est en route'**
+  String statusOnTheWayClient(String name);
+
+  /// No description provided for @statusOnSiteClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} est sur place'**
+  String statusOnSiteClient(String name);
+
+  /// No description provided for @statusDoneClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Intervention terminée'**
+  String get statusDoneClient;
+
+  /// No description provided for @rateArtisanTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notez {name}'**
+  String rateArtisanTitle(String name);
+
+  /// No description provided for @rateClientTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notez le client'**
+  String get rateClientTitle;
+
+  /// No description provided for @rateCommentHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un commentaire ? (facultatif)'**
+  String get rateCommentHint;
+
+  /// No description provided for @sendReview.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer la note'**
+  String get sendReview;
+
+  /// No description provided for @reviewThanks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci pour votre note !'**
+  String get reviewThanks;
+
+  /// No description provided for @reviewError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'envoyer la note. Réessayez.'**
+  String get reviewError;
+
+  /// No description provided for @starsLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} étoiles sur 5'**
+  String starsLabel(int count);
+
+  /// No description provided for @missionCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client a annulé cette demande.'**
+  String get missionCancelled;
+
+  /// No description provided for @doneTodayLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminée'**
+  String get doneTodayLabel;
 }
 
 class _AppLocalizationsDelegate

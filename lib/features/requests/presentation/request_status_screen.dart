@@ -10,6 +10,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../domain/service_request.dart';
 import 'request_providers.dart';
 import 'request_widgets.dart';
+import '../../tracking/domain/mission_flow.dart';
 import '../../offers/presentation/offers_section.dart';
 import '../../../shared/widgets/error_snackbar.dart';
 
@@ -238,7 +239,7 @@ class _Body extends StatelessWidget {
             ),
           ),
         ),
-        if (open) ...[
+        if (MissionFlow.clientCanCancel(request.status)) ...[
           const SizedBox(height: 20),
           OutlinedButton.icon(
             key: const Key('cancel-request'),

@@ -1,7 +1,7 @@
 rules_version = '2';
 
-// Règles de sécurité Firestore — version de l'étape 5 (profils, demandes, offres, acceptation).
-// Elles seront complétées à l'étape 9 (avis, admin).
+// Règles de sécurité Firestore — version de l'étape 6 (… suivi, code de début, avis).
+// Elles seront complétées à l'étape 9 (admin).
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -70,7 +70,30 @@ service cloud.firestore {
       // L'artisan ne peut jamais modifier ces champs lui-même.
       allow update: if isSelf(uid)
         && !request.resource.data.diff(resource.data).affectedKeys()
-             .hasAny(['status', 'verified', 'rating', 'ratingCount', 'jobsCount']);
+             .hasAny(['status', 'verified', 'rating', 'ratingCount', 'ratingSum',
+                      'jobsCount', 'lastJobId', 'lastReviewId']);
+
+      // +1 intervention, seulement en terminant une mission qui était
+      // « sur place » (donc une seule fois par mission).
+      allow update: if isSelf(uid)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['jobsCount', 'lastJobId'])
+        && request.resource.data.jobsCount == resource.data.get('jobsCount', 0) + 1
+        && get(/databases/$(database)/documents/requests/$(request.resource.data.lastJobId)).data.assignedArtisanId == uid
+        && get(/databases/$(database)/documents/requests/$(request.resource.data.lastJobId)).data.status == 'on_site'
+        && getAfter(/databases/$(database)/documents/requests/$(request.resource.data.lastJobId)).data.status == 'done';
+
+      // Le client note l'artisan : +1 avis et + le nombre d'étoiles de son
+      // avis, créé dans la même opération (une seule fois par avis).
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['ratingSum', 'ratingCount', 'lastReviewId'])
+        && !exists(/databases/$(database)/documents/reviews/$(request.resource.data.lastReviewId))
+        && getAfter(/databases/$(database)/documents/reviews/$(request.resource.data.lastReviewId)).data.fromUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/reviews/$(request.resource.data.lastReviewId)).data.toUid == uid
+        && request.resource.data.ratingCount == resource.data.get('ratingCount', 0) + 1
+        && request.resource.data.ratingSum == resource.data.get('ratingSum', 0)
+             + getAfter(/databases/$(database)/documents/reviews/$(request.resource.data.lastReviewId)).data.stars;
 
       allow delete: if false;
     }
@@ -129,10 +152,10 @@ service cloud.firestore {
         // createdAt + 15 min (jamais l'heure du téléphone, souvent fausse).
         && request.resource.data.createdAt == request.time;
 
-      // Le client peut seulement annuler une demande encore ouverte.
+      // Le client peut annuler tant que l'artisan n'est pas sur place.
       allow update: if signedIn()
         && resource.data.clientId == request.auth.uid
-        && resource.data.status == 'open'
+        && resource.data.status in ['open', 'assigned', 'on_the_way']
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
         && request.resource.data.status == 'cancelled';
 
@@ -143,11 +166,32 @@ service cloud.firestore {
         && resource.data.clientId == request.auth.uid
         && resource.data.status == 'open'
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['status', 'assignedArtisanId', 'acceptedOfferId'])
+             .hasOnly(['status', 'assignedArtisanId', 'acceptedOfferId', 'agreedPrice'])
         && request.resource.data.status == 'assigned'
         && request.resource.data.acceptedOfferId == request.resource.data.assignedArtisanId
         && getAfter(/databases/$(database)/documents/requests/$(requestId)/offers/$(request.resource.data.acceptedOfferId)).data.status == 'accepted'
-        && existsAfter(/databases/$(database)/documents/requests/$(requestId)/private/start);
+        && request.resource.data.agreedPrice == getAfter(/databases/$(database)/documents/requests/$(requestId)/offers/$(request.resource.data.acceptedOfferId)).data.price
+        && existsAfter(/databases/$(database)/documents/requests/$(requestId)/private/start)
+        && existsAfter(/databases/$(database)/documents/requests/$(requestId)/contact/client);
+
+      // L'artisan choisi fait avancer le suivi : en route → sur place (avec
+      // le bon code de début, vérifié ici) → terminé.
+      allow update: if signedIn()
+        && resource.data.assignedArtisanId == request.auth.uid
+        && (
+          (resource.data.status == 'assigned'
+            && request.resource.data.status == 'on_the_way'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']))
+          || (resource.data.status in ['assigned', 'on_the_way']
+            && request.resource.data.status == 'on_site'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'startCodeAttempt'])
+            && request.resource.data.startCodeAttempt
+                 == get(/databases/$(database)/documents/requests/$(requestId)/private/start).data.code)
+          || (resource.data.status == 'on_site'
+            && request.resource.data.status == 'done'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'doneAt'])
+            && request.resource.data.doneAt == request.time)
+        );
 
       allow delete: if false;
 
@@ -174,8 +218,9 @@ service cloud.firestore {
           return o.artisanId == artisanId
             // Copie exacte de la fiche artisan (impossible de tricher sur
             // sa note, son expérience ou sa position).
-            && o.artisanRating == myArtisan().rating
+            && o.artisanRatingSum == myArtisan().get('ratingSum', 0)
             && o.artisanRatingCount == myArtisan().ratingCount
+            && o.artisanPhone == request.auth.token.phone_number
             && o.artisanJobs == myArtisan().jobsCount
             && o.artisanVerified == myArtisan().verified.cin
             && o.artisanLocation == myArtisan().get('location', null)
@@ -192,8 +237,8 @@ service cloud.firestore {
         allow create: if canOffer()
           && request.resource.data.keys().hasOnly([
                'artisanId', 'artisanName', 'price', 'etaMinutes', 'message',
-               'status', 'createdAt', 'artisanRating', 'artisanRatingCount',
-               'artisanJobs', 'artisanVerified', 'artisanLocation'])
+               'status', 'createdAt', 'artisanRatingSum', 'artisanRatingCount',
+               'artisanJobs', 'artisanVerified', 'artisanLocation', 'artisanPhone'])
           && validOffer(request.resource.data)
           && request.resource.data.status == 'pending'
           && request.resource.data.createdAt == request.time;
@@ -203,8 +248,8 @@ service cloud.firestore {
           && resource.data.status == 'pending'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
                'artisanName', 'price', 'etaMinutes', 'message', 'status',
-               'artisanRating', 'artisanRatingCount', 'artisanJobs',
-               'artisanVerified', 'artisanLocation'])
+               'artisanRatingSum', 'artisanRatingCount', 'artisanJobs',
+               'artisanVerified', 'artisanLocation', 'artisanPhone'])
           && validOffer(request.resource.data)
           && request.resource.data.status in ['pending', 'withdrawn'];
 
@@ -242,6 +287,58 @@ service cloud.firestore {
 
         allow update, delete: if false;
       }
+
+      // ---------- requests/{requestId}/contact/client ----------
+      // Téléphone du client, pour l'artisan choisi seulement.
+      match /contact/{docId} {
+        function req() {
+          return get(/databases/$(database)/documents/requests/$(requestId)).data;
+        }
+
+        allow read: if signedIn()
+          && (req().clientId == request.auth.uid
+              || req().assignedArtisanId == request.auth.uid);
+
+        allow create: if signedIn()
+          && docId == 'client'
+          && req().clientId == request.auth.uid
+          && request.resource.data.keys().hasOnly(['phone'])
+          && request.resource.data.phone == request.auth.token.phone_number
+          && getAfter(/databases/$(database)/documents/requests/$(requestId)).data.status == 'assigned';
+
+        allow update, delete: if false;
+      }
+    }
+
+    // ---------- reviews/{requestId_fromUid} ----------
+    // Après une intervention terminée, le client et l'artisan peuvent se
+    // noter une fois chacun.
+    match /reviews/{reviewId} {
+      function job(id) {
+        return get(/databases/$(database)/documents/requests/$(id)).data;
+      }
+
+      allow read: if signedIn()
+        && (resource.data.fromUid == request.auth.uid
+            || resource.data.toUid == request.auth.uid);
+
+      allow create: if signedIn()
+        && reviewId == request.resource.data.requestId + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(
+             ['requestId', 'fromUid', 'toUid', 'stars', 'comment', 'createdAt'])
+        && request.resource.data.fromUid == request.auth.uid
+        && job(request.resource.data.requestId).status == 'done'
+        && ((job(request.resource.data.requestId).clientId == request.auth.uid
+              && request.resource.data.toUid == job(request.resource.data.requestId).assignedArtisanId)
+            || (job(request.resource.data.requestId).assignedArtisanId == request.auth.uid
+              && request.resource.data.toUid == job(request.resource.data.requestId).clientId))
+        && request.resource.data.stars is int
+        && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+        && request.resource.data.comment is string
+        && request.resource.data.comment.size() <= 300
+        && request.resource.data.createdAt == request.time;
+
+      allow update, delete: if false;
     }
 
     // Tout le reste est fermé pour l'instant.

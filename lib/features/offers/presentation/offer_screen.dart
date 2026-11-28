@@ -71,6 +71,7 @@ class _OfferScreenState extends ConsumerState<OfferScreen> {
             draft,
             artisan: ref.read(currentArtisanProvider).value!,
             artisanName: ref.read(currentUserProvider).value?.name ?? '',
+            artisanPhone: ref.read(currentUserProvider).value?.phone ?? '',
           );
       messenger.showSnackBar(SnackBar(content: Text(l10n.offerSent)));
       if (mounted) context.pop();

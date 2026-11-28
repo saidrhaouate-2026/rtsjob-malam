@@ -17,6 +17,7 @@ abstract class OfferRepository {
     OfferDraft draft, {
     required ArtisanProfile artisan,
     required String artisanName,
+    required String artisanPhone,
   });
 
   Future<void> withdraw(String requestId, String artisanId);
@@ -44,7 +45,8 @@ class FirestoreOfferRepository implements OfferRepository {
       message: d['message'] as String? ?? '',
       status: OfferStatus.fromId(d['status']),
       createdAt: created is Timestamp ? created.toDate() : null,
-      artisanRating: (d['artisanRating'] as num? ?? 0).toDouble(),
+      artisanRatingSum: (d['artisanRatingSum'] as num? ?? 0).toInt(),
+      artisanPhone: d['artisanPhone'] as String? ?? '',
       artisanRatingCount: (d['artisanRatingCount'] as num? ?? 0).toInt(),
       artisanJobs: (d['artisanJobs'] as num? ?? 0).toInt(),
       artisanVerified: d['artisanVerified'] == true,
@@ -80,6 +82,7 @@ class FirestoreOfferRepository implements OfferRepository {
     OfferDraft draft, {
     required ArtisanProfile artisan,
     required String artisanName,
+    required String artisanPhone,
   }) async {
     final ref = _offers(requestId).doc(artisan.uid);
     final fields = {
@@ -90,7 +93,8 @@ class FirestoreOfferRepository implements OfferRepository {
       'message': draft.message.trim(),
       'status': OfferStatus.pending.name,
       // Recopiés de la fiche artisan ; les règles vérifient qu'ils sont exacts.
-      'artisanRating': artisan.ratingRaw,
+      'artisanRatingSum': artisan.ratingSum,
+      'artisanPhone': artisanPhone,
       'artisanRatingCount': artisan.ratingCount,
       'artisanJobs': artisan.jobsCount,
       'artisanVerified': artisan.verifiedCin,

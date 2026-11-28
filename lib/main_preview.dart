@@ -18,7 +18,9 @@ void main() {
   final artisans = InMemoryArtisanRepository();
   final requests = InMemoryRequestRepository();
   final offers = InMemoryOfferRepository();
-  requests.offers = offers;
+  requests
+    ..offers = offers
+    ..artisans = artisans;
   final now = DateTime.now();
   requests
     ..addRequest(
@@ -81,8 +83,9 @@ void main() {
         message: 'J\'ai les pièces, je peux venir tout de suite.',
         status: OfferStatus.pending,
         createdAt: now,
-        artisanRating: 4.8,
+        artisanRatingSum: 110,
         artisanRatingCount: 23,
+        artisanPhone: '+212622222222',
         artisanJobs: 41,
         artisanVerified: true,
         artisanLocation: const GeoLocation(lat: 35.7920, lng: -5.7870),
@@ -102,6 +105,34 @@ void main() {
       ),
     );
 
+  // Le compte artisan de démo (06 22 22 22 22) a une mission déjà acceptée.
+  const demoArtisan = 'uid-+212622222222';
+  final mission = ServiceRequest(
+    id: 'demo-mission',
+    clientId: 'client-demo',
+    trade: Trade.plumbing,
+    description: 'Chauffe-eau qui fuit dans la salle de bain',
+    address: 'Avenue Mohammed VI, Malabata',
+    location: const GeoLocation(lat: 35.7800, lng: -5.7820),
+    when: const WhenNow(),
+    clientPrice: 200,
+    status: RequestStatus.open,
+    createdAt: now,
+    expiresAt: now.add(ServiceRequest.openDuration),
+  );
+  requests.addRequest(mission);
+  final missionOffer = Offer(
+    requestId: 'demo-mission',
+    artisanId: demoArtisan,
+    artisanName: 'Youssef Amrani',
+    price: 220,
+    etaMinutes: 30,
+    message: '',
+    status: OfferStatus.pending,
+  );
+  offers.put(missionOffer);
+  requests.acceptOffer(mission, missionOffer, clientPhone: '+212600000009');
+
   runApp(
     ProviderScope(
       overrides: [
@@ -113,6 +144,9 @@ void main() {
         locationServiceProvider.overrideWithValue(FakeLocationService()),
         artisanRepositoryProvider.overrideWithValue(artisans),
         offerRepositoryProvider.overrideWithValue(offers),
+        reviewRepositoryProvider.overrideWithValue(
+          InMemoryReviewRepository(artisans: artisans),
+        ),
       ],
       child: const MalemApp(),
     ),
