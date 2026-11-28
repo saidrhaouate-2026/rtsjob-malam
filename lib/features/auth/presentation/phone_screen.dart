@@ -8,6 +8,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/app_logo.dart';
 import '../../../shared/widgets/language_sheet.dart';
 import '../domain/phone_number.dart';
+import 'auth_error_detail.dart';
 import 'auth_error_text.dart';
 import 'auth_providers.dart';
 
@@ -121,6 +122,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                 ),
               ),
             ),
+            if (!_showInvalid) AuthErrorDetail(auth.errorDetail),
             const SizedBox(height: 20),
             FilledButton(
               key: const Key('send-code'),

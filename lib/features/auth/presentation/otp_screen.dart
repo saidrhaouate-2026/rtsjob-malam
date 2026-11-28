@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
 import '../domain/phone_number.dart';
+import 'auth_error_detail.dart';
 import 'auth_error_text.dart';
 import 'auth_providers.dart';
 
@@ -114,6 +115,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                 ),
               ),
             ),
+            AuthErrorDetail(auth.errorDetail),
             const SizedBox(height: 20),
             FilledButton(
               key: const Key('verify-code'),

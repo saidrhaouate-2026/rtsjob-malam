@@ -20,6 +20,7 @@ class PhoneAuthState {
     this.resendToken,
     this.busy = false,
     this.error,
+    this.errorDetail,
   });
 
   final String? phone;
@@ -28,12 +29,16 @@ class PhoneAuthState {
   final bool busy;
   final AuthFailure? error;
 
+  /// Code technique renvoyé par Firebase (affiché en petit pour le diagnostic).
+  final String? errorDetail;
+
   PhoneAuthState copyWith({
     String? phone,
     String? verificationId,
     int? resendToken,
     bool? busy,
     AuthFailure? error,
+    String? errorDetail,
     bool clearError = false,
   }) => PhoneAuthState(
     phone: phone ?? this.phone,
@@ -41,6 +46,7 @@ class PhoneAuthState {
     resendToken: resendToken ?? this.resendToken,
     busy: busy ?? this.busy,
     error: clearError ? null : (error ?? this.error),
+    errorDetail: clearError ? null : (errorDetail ?? this.errorDetail),
   );
 }
 
@@ -71,10 +77,18 @@ class PhoneAuthController extends Notifier<PhoneAuthState> {
           return false;
       }
     } on AuthException catch (e) {
-      state = state.copyWith(busy: false, error: e.failure);
+      state = state.copyWith(
+        busy: false,
+        error: e.failure,
+        errorDetail: e.debugMessage,
+      );
       return false;
-    } catch (_) {
-      state = state.copyWith(busy: false, error: AuthFailure.unknown);
+    } catch (e) {
+      state = state.copyWith(
+        busy: false,
+        error: AuthFailure.unknown,
+        errorDetail: e.toString(),
+      );
       return false;
     }
   }
@@ -91,9 +105,17 @@ class PhoneAuthController extends Notifier<PhoneAuthState> {
       await _repo.confirmCode(id, code);
       state = state.copyWith(busy: false);
     } on AuthException catch (e) {
-      state = state.copyWith(busy: false, error: e.failure);
-    } catch (_) {
-      state = state.copyWith(busy: false, error: AuthFailure.unknown);
+      state = state.copyWith(
+        busy: false,
+        error: e.failure,
+        errorDetail: e.debugMessage,
+      );
+    } catch (e) {
+      state = state.copyWith(
+        busy: false,
+        error: AuthFailure.unknown,
+        errorDetail: e.toString(),
+      );
     }
   }
 
