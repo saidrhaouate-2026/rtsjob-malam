@@ -12,6 +12,7 @@ import '../../requests/domain/service_request.dart';
 import '../../requests/presentation/request_providers.dart';
 import '../../requests/presentation/request_widgets.dart';
 import '../domain/offer.dart';
+import '../../media/presentation/media_widgets.dart';
 
 /// Proposer son prix (écran 7).
 class OfferScreen extends ConsumerStatefulWidget {
@@ -159,6 +160,7 @@ class _OfferScreenState extends ConsumerState<OfferScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(request.description, style: text.bodyMedium),
+                    RequestMediaView(request: request),
                     const SizedBox(height: 4),
                     InfoRow(icon: Icons.place_outlined, text: request.address),
                     InfoRow(

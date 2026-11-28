@@ -92,6 +92,8 @@ class ServiceRequest {
     this.acceptedOfferId,
     this.agreedPrice,
     this.doneAt,
+    this.photos = const [],
+    this.voicePath,
   });
 
   /// Durée pendant laquelle les artisans peuvent faire une offre.
@@ -121,6 +123,12 @@ class ServiceRequest {
   /// Heure de fin de l'intervention (heure du serveur).
   final DateTime? doneAt;
 
+  /// Photos (chemins dans Firebase Storage, au plus 3).
+  final List<String> photos;
+
+  /// Message vocal (chemin dans Firebase Storage, champ Firestore voiceUrl).
+  final String? voicePath;
+
   bool isExpired(DateTime now) => !now.isBefore(expiresAt);
 
   ServiceRequest copyWith({
@@ -129,6 +137,8 @@ class ServiceRequest {
     String? acceptedOfferId,
     int? agreedPrice,
     DateTime? doneAt,
+    List<String>? photos,
+    String? voicePath,
   }) => ServiceRequest(
     id: id,
     clientId: clientId,
@@ -145,6 +155,8 @@ class ServiceRequest {
     acceptedOfferId: acceptedOfferId ?? this.acceptedOfferId,
     agreedPrice: agreedPrice ?? this.agreedPrice,
     doneAt: doneAt ?? this.doneAt,
+    photos: photos ?? this.photos,
+    voicePath: voicePath ?? this.voicePath,
   );
 
   /// Encore ouverte aux offres ?

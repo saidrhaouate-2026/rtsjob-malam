@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Règles de sécurité Firestore — version de l'étape 7 (… avis, administration, notifications).
+// Règles de sécurité Firestore — version 3+ (… notifications, photos et vocal).
 // Les administrateurs sont listés dans la collection admins/{uid} (console seulement).
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -174,6 +174,19 @@ service cloud.firestore {
         // Heure fixée par le serveur. Les offres sont possibles jusqu'à
         // createdAt + 15 min (jamais l'heure du téléphone, souvent fausse).
         && request.resource.data.createdAt == request.time;
+
+      // Le client joint ses photos (3 max) et son vocal, envoyés dans Storage
+      // juste après la création, tant que la demande est ouverte.
+      allow update: if signedIn()
+        && resource.data.clientId == request.auth.uid
+        && resource.data.status == 'open'
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['photos', 'voiceUrl'])
+        && request.resource.data.photos is list
+        && request.resource.data.photos.size() <= 3
+        && (request.resource.data.voiceUrl == null
+            || (request.resource.data.voiceUrl is string
+                && request.resource.data.voiceUrl.matches('requests/' + requestId + '/.*')));
 
       // Le client peut annuler tant que l'artisan n'est pas sur place.
       allow update: if signedIn()

@@ -4,6 +4,7 @@ import '../../features/admin/data/admin_repository.dart';
 import '../../features/artisan/data/artisan_repository.dart';
 import '../../features/artisan/domain/artisan_profile.dart';
 import '../../features/auth/data/auth_repository.dart';
+import '../../features/media/data/media_services.dart';
 import '../../features/offers/data/offer_repository.dart';
 import '../../features/offers/domain/offer.dart';
 import '../../features/profile/data/user_repository.dart';
@@ -235,6 +236,18 @@ class InMemoryRequestRepository implements RequestRepository {
     await for (final _ in _changes.stream) {
       yield startCodes[requestId];
     }
+  }
+
+  @override
+  Future<void> attachMedia(
+    String requestId, {
+    required List<String> photos,
+    String? voicePath,
+  }) async {
+    final r = requests[requestId];
+    if (r == null) return;
+    requests[requestId] = r.copyWith(photos: photos, voicePath: voicePath);
+    _changes.add(null);
   }
 
   @override
@@ -586,4 +599,46 @@ class InMemoryAdminRepository implements AdminRepository {
       yield _since(since);
     }
   }
+}
+
+/// Fausse capture : renvoie des chemins fictifs (tests, démo web).
+class FakeMediaCapture implements MediaCapture {
+  int _n = 0;
+  bool recording = false;
+
+  @override
+  Future<String?> pickPhoto({required bool camera}) async =>
+      '/tmp/photo_${_n++}.jpg';
+
+  @override
+  Future<bool> startRecording() async => recording = true;
+
+  @override
+  Future<String?> stopRecording() async {
+    recording = false;
+    return '/tmp/vocal.m4a';
+  }
+
+  @override
+  Future<void> cancelRecording() async => recording = false;
+}
+
+/// Faux stockage : garde la liste des fichiers « envoyés ».
+class InMemoryMediaStorage implements MediaStorage {
+  final uploaded = <String, String>{}; // chemin Storage → fichier local
+
+  @override
+  Future<String> upload(
+    String requestId,
+    String name,
+    String localPath,
+    String contentType,
+  ) async {
+    final path = 'requests/$requestId/$name';
+    uploaded[path] = localPath;
+    return path;
+  }
+
+  @override
+  Future<String> downloadUrl(String path) async => '';
 }

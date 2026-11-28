@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/router/session_redirect.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../trades/domain/trade.dart';
@@ -12,6 +11,8 @@ import '../data/location_service.dart';
 import '../domain/service_request.dart';
 import 'request_providers.dart';
 import 'request_widgets.dart';
+import '../../media/presentation/media_providers.dart';
+import '../../media/presentation/media_widgets.dart';
 import '../../../shared/widgets/error_snackbar.dart';
 
 enum _WhenChoice { now, today, schedule }
@@ -37,6 +38,7 @@ class _NewRequestScreenState extends ConsumerState<NewRequestScreen> {
   _WhenChoice _when = _WhenChoice.now;
   DateTime? _scheduledAt;
   GeoLocation? _location;
+  MediaDraft _media = const MediaDraft();
 
   bool _locating = false;
   bool _sending = false;
@@ -157,6 +159,37 @@ class _NewRequestScreenState extends ConsumerState<NewRequestScreen> {
             ),
             clientId: ref.read(authRepositoryProvider).currentUid!,
           );
+      // Photos et vocal : envoyés après la création de la demande (les règles
+      // Storage vérifient que la demande existe et appartient au client).
+      if (!_media.isEmpty) {
+        try {
+          final storage = ref.read(mediaStorageProvider);
+          final photos = <String>[
+            for (var i = 0; i < _media.photos.length; i++)
+              await storage.upload(
+                id,
+                'photo_$i.jpg',
+                _media.photos[i],
+                'image/jpeg',
+              ),
+          ];
+          final voice = _media.voicePath == null
+              ? null
+              : await storage.upload(
+                  id,
+                  'vocal.m4a',
+                  _media.voicePath!,
+                  'audio/mp4',
+                );
+          await ref
+              .read(requestRepositoryProvider)
+              .attachMedia(id, photos: photos, voicePath: voice);
+        } catch (e) {
+          messenger.showSnackBar(
+            SnackBar(content: Text(l10n.mediaUploadError)),
+          );
+        }
+      }
       if (mounted) context.pushReplacement(AppRoutes.clientRequest(id));
     } catch (e) {
       String? detail;
@@ -239,7 +272,10 @@ class _NewRequestScreenState extends ConsumerState<NewRequestScreen> {
                     : l10n.descriptionInvalid,
               ),
               const SizedBox(height: 4),
-              const _MediaComingSoon(),
+              MediaInput(
+                value: _media,
+                onChanged: (m) => setState(() => _media = m),
+              ),
 
               // ---------- Adresse ----------
               section(l10n.addressLabel),
@@ -360,65 +396,6 @@ class _NewRequestScreenState extends ConsumerState<NewRequestScreen> {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Emplacements photo / vocal, désactivés tant que Firebase Storage
-/// n'est pas activé (forfait Blaze).
-class _MediaComingSoon extends StatelessWidget {
-  const _MediaComingSoon();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-
-    Widget tile(IconData icon, String label) => Expanded(
-      child: Container(
-        height: 56,
-        decoration: BoxDecoration(
-          border: Border.all(color: colors.outline),
-          borderRadius: BorderRadius.circular(AppSizes.radius),
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 20, color: colors.onSurfaceVariant),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: text.bodyMedium?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-
-    return Opacity(
-      opacity: 0.55,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              tile(Icons.photo_camera_outlined, l10n.addPhoto),
-              const SizedBox(width: 10),
-              tile(Icons.mic_none, l10n.addVoice),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(l10n.mediaComingSoon, style: text.bodySmall),
-        ],
       ),
     );
   }

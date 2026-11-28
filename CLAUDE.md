@@ -57,7 +57,8 @@ artisans/{uid}
   portfolio: [photoUrl]
 
 requests/{requestId}
-  clientId, trade, description, photos: [url], voiceUrl
+  clientId, trade, description, photos: [chemin], voiceUrl   // chemins dans Firebase Storage
+  // (requests/{id}/photo_N.jpg, vocal.m4a) ; 3 photos max, vocal ≤ 60 s
   address, location: { geohash, lat, lng }
   when: "now" | "today" | { scheduledAt }
   clientPrice: number | null          // en DH

@@ -235,5 +235,19 @@
   "suspendConfirmBody": "لن يتوصل بأي طلب حتى إعادة تفعيله.",
   "approveNeedsCin": "تحقق أولا من البطاقة الوطنية للحرفي.",
   "unknownName": "(بدون اسم)",
-  "seeButton": "عرض"
+  "seeButton": "عرض",
+  "takePhoto": "التقاط صورة",
+  "chooseFromGallery": "اختيار من المعرض",
+  "removeMedia": "حذف",
+  "recordVoice": "رسالة صوتية",
+  "recordingVoice": "جاري التسجيل… {time}",
+  "stopRecording": "إيقاف",
+  "voiceRecorded": "رسالة صوتية ({time})",
+  "playVoice": "استماع",
+  "pauseVoice": "إيقاف مؤقت",
+  "micDenied": "اسمح لمعلم باستعمال الميكروفون في إعدادات الهاتف.",
+  "maxPhotosReached": "3 صور كحد أقصى.",
+  "mediaHint": "حتى 3 صور ورسالة صوتية مدتها 60 ثانية.",
+  "mediaUploadError": "تم إرسال الطلب، لكن تعذر إرفاق الصور أو الرسالة الصوتية.",
+  "photosTitle": "الصور"
 }

@@ -8,6 +8,7 @@ import 'features/artisan/domain/artisan_profile.dart';
 import 'features/artisan/presentation/artisan_providers.dart';
 import 'features/profile/domain/app_user.dart';
 import 'features/auth/presentation/auth_providers.dart';
+import 'features/media/presentation/media_providers.dart';
 import 'features/offers/domain/offer.dart';
 import 'features/profile/presentation/profile_providers.dart';
 import 'features/requests/domain/service_request.dart';
@@ -173,6 +174,8 @@ void main() {
         ),
         requestRepositoryProvider.overrideWithValue(requests),
         locationServiceProvider.overrideWithValue(FakeLocationService()),
+        mediaCaptureProvider.overrideWithValue(FakeMediaCapture()),
+        mediaStorageProvider.overrideWithValue(InMemoryMediaStorage()),
         artisanRepositoryProvider.overrideWithValue(artisans),
         offerRepositoryProvider.overrideWithValue(offers),
         reviewRepositoryProvider.overrideWithValue(

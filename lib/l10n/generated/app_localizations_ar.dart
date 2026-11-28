@@ -787,4 +787,51 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get seeButton => 'عرض';
+
+  @override
+  String get takePhoto => 'التقاط صورة';
+
+  @override
+  String get chooseFromGallery => 'اختيار من المعرض';
+
+  @override
+  String get removeMedia => 'حذف';
+
+  @override
+  String get recordVoice => 'رسالة صوتية';
+
+  @override
+  String recordingVoice(String time) {
+    return 'جاري التسجيل… $time';
+  }
+
+  @override
+  String get stopRecording => 'إيقاف';
+
+  @override
+  String voiceRecorded(String time) {
+    return 'رسالة صوتية ($time)';
+  }
+
+  @override
+  String get playVoice => 'استماع';
+
+  @override
+  String get pauseVoice => 'إيقاف مؤقت';
+
+  @override
+  String get micDenied => 'اسمح لمعلم باستعمال الميكروفون في إعدادات الهاتف.';
+
+  @override
+  String get maxPhotosReached => '3 صور كحد أقصى.';
+
+  @override
+  String get mediaHint => 'حتى 3 صور ورسالة صوتية مدتها 60 ثانية.';
+
+  @override
+  String get mediaUploadError =>
+      'تم إرسال الطلب، لكن تعذر إرفاق الصور أو الرسالة الصوتية.';
+
+  @override
+  String get photosTitle => 'الصور';
 }

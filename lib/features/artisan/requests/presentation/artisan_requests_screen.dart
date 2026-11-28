@@ -19,6 +19,7 @@ import '../../../requests/domain/service_request.dart';
 import '../../../requests/presentation/request_providers.dart';
 import '../../../requests/presentation/request_widgets.dart';
 import '../../domain/artisan_profile.dart';
+import '../../../media/presentation/media_widgets.dart';
 import '../../../tracking/domain/mission_flow.dart';
 import '../../presentation/artisan_providers.dart';
 
@@ -370,6 +371,7 @@ class _RequestCard extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
             Text(request.description, style: text.bodyLarge),
+            RequestMediaView(request: request),
             const SizedBox(height: 8),
             InfoRow(icon: Icons.place_outlined, text: request.address),
             InfoRow(

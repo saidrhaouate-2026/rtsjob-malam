@@ -7,12 +7,15 @@ import 'package:malem/features/profile/domain/app_user.dart';
 import 'package:malem/features/profile/presentation/profile_providers.dart';
 import 'package:malem/features/requests/data/location_service.dart';
 import 'package:malem/features/requests/domain/service_request.dart';
+import 'package:malem/features/media/presentation/media_providers.dart';
 import 'package:malem/features/requests/presentation/request_providers.dart';
 import 'package:malem/features/trades/domain/trade.dart';
 import 'package:material_ui/material_ui.dart';
 
 late InMemoryRequestRepository requests;
 late FakeLocationService location;
+late FakeMediaCapture capture;
+late InMemoryMediaStorage storage;
 late DateTime now;
 
 /// Démarre l'application avec un client déjà inscrit (Sara).
@@ -35,6 +38,8 @@ Future<void> pumpSignedInClient(WidgetTester tester) async {
   );
   requests = InMemoryRequestRepository(clock: () => now);
   location = FakeLocationService();
+  capture = FakeMediaCapture();
+  storage = InMemoryMediaStorage();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -43,6 +48,8 @@ Future<void> pumpSignedInClient(WidgetTester tester) async {
         requestRepositoryProvider.overrideWithValue(requests),
         locationServiceProvider.overrideWithValue(location),
         clockProvider.overrideWithValue(() => now),
+        mediaCaptureProvider.overrideWithValue(capture),
+        mediaStorageProvider.overrideWithValue(storage),
       ],
       child: const MalemApp(),
     ),
@@ -250,5 +257,59 @@ void main() {
     expect(requests.requests.values.single.status, RequestStatus.cancelled);
     expect(find.text('Annulée'), findsOneWidget);
     expect(find.byKey(const Key('cancel-request')), findsNothing);
+  });
+
+  testWidgets('photo + message vocal : envoyés avec la demande', (
+    tester,
+  ) async {
+    await pumpSignedInClient(tester);
+    await tester.tap(find.text('Plomberie'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('description-field')),
+      'Fuite sous l’évier de la cuisine',
+    );
+    await tester.enterText(
+      find.byKey(const Key('address-field')),
+      'Rue 1, Malabata',
+    );
+
+    // Deux photos (appareil puis galerie), une supprimée.
+    await tapVisible(tester, find.byKey(const Key('add-photo')));
+    await tapVisible(tester, find.byKey(const Key('photo-camera')));
+    await tapVisible(tester, find.byKey(const Key('add-photo')));
+    await tapVisible(tester, find.byKey(const Key('photo-gallery')));
+    expect(find.byKey(const Key('draft-photo-1')), findsOneWidget);
+    await tapVisible(tester, find.byKey(const Key('remove-photo-1')));
+    expect(find.byKey(const Key('draft-photo-1')), findsNothing);
+
+    // Vocal : enregistrer 3 secondes puis arrêter.
+    await tapVisible(
+      tester,
+      find.byKey(const Key('record-voice')),
+      settle: false,
+    );
+    expect(find.byKey(const Key('recording-bar')), findsOneWidget);
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    // Pendant l'enregistrement, le chronomètre tourne : pas d'attente « calme ».
+    await tester.tap(find.byKey(const Key('stop-recording')));
+    await tester.pumpAndSettle();
+    // Environ 3 à 4 secondes selon le moment exact de l'appui.
+    expect(
+      find.textContaining(RegExp(r'Message vocal \(00:0[34]\)')),
+      findsOneWidget,
+    );
+
+    await tapVisible(
+      tester,
+      find.byKey(const Key('send-request')),
+      settle: false,
+    );
+    final r = requests.requests.values.single;
+    expect(r.photos, ['requests/${r.id}/photo_0.jpg']);
+    expect(r.voicePath, 'requests/${r.id}/vocal.m4a');
+    expect(storage.uploaded.keys, hasLength(2));
   });
 }

@@ -10,6 +10,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../domain/service_request.dart';
 import 'request_providers.dart';
 import 'request_widgets.dart';
+import '../../media/presentation/media_widgets.dart';
 import '../../tracking/domain/mission_flow.dart';
 import '../../offers/presentation/offers_section.dart';
 import '../../../shared/widgets/error_snackbar.dart';
@@ -222,6 +223,7 @@ class _Body extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
                 Text(request.description, style: text.bodyLarge),
+                RequestMediaView(request: request),
                 const Divider(height: 28),
                 InfoRow(icon: Icons.place_outlined, text: request.address),
                 InfoRow(

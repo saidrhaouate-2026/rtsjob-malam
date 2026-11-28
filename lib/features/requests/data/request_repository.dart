@@ -30,6 +30,13 @@ abstract class RequestRepository {
     required String clientPhone,
   });
 
+  /// Photos et vocal envoyés après la création de la demande.
+  Future<void> attachMedia(
+    String requestId, {
+    required List<String> photos,
+    String? voicePath,
+  });
+
   /// Code de début (lisible par le client seulement).
   Stream<String?> watchStartCode(String requestId);
 
@@ -201,6 +208,16 @@ class FirestoreRequestRepository implements RequestRepository {
       .map((s) => s.data()?['code'] as String?);
 
   @override
+  Future<void> attachMedia(
+    String requestId, {
+    required List<String> photos,
+    String? voicePath,
+  }) => _requests.doc(requestId).update({
+    'photos': photos,
+    'voiceUrl': voicePath,
+  });
+
+  @override
   Stream<String?> watchClientPhone(String requestId) => _requests
       .doc(requestId)
       .collection('contact')
@@ -312,6 +329,11 @@ class FirestoreRequestRepository implements RequestRepository {
       acceptedOfferId: d['acceptedOfferId'] as String?,
       agreedPrice: (d['agreedPrice'] as num?)?.toInt(),
       doneAt: _date(d['doneAt']),
+      photos: [
+        for (final p in (d['photos'] as List? ?? const []))
+          if (p is String) p,
+      ],
+      voicePath: d['voiceUrl'] as String?,
       // Pendant l'écriture, createdAt est encore vide : on prend « maintenant ».
       createdAt: _date(d['createdAt']) ?? _clock.now(),
       expiresAt: (_date(d['createdAt']) ?? _clock.now()).add(

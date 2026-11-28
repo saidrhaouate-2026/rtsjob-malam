@@ -430,3 +430,20 @@ test('chacun enregistre son jeton de notification et sa langue', async () => {
   await assertFails(updateDoc(doc(said(), 'users/said'), { locale: 'xx' }));
   await assertFails(updateDoc(doc(other(), 'users/said'), { fcmToken: 'pirate' }));
 });
+
+// ---------------- Photos et vocal ----------------
+test('le client joint 3 photos et un vocal à sa demande ouverte', async () => {
+  await setDoc(doc(said(), 'requests/r1'), request());
+  await assertSucceeds(updateDoc(doc(said(), 'requests/r1'), {
+    photos: ['requests/r1/photo_0.jpg', 'requests/r1/photo_1.jpg', 'requests/r1/photo_2.jpg'],
+    voiceUrl: 'requests/r1/vocal.m4a',
+  }));
+});
+
+test('pas plus de 3 photos, pas de vocal d’une autre demande, pas un inconnu', async () => {
+  await setDoc(doc(said(), 'requests/r1'), request());
+  const r = doc(said(), 'requests/r1');
+  await assertFails(updateDoc(r, { photos: ['a', 'b', 'c', 'd'] }));
+  await assertFails(updateDoc(r, { photos: [], voiceUrl: 'requests/autre/vocal.m4a' }));
+  await assertFails(updateDoc(doc(other(), 'requests/r1'), { photos: ['x'], voiceUrl: null }));
+});

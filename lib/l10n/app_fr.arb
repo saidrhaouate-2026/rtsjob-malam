@@ -422,5 +422,33 @@
       }
     }
   },
-  "seeButton": "Voir"
+  "seeButton": "Voir",
+  "takePhoto": "Prendre une photo",
+  "chooseFromGallery": "Choisir dans la galerie",
+  "removeMedia": "Supprimer",
+  "recordVoice": "Message vocal",
+  "recordingVoice": "Enregistrement… {time}",
+  "stopRecording": "Arrêter",
+  "voiceRecorded": "Message vocal ({time})",
+  "playVoice": "Écouter",
+  "pauseVoice": "Pause",
+  "micDenied": "Autorisez Mâlem à utiliser le micro dans les réglages du téléphone.",
+  "maxPhotosReached": "3 photos maximum.",
+  "mediaHint": "Jusqu'à 3 photos et un message vocal de 60 secondes.",
+  "mediaUploadError": "La demande est envoyée, mais les photos ou le vocal n'ont pas pu être joints.",
+  "photosTitle": "Photos",
+  "@recordingVoice": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@voiceRecorded": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

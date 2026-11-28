@@ -801,4 +801,53 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get seeButton => 'Voir';
+
+  @override
+  String get takePhoto => 'Prendre une photo';
+
+  @override
+  String get chooseFromGallery => 'Choisir dans la galerie';
+
+  @override
+  String get removeMedia => 'Supprimer';
+
+  @override
+  String get recordVoice => 'Message vocal';
+
+  @override
+  String recordingVoice(String time) {
+    return 'Enregistrement… $time';
+  }
+
+  @override
+  String get stopRecording => 'Arrêter';
+
+  @override
+  String voiceRecorded(String time) {
+    return 'Message vocal ($time)';
+  }
+
+  @override
+  String get playVoice => 'Écouter';
+
+  @override
+  String get pauseVoice => 'Pause';
+
+  @override
+  String get micDenied =>
+      'Autorisez Mâlem à utiliser le micro dans les réglages du téléphone.';
+
+  @override
+  String get maxPhotosReached => '3 photos maximum.';
+
+  @override
+  String get mediaHint =>
+      'Jusqu\'à 3 photos et un message vocal de 60 secondes.';
+
+  @override
+  String get mediaUploadError =>
+      'La demande est envoyée, mais les photos ou le vocal n\'ont pas pu être joints.';
+
+  @override
+  String get photosTitle => 'Photos';
 }

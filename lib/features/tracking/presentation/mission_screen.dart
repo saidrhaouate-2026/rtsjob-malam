@@ -12,6 +12,7 @@ import '../../requests/presentation/request_providers.dart';
 import '../../requests/presentation/request_widgets.dart';
 import '../domain/mission_flow.dart';
 import 'tracking_widgets.dart';
+import '../../media/presentation/media_widgets.dart';
 
 /// Mission de l'artisan (suivi côté artisan) : en route → code → terminé.
 class MissionScreen extends ConsumerStatefulWidget {
@@ -178,6 +179,7 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
                   ),
                   const SizedBox(height: 10),
                   Text(request.description, style: text.bodyLarge),
+                  RequestMediaView(request: request),
                   const SizedBox(height: 6),
                   InfoRow(icon: Icons.place_outlined, text: request.address),
                   InfoRow(

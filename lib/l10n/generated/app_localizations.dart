@@ -1513,6 +1513,90 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Voir'**
   String get seeButton;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre une photo'**
+  String get takePhoto;
+
+  /// No description provided for @chooseFromGallery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir dans la galerie'**
+  String get chooseFromGallery;
+
+  /// No description provided for @removeMedia.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get removeMedia;
+
+  /// No description provided for @recordVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message vocal'**
+  String get recordVoice;
+
+  /// No description provided for @recordingVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrement… {time}'**
+  String recordingVoice(String time);
+
+  /// No description provided for @stopRecording.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrêter'**
+  String get stopRecording;
+
+  /// No description provided for @voiceRecorded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message vocal ({time})'**
+  String voiceRecorded(String time);
+
+  /// No description provided for @playVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écouter'**
+  String get playVoice;
+
+  /// No description provided for @pauseVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pause'**
+  String get pauseVoice;
+
+  /// No description provided for @micDenied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autorisez Mâlem à utiliser le micro dans les réglages du téléphone.'**
+  String get micDenied;
+
+  /// No description provided for @maxPhotosReached.
+  ///
+  /// In fr, this message translates to:
+  /// **'3 photos maximum.'**
+  String get maxPhotosReached;
+
+  /// No description provided for @mediaHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jusqu\'à 3 photos et un message vocal de 60 secondes.'**
+  String get mediaHint;
+
+  /// No description provided for @mediaUploadError.
+  ///
+  /// In fr, this message translates to:
+  /// **'La demande est envoyée, mais les photos ou le vocal n\'ont pas pu être joints.'**
+  String get mediaUploadError;
+
+  /// No description provided for @photosTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos'**
+  String get photosTitle;
 }
 
 class _AppLocalizationsDelegate

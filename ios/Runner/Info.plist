@@ -2,6 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>Mâlem utilise l'appareil photo pour joindre des photos du problème à votre demande.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Mâlem vous permet de choisir des photos du problème dans votre galerie.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Mâlem utilise le micro pour enregistrer un message vocal décrivant le problème.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Mâlem utilise votre position pour indiquer l'adresse de l'intervention et trouver les artisans proches.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
