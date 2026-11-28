@@ -7,6 +7,7 @@ class Review {
     required this.toUid,
     required this.stars,
     this.comment = '',
+    this.createdAt,
   });
 
   final String requestId;
@@ -14,6 +15,7 @@ class Review {
   final String toUid;
   final int stars;
   final String comment;
+  final DateTime? createdAt;
 
   static String idFor(String requestId, String fromUid) =>
       '${requestId}_$fromUid';

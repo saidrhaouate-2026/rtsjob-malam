@@ -385,6 +385,43 @@ class InMemoryArtisanRepository implements ArtisanRepository {
     }
   }
 
+  ArtisanProfile _copy(
+    ArtisanProfile a, {
+    String? bio,
+    int? years,
+    List<String>? portfolio,
+  }) => ArtisanProfile(
+    uid: a.uid,
+    trades: a.trades,
+    status: a.status,
+    online: a.online,
+    location: a.location,
+    locationRaw: a.locationRaw,
+    ratingSum: a.ratingSum,
+    ratingCount: a.ratingCount,
+    jobsCount: a.jobsCount,
+    verifiedCin: a.verifiedCin,
+    bio: bio ?? a.bio,
+    yearsExperience: years ?? a.yearsExperience,
+    portfolio: portfolio ?? a.portfolio,
+  );
+
+  @override
+  Future<void> updateAbout(
+    String uid, {
+    required String bio,
+    required int years,
+  }) async {
+    final a = artisans[uid];
+    if (a != null) put(_copy(a, bio: bio.trim(), years: years));
+  }
+
+  @override
+  Future<void> setPortfolio(String uid, List<String> paths) async {
+    final a = artisans[uid];
+    if (a != null) put(_copy(a, portfolio: paths));
+  }
+
   @override
   Future<void> setOnline(
     String uid, {
@@ -494,6 +531,19 @@ class InMemoryReviewRepository implements ReviewRepository {
   final reviews = <String, Review>{};
   final _changes = StreamController<void>.broadcast();
 
+  List<Review> _received(String uid) => [
+    for (final r in reviews.values)
+      if (r.toUid == uid) r,
+  ];
+
+  @override
+  Stream<List<Review>> watchReceived(String toUid) async* {
+    yield _received(toUid);
+    await for (final _ in _changes.stream) {
+      yield _received(toUid);
+    }
+  }
+
   @override
   Stream<Review?> watchMine(String requestId, String fromUid) async* {
     yield reviews[Review.idFor(requestId, fromUid)];
@@ -520,6 +570,9 @@ class InMemoryReviewRepository implements ReviewRepository {
           ratingCount: a.ratingCount + 1,
           jobsCount: a.jobsCount,
           verifiedCin: a.verifiedCin,
+          bio: a.bio,
+          yearsExperience: a.yearsExperience,
+          portfolio: a.portfolio,
         ),
       );
     }
@@ -635,6 +688,17 @@ class InMemoryMediaStorage implements MediaStorage {
     String contentType,
   ) async {
     final path = 'requests/$requestId/$name';
+    uploaded[path] = localPath;
+    return path;
+  }
+
+  @override
+  Future<String> uploadPortfolio(
+    String artisanId,
+    String name,
+    String localPath,
+  ) async {
+    final path = 'artisans/$artisanId/$name';
     uploaded[path] = localPath;
     return path;
   }

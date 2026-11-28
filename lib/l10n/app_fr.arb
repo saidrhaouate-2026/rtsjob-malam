@@ -450,5 +450,45 @@
         "type": "String"
       }
     }
+  },
+  "profileEarningsTitle": "Profil et gains",
+  "verificationsTitle": "Vérifications",
+  "phoneVerified": "Téléphone vérifié",
+  "cinVerifiedLabel": "CIN vérifiée",
+  "cinPending": "CIN en attente de vérification",
+  "accountApproved": "Compte validé",
+  "earningsTitle": "Mes gains",
+  "thisWeek": "Cette semaine",
+  "thisMonth": "Ce mois-ci",
+  "totalJobs": "Interventions",
+  "averageRating": "Note moyenne",
+  "noRatingYet": "Pas encore d'avis",
+  "aboutTitle": "Présentation",
+  "aboutEmpty": "Présentez-vous en quelques lignes : vos spécialités, votre expérience…",
+  "yearsExperience": "{count, plural, =0{Débutant} =1{1 an d'expérience} other{{count} ans d'expérience}}",
+  "editAbout": "Modifier la présentation",
+  "bioLabel": "Votre présentation",
+  "yearsLabel": "Années d'expérience",
+  "portfolioTitle": "Mes réalisations",
+  "portfolioEmpty": "Ajoutez des photos de vos travaux : elles rassurent les clients.",
+  "addPortfolioPhoto": "Ajouter une photo",
+  "portfolioMax": "6 photos maximum.",
+  "reviewsTitle": "Avis des clients",
+  "noReviewsYet": "Aucun avis pour l'instant.",
+  "editMyInfo": "Modifier mes informations",
+  "jobsInPeriod": "{count, plural, =0{aucune intervention} =1{1 intervention} other{{count} interventions}}",
+  "@yearsExperience": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@jobsInPeriod": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

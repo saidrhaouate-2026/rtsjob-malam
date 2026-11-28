@@ -57,3 +57,10 @@ final myReviewProvider = StreamProvider.family<Review?, String>((ref, id) {
   if (uid == null) return Stream.value(null);
   return ref.watch(reviewRepositoryProvider).watchMine(id, uid);
 });
+
+/// Avis reçus par l'utilisateur connecté.
+final receivedReviewsProvider = StreamProvider<List<Review>>((ref) {
+  final uid = ref.watch(authStateProvider).value;
+  if (uid == null) return Stream.value(const []);
+  return ref.watch(reviewRepositoryProvider).watchReceived(uid);
+});

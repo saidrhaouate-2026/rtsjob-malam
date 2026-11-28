@@ -43,6 +43,8 @@ abstract final class AppRoutes {
   static String clientRequest(String id) => '/client/request/$id';
   static const artisanRequests = '/artisan';
 
+  static const artisanProfile = '/artisan/profile';
+
   static String artisanMission(String requestId) =>
       '/artisan/mission/$requestId';
 

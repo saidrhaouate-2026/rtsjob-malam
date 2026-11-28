@@ -850,4 +850,102 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get photosTitle => 'Photos';
+
+  @override
+  String get profileEarningsTitle => 'Profil et gains';
+
+  @override
+  String get verificationsTitle => 'Vérifications';
+
+  @override
+  String get phoneVerified => 'Téléphone vérifié';
+
+  @override
+  String get cinVerifiedLabel => 'CIN vérifiée';
+
+  @override
+  String get cinPending => 'CIN en attente de vérification';
+
+  @override
+  String get accountApproved => 'Compte validé';
+
+  @override
+  String get earningsTitle => 'Mes gains';
+
+  @override
+  String get thisWeek => 'Cette semaine';
+
+  @override
+  String get thisMonth => 'Ce mois-ci';
+
+  @override
+  String get totalJobs => 'Interventions';
+
+  @override
+  String get averageRating => 'Note moyenne';
+
+  @override
+  String get noRatingYet => 'Pas encore d\'avis';
+
+  @override
+  String get aboutTitle => 'Présentation';
+
+  @override
+  String get aboutEmpty =>
+      'Présentez-vous en quelques lignes : vos spécialités, votre expérience…';
+
+  @override
+  String yearsExperience(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ans d\'expérience',
+      one: '1 an d\'expérience',
+      zero: 'Débutant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editAbout => 'Modifier la présentation';
+
+  @override
+  String get bioLabel => 'Votre présentation';
+
+  @override
+  String get yearsLabel => 'Années d\'expérience';
+
+  @override
+  String get portfolioTitle => 'Mes réalisations';
+
+  @override
+  String get portfolioEmpty =>
+      'Ajoutez des photos de vos travaux : elles rassurent les clients.';
+
+  @override
+  String get addPortfolioPhoto => 'Ajouter une photo';
+
+  @override
+  String get portfolioMax => '6 photos maximum.';
+
+  @override
+  String get reviewsTitle => 'Avis des clients';
+
+  @override
+  String get noReviewsYet => 'Aucun avis pour l\'instant.';
+
+  @override
+  String get editMyInfo => 'Modifier mes informations';
+
+  @override
+  String jobsInPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count interventions',
+      one: '1 intervention',
+      zero: 'aucune intervention',
+    );
+    return '$_temp0';
+  }
 }

@@ -151,9 +151,9 @@ class _ArtisanRequestsScreenState extends ConsumerState<ArtisanRequestsScreen> {
           ),
           IconButton(
             key: const Key('open-profile'),
-            tooltip: l10n.myProfile,
+            tooltip: l10n.profileEarningsTitle,
             icon: const Icon(Icons.person_outline),
-            onPressed: () => context.push(AppRoutes.profile),
+            onPressed: () => context.push(AppRoutes.artisanProfile),
           ),
           const SizedBox(width: 4),
         ],

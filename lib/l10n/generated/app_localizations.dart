@@ -1597,6 +1597,162 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Photos'**
   String get photosTitle;
+
+  /// No description provided for @profileEarningsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil et gains'**
+  String get profileEarningsTitle;
+
+  /// No description provided for @verificationsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifications'**
+  String get verificationsTitle;
+
+  /// No description provided for @phoneVerified.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone vérifié'**
+  String get phoneVerified;
+
+  /// No description provided for @cinVerifiedLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'CIN vérifiée'**
+  String get cinVerifiedLabel;
+
+  /// No description provided for @cinPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'CIN en attente de vérification'**
+  String get cinPending;
+
+  /// No description provided for @accountApproved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte validé'**
+  String get accountApproved;
+
+  /// No description provided for @earningsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes gains'**
+  String get earningsTitle;
+
+  /// No description provided for @thisWeek.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette semaine'**
+  String get thisWeek;
+
+  /// No description provided for @thisMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce mois-ci'**
+  String get thisMonth;
+
+  /// No description provided for @totalJobs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Interventions'**
+  String get totalJobs;
+
+  /// No description provided for @averageRating.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note moyenne'**
+  String get averageRating;
+
+  /// No description provided for @noRatingYet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore d\'avis'**
+  String get noRatingYet;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Présentation'**
+  String get aboutTitle;
+
+  /// No description provided for @aboutEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Présentez-vous en quelques lignes : vos spécialités, votre expérience…'**
+  String get aboutEmpty;
+
+  /// No description provided for @yearsExperience.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Débutant} =1{1 an d\'expérience} other{{count} ans d\'expérience}}'**
+  String yearsExperience(int count);
+
+  /// No description provided for @editAbout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la présentation'**
+  String get editAbout;
+
+  /// No description provided for @bioLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre présentation'**
+  String get bioLabel;
+
+  /// No description provided for @yearsLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Années d\'expérience'**
+  String get yearsLabel;
+
+  /// No description provided for @portfolioTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes réalisations'**
+  String get portfolioTitle;
+
+  /// No description provided for @portfolioEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez des photos de vos travaux : elles rassurent les clients.'**
+  String get portfolioEmpty;
+
+  /// No description provided for @addPortfolioPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une photo'**
+  String get addPortfolioPhoto;
+
+  /// No description provided for @portfolioMax.
+  ///
+  /// In fr, this message translates to:
+  /// **'6 photos maximum.'**
+  String get portfolioMax;
+
+  /// No description provided for @reviewsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avis des clients'**
+  String get reviewsTitle;
+
+  /// No description provided for @noReviewsYet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun avis pour l\'instant.'**
+  String get noReviewsYet;
+
+  /// No description provided for @editMyInfo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier mes informations'**
+  String get editMyInfo;
+
+  /// No description provided for @jobsInPeriod.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{aucune intervention} =1{1 intervention} other{{count} interventions}}'**
+  String jobsInPeriod(int count);
 }
 
 class _AppLocalizationsDelegate

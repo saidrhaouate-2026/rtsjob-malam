@@ -6,6 +6,9 @@ abstract class ReviewRepository {
   /// L'avis déjà laissé par cette personne sur cette intervention (ou null).
   Stream<Review?> watchMine(String requestId, String fromUid);
 
+  /// Avis reçus par cette personne, les plus récents d'abord.
+  Stream<List<Review>> watchReceived(String toUid);
+
   /// Enregistre l'avis. Si [artisanRated] est vrai (le client note
   /// l'artisan), la note de l'artisan est mise à jour dans la même opération.
   Future<void> submit(Review review, {required bool artisanRated});
@@ -32,6 +35,32 @@ class FirestoreReviewRepository implements ReviewRepository {
           comment: d['comment'] as String? ?? '',
         );
       });
+
+  static Review _from(Map<String, dynamic> d) {
+    final created = d['createdAt'];
+    return Review(
+      requestId: d['requestId'] as String? ?? '',
+      fromUid: d['fromUid'] as String? ?? '',
+      toUid: d['toUid'] as String? ?? '',
+      stars: (d['stars'] as num? ?? 0).toInt(),
+      comment: d['comment'] as String? ?? '',
+      createdAt: created is Timestamp ? created.toDate() : null,
+    );
+  }
+
+  @override
+  Stream<List<Review>> watchReceived(String toUid) => _db
+      .collection('reviews')
+      .where('toUid', isEqualTo: toUid)
+      .snapshots()
+      .map(
+        (snap) => [for (final d in snap.docs) _from(d.data())]
+          ..sort(
+            (a, b) => (b.createdAt ?? DateTime(2000)).compareTo(
+              a.createdAt ?? DateTime(2000),
+            ),
+          ),
+      );
 
   @override
   Future<void> submit(Review review, {required bool artisanRated}) {

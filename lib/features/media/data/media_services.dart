@@ -67,6 +67,13 @@ abstract class MediaStorage {
     String contentType,
   );
 
+  /// Photo de réalisation d'un artisan (artisans/{uid}/{name}).
+  Future<String> uploadPortfolio(
+    String artisanId,
+    String name,
+    String localPath,
+  );
+
   /// Adresse de lecture (vérifiée par les règles Storage).
   Future<String> downloadUrl(String path);
 }
@@ -87,6 +94,19 @@ class FirebaseMediaStorage implements MediaStorage {
     await _storage
         .ref(path)
         .putFile(File(localPath), SettableMetadata(contentType: contentType));
+    return path;
+  }
+
+  @override
+  Future<String> uploadPortfolio(
+    String artisanId,
+    String name,
+    String localPath,
+  ) async {
+    final path = 'artisans/$artisanId/$name';
+    await _storage
+        .ref(path)
+        .putFile(File(localPath), SettableMetadata(contentType: 'image/jpeg'));
     return path;
   }
 

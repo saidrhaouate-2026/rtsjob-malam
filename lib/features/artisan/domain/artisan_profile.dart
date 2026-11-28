@@ -25,6 +25,9 @@ class ArtisanProfile {
     this.ratingCount = 0,
     this.jobsCount = 0,
     this.verifiedCin = false,
+    this.bio = '',
+    this.yearsExperience = 0,
+    this.portfolio = const [],
     Map<String, Object?>? locationRaw,
   }) : locationRaw = locationRaw ?? const {};
 
@@ -43,6 +46,13 @@ class ArtisanProfile {
 
   /// CIN vérifiée par l'admin (badge « Vérifié »).
   final bool verifiedCin;
+
+  /// Présentation libre et années d'expérience (modifiables par l'artisan).
+  final String bio;
+  final int yearsExperience;
+
+  /// Photos de réalisations (chemins dans Firebase Storage, 6 max).
+  final List<String> portfolio;
 
   /// Position telle qu'enregistrée, recopiée à l'identique dans les offres.
   final Map<String, Object?> locationRaw;

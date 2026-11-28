@@ -9,6 +9,16 @@ abstract class ArtisanRepository {
 
   /// Disponible (avec la position actuelle) ou hors ligne.
   Future<void> setOnline(String uid, {required bool online, GeoLocation? at});
+
+  /// Présentation et années d'expérience.
+  Future<void> updateAbout(
+    String uid, {
+    required String bio,
+    required int years,
+  });
+
+  /// Photos de réalisations (chemins Storage).
+  Future<void> setPortfolio(String uid, List<String> paths);
 }
 
 class FirestoreArtisanRepository implements ArtisanRepository {
@@ -39,10 +49,27 @@ class FirestoreArtisanRepository implements ArtisanRepository {
       ratingSum: (d['ratingSum'] as num? ?? 0).toInt(),
       locationRaw: (d['location'] as Map?)?.cast<String, Object?>(),
       verifiedCin: (d['verified'] as Map?)?['cin'] == true,
+      bio: d['bio'] as String? ?? '',
+      yearsExperience: (d['yearsExperience'] as num? ?? 0).toInt(),
+      portfolio: [
+        for (final p in (d['portfolio'] as List? ?? const []))
+          if (p is String) p,
+      ],
       ratingCount: (d['ratingCount'] as num? ?? 0).toInt(),
       jobsCount: (d['jobsCount'] as num? ?? 0).toInt(),
     );
   }
+
+  @override
+  Future<void> updateAbout(
+    String uid, {
+    required String bio,
+    required int years,
+  }) => _doc(uid).update({'bio': bio.trim(), 'yearsExperience': years});
+
+  @override
+  Future<void> setPortfolio(String uid, List<String> paths) =>
+      _doc(uid).update({'portfolio': paths});
 
   @override
   Future<void> setOnline(String uid, {required bool online, GeoLocation? at}) =>

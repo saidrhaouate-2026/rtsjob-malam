@@ -834,4 +834,100 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get photosTitle => 'الصور';
+
+  @override
+  String get profileEarningsTitle => 'الملف والمداخيل';
+
+  @override
+  String get verificationsTitle => 'التحقق';
+
+  @override
+  String get phoneVerified => 'تم التحقق من الهاتف';
+
+  @override
+  String get cinVerifiedLabel => 'تم التحقق من البطاقة الوطنية';
+
+  @override
+  String get cinPending => 'البطاقة الوطنية في انتظار التحقق';
+
+  @override
+  String get accountApproved => 'الحساب موثق';
+
+  @override
+  String get earningsTitle => 'مداخيلي';
+
+  @override
+  String get thisWeek => 'هذا الأسبوع';
+
+  @override
+  String get thisMonth => 'هذا الشهر';
+
+  @override
+  String get totalJobs => 'التدخلات';
+
+  @override
+  String get averageRating => 'متوسط التقييم';
+
+  @override
+  String get noRatingYet => 'لا توجد تقييمات بعد';
+
+  @override
+  String get aboutTitle => 'التعريف';
+
+  @override
+  String get aboutEmpty => 'عرف بنفسك في بضعة أسطر: تخصصاتك، خبرتك…';
+
+  @override
+  String yearsExperience(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سنوات خبرة',
+      one: 'سنة خبرة',
+      zero: 'مبتدئ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get editAbout => 'تعديل التعريف';
+
+  @override
+  String get bioLabel => 'تعريفك';
+
+  @override
+  String get yearsLabel => 'سنوات الخبرة';
+
+  @override
+  String get portfolioTitle => 'أعمالي';
+
+  @override
+  String get portfolioEmpty => 'أضف صورا لأعمالك: تطمئن الزبناء.';
+
+  @override
+  String get addPortfolioPhoto => 'إضافة صورة';
+
+  @override
+  String get portfolioMax => '6 صور كحد أقصى.';
+
+  @override
+  String get reviewsTitle => 'آراء الزبناء';
+
+  @override
+  String get noReviewsYet => 'لا توجد آراء بعد.';
+
+  @override
+  String get editMyInfo => 'تعديل معلوماتي';
+
+  @override
+  String jobsInPeriod(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تدخلات',
+      one: 'تدخل واحد',
+      zero: 'لا تدخلات',
+    );
+    return '$_temp0';
+  }
 }

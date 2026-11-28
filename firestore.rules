@@ -90,11 +90,19 @@ service cloud.firestore {
         && request.resource.data.trades is list
         && request.resource.data.trades.size() > 0;
 
-      // L'artisan ne peut jamais modifier ces champs lui-même.
+      // L'artisan ne peut jamais modifier ces champs lui-même ; sa
+      // présentation et ses réalisations restent raisonnables.
       allow update: if isSelf(uid)
         && !request.resource.data.diff(resource.data).affectedKeys()
              .hasAny(['status', 'verified', 'rating', 'ratingCount', 'ratingSum',
-                      'jobsCount', 'lastJobId', 'lastReviewId']);
+                      'jobsCount', 'lastJobId', 'lastReviewId'])
+        && request.resource.data.get('bio', '') is string
+        && request.resource.data.get('bio', '').size() <= 300
+        && request.resource.data.get('yearsExperience', 0) is int
+        && request.resource.data.get('yearsExperience', 0) >= 0
+        && request.resource.data.get('yearsExperience', 0) <= 60
+        && request.resource.data.get('portfolio', []) is list
+        && request.resource.data.get('portfolio', []).size() <= 6;
 
       // +1 intervention, seulement en terminant une mission qui était
       // « sur place » (donc une seule fois par mission).

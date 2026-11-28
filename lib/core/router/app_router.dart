@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/admin/presentation/admin_screen.dart';
+import '../../features/artisan/profile/artisan_profile_screen.dart';
 import '../../features/artisan/requests/presentation/artisan_requests_screen.dart';
 import '../../features/auth/presentation/auth_providers.dart';
 import '../../features/auth/presentation/otp_screen.dart';
@@ -81,6 +82,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.artisanRequests,
         builder: (_, _) => const ArtisanRequestsScreen(),
         routes: [
+          GoRoute(
+            path: 'profile',
+            builder: (_, _) => const ArtisanProfileScreen(),
+          ),
           GoRoute(
             path: 'mission/:id',
             builder: (_, state) =>

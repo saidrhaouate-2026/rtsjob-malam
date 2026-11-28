@@ -447,3 +447,24 @@ test('pas plus de 3 photos, pas de vocal d’une autre demande, pas un inconnu',
   await assertFails(updateDoc(r, { photos: [], voiceUrl: 'requests/autre/vocal.m4a' }));
   await assertFails(updateDoc(doc(other(), 'requests/r1'), { photos: ['x'], voiceUrl: null }));
 });
+
+// ---------------- Profil et gains ----------------
+test('l’artisan modifie sa présentation et ses réalisations (limites)', async () => {
+  await seed();
+  const a = doc(youssef(), 'artisans/youssef');
+  await assertSucceeds(updateDoc(a, { bio: 'Plombier depuis 10 ans', yearsExperience: 10,
+    portfolio: ['artisans/youssef/p1.jpg'] }));
+  await assertFails(updateDoc(a, { bio: 'x'.repeat(301) }));
+  await assertFails(updateDoc(a, { yearsExperience: 99 }));
+  await assertFails(updateDoc(a, { portfolio: ['1', '2', '3', '4', '5', '6', '7'] }));
+});
+
+test('le client voit les avis reçus, pas ceux des autres', async () => {
+  await done();
+  await setDoc(doc(youssef(), 'reviews/r1_youssef'), {
+    requestId: 'r1', fromUid: 'youssef', toUid: 'said', stars: 5, comment: '',
+    createdAt: serverTimestamp(),
+  });
+  await assertSucceeds(getDocs(query(collection(said(), 'reviews'), where('toUid', '==', 'said'))));
+  await assertFails(getDocs(query(collection(other(), 'reviews'), where('toUid', '==', 'said'))));
+});
