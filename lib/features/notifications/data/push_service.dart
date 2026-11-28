@@ -51,13 +51,12 @@ class FirebasePushService implements PushService {
     if (settings.authorizationStatus == AuthorizationStatus.denied) {
       return null;
     }
-    // Nouvelle méthode : on s'inscrit, et le jeton arrive par onRegistered.
+    // Jeton classique, celui que les Cloud Functions (Admin SDK) savent
+    // utiliser. La nouvelle méthode register()/onRegistered renvoie un autre
+    // type d'identifiant : on garde la méthode éprouvée.
     try {
-      final first = _fcm.onRegistered.first.timeout(
-        const Duration(seconds: 20),
-      );
-      await _fcm.register();
-      return await first;
+      // ignore: deprecated_member_use
+      return await _fcm.getToken();
     } catch (_) {
       return null;
     }
@@ -69,7 +68,8 @@ class FirebasePushService implements PushService {
   }
 
   @override
-  Stream<String> get onTokenRefresh => _fcm.onRegistered;
+  // ignore: deprecated_member_use
+  Stream<String> get onTokenRefresh => _fcm.onTokenRefresh;
 
   @override
   Stream<String> get onOpenRoute => _openRoutes.stream;

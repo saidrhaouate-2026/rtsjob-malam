@@ -28,6 +28,7 @@ setGlobalOptions({ region: 'europe-west1', maxInstances: 5 });
 const db = getFirestore();
 
 interface Target {
+  uid: string;
   token: string;
   lang: 'fr' | 'ar';
 }
@@ -37,7 +38,7 @@ async function targetOf(uid: string): Promise<Target | null> {
   const snap = await db.collection('users').doc(uid).get();
   const token = snap.get('fcmToken');
   if (typeof token !== 'string' || token.length === 0) return null;
-  return { token, lang: langOf(snap.get('locale')) };
+  return { uid, token, lang: langOf(snap.get('locale')) };
 }
 
 /**
@@ -45,8 +46,26 @@ async function targetOf(uid: string): Promise<Target | null> {
  * `data.route` indique à l'application quel écran ouvrir au toucher.
  */
 async function notify(uids: string[], event: Event, route: string) {
-  const targets = (await Promise.all(uids.map(targetOf))).filter(
-    (t): t is Target => t !== null,
+  const all = await Promise.all(uids.map(targetOf));
+  const targets = all.filter((t): t is Target => t !== null);
+  // Diagnostic : destinataires sans jeton (notifications pas encore activées).
+  await Promise.all(
+    uids
+      .filter((_, i) => all[i] === null)
+      .map((uid) =>
+        db
+          .collection('users')
+          .doc(uid)
+          .update({
+            lastPush: {
+              at: FieldValue.serverTimestamp(),
+              kind: event.kind,
+              ok: false,
+              error: 'pas-de-jeton',
+            },
+          })
+          .catch(() => undefined),
+      ),
   );
   if (targets.length === 0) return;
   const res = await getMessaging().sendEach(
@@ -64,6 +83,23 @@ async function notify(uids: string[], event: Event, route: string) {
     }),
   );
   logger.info(`${event.kind} : ${res.successCount} envoyée(s), ${res.failureCount} échec(s)`);
+  // Diagnostic visible dans la console Firestore (users/{uid}.lastPush).
+  await Promise.all(
+    res.responses.map((r, i) =>
+      db
+        .collection('users')
+        .doc(targets[i].uid)
+        .update({
+          lastPush: {
+            at: FieldValue.serverTimestamp(),
+            kind: event.kind,
+            ok: r.success,
+            error: r.success ? null : (r.error?.code ?? 'inconnue'),
+          },
+        })
+        .catch(() => undefined),
+    ),
+  );
 }
 
 /** Artisans validés, disponibles et du bon métier. */
