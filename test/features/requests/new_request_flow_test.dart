@@ -312,4 +312,25 @@ void main() {
     expect(r.voicePath, 'requests/${r.id}/vocal.m4a');
     expect(storage.uploaded.keys, hasLength(2));
   });
+
+  testWidgets('nouveau métier choisi dans « Tous les métiers » : envoyé', (
+    tester,
+  ) async {
+    await pumpSignedInClient(tester);
+    await tapVisible(tester, find.byKey(const Key('all-trades')));
+    await tapVisible(tester, find.byKey(const Key('sheet-trade-carrelage')));
+    await tester.enterText(
+      find.byKey(const Key('description-field')),
+      'Carrelage de la salle de bain à refaire',
+    );
+    await tapVisible(tester, find.byKey(const Key('use-location')));
+    await tapVisible(
+      tester,
+      find.byKey(const Key('send-request')),
+      settle: false,
+    );
+    expect(requests.requests, hasLength(1));
+    expect(requests.requests.values.single.trade, Trade.tiling);
+    expect(find.text('Votre demande'), findsOneWidget);
+  });
 }
