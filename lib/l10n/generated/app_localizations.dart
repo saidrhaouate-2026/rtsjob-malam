@@ -110,12 +110,6 @@ abstract class AppLocalizations {
   /// **'Le bon artisan, au bon prix, près de chez vous.'**
   String get tagline;
 
-  /// No description provided for @welcomeTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Bienvenue'**
-  String get welcomeTitle;
-
   /// No description provided for @welcomeQuestion.
   ///
   /// In fr, this message translates to:
@@ -331,6 +325,228 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Les nouvelles demandes apparaîtront ici.'**
   String get waitingRequestsHint;
+
+  /// No description provided for @phoneTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre numéro de téléphone'**
+  String get phoneTitle;
+
+  /// No description provided for @phoneSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous allons vous envoyer un code par SMS pour vérifier votre numéro.'**
+  String get phoneSubtitle;
+
+  /// No description provided for @phoneLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de mobile'**
+  String get phoneLabel;
+
+  /// No description provided for @phoneHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'6 12 34 56 78'**
+  String get phoneHint;
+
+  /// No description provided for @phoneInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez un numéro de mobile marocain valide (06 ou 07).'**
+  String get phoneInvalid;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recevoir le code'**
+  String get sendCode;
+
+  /// No description provided for @codeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez le code'**
+  String get codeTitle;
+
+  /// No description provided for @codeSentTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code envoyé par SMS au {phone}'**
+  String codeSentTo(String phone);
+
+  /// No description provided for @codeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code à 6 chiffres'**
+  String get codeLabel;
+
+  /// No description provided for @verify.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider'**
+  String get verify;
+
+  /// No description provided for @resendCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyer le code'**
+  String get resendCode;
+
+  /// No description provided for @resendIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyer le code dans {seconds} s'**
+  String resendIn(int seconds);
+
+  /// No description provided for @changeNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier le numéro'**
+  String get changeNumber;
+
+  /// No description provided for @errorInvalidPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce numéro n\'est pas valide.'**
+  String get errorInvalidPhone;
+
+  /// No description provided for @errorInvalidCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code incorrect. Vérifiez et réessayez.'**
+  String get errorInvalidCode;
+
+  /// No description provided for @errorSessionExpired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le code a expiré. Demandez-en un nouveau.'**
+  String get errorSessionExpired;
+
+  /// No description provided for @errorTooManyRequests.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de tentatives. Réessayez dans quelques minutes.'**
+  String get errorTooManyRequests;
+
+  /// No description provided for @errorNetwork.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de connexion internet.'**
+  String get errorNetwork;
+
+  /// No description provided for @errorUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une erreur est survenue. Réessayez.'**
+  String get errorUnknown;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre profil'**
+  String get profileTitle;
+
+  /// No description provided for @myProfile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon profil'**
+  String get myProfile;
+
+  /// No description provided for @nameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom complet'**
+  String get nameLabel;
+
+  /// No description provided for @nameInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez votre nom (2 à 50 caractères).'**
+  String get nameInvalid;
+
+  /// No description provided for @phoneReadOnlyLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone'**
+  String get phoneReadOnlyLabel;
+
+  /// No description provided for @cityLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville'**
+  String get cityLabel;
+
+  /// No description provided for @districtLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quartier'**
+  String get districtLabel;
+
+  /// No description provided for @districtHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. : Maârif, Hay Hassani, Sidi Maârouf…'**
+  String get districtHint;
+
+  /// No description provided for @districtInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez votre quartier.'**
+  String get districtInvalid;
+
+  /// No description provided for @tradesLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos métiers'**
+  String get tradesLabel;
+
+  /// No description provided for @tradesInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez au moins un métier.'**
+  String get tradesInvalid;
+
+  /// No description provided for @artisanPendingNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre compte artisan sera vérifié par notre équipe avant de recevoir des demandes.'**
+  String get artisanPendingNote;
+
+  /// No description provided for @finishSignUp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminer l\'inscription'**
+  String get finishSignUp;
+
+  /// No description provided for @save.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get save;
+
+  /// No description provided for @saved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profil enregistré'**
+  String get saved;
+
+  /// No description provided for @saveError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'enregistrer. Vérifiez votre connexion et réessayez.'**
+  String get saveError;
+
+  /// No description provided for @signOut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se déconnecter'**
+  String get signOut;
+
+  /// No description provided for @helloName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour {name}'**
+  String helloName(String name);
 }
 
 class _AppLocalizationsDelegate

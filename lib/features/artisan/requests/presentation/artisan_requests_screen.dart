@@ -17,8 +17,9 @@ class ArtisanOnlineNotifier extends Notifier<bool> {
   void set(bool value) => state = value;
 }
 
-final artisanOnlineProvider =
-    NotifierProvider<ArtisanOnlineNotifier, bool>(ArtisanOnlineNotifier.new);
+final artisanOnlineProvider = NotifierProvider<ArtisanOnlineNotifier, bool>(
+  ArtisanOnlineNotifier.new,
+);
 
 /// Demandes à proximité (écran 6). Les vraies demandes arrivent à l'étape 4.
 class ArtisanRequestsScreen extends ConsumerWidget {
@@ -45,6 +46,12 @@ class ArtisanRequestsScreen extends ConsumerWidget {
               context.go(AppRoutes.clientHome);
             },
           ),
+          IconButton(
+            key: const Key('open-profile'),
+            tooltip: l10n.myProfile,
+            icon: const Icon(Icons.person_outline),
+            onPressed: () => context.push(AppRoutes.profile),
+          ),
           const SizedBox(width: 4),
         ],
       ),
@@ -54,8 +61,10 @@ class ArtisanRequestsScreen extends ConsumerWidget {
           Card(
             child: SwitchListTile(
               key: const Key('online-switch'),
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 4,
+              ),
               value: online,
               onChanged: ref.read(artisanOnlineProvider.notifier).set,
               secondary: Icon(
@@ -123,10 +132,12 @@ class _StatCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label,
-                style: text.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                )),
+            Text(
+              label,
+              style: text.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
             const SizedBox(height: 4),
             Text(value, style: text.headlineSmall),
           ],

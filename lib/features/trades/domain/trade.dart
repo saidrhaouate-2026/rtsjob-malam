@@ -26,11 +26,11 @@ enum Trade {
   }
 
   String label(AppLocalizations l10n) => switch (this) {
-        Trade.plumbing => l10n.tradePlumbing,
-        Trade.electricity => l10n.tradeElectricity,
-        Trade.painting => l10n.tradePainting,
-        Trade.carpentry => l10n.tradeCarpentry,
-        Trade.airConditioning => l10n.tradeAirConditioning,
-        Trade.locksmith => l10n.tradeLocksmith,
-      };
+    Trade.plumbing => l10n.tradePlumbing,
+    Trade.electricity => l10n.tradeElectricity,
+    Trade.painting => l10n.tradePainting,
+    Trade.carpentry => l10n.tradeCarpentry,
+    Trade.airConditioning => l10n.tradeAirConditioning,
+    Trade.locksmith => l10n.tradeLocksmith,
+  };
 }

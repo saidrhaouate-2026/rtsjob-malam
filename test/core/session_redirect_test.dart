@@ -1,0 +1,76 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:malem/core/router/session_redirect.dart';
+import 'package:malem/features/profile/domain/app_user.dart';
+
+const _user = AppUser(uid: 'u', role: UserRole.client, name: 'Sara', phone: '');
+
+void main() {
+  group('sessionStatus', () {
+    test('chargement', () {
+      expect(
+        sessionStatus(const AsyncLoading(), const AsyncLoading()),
+        SessionStatus.loading,
+      );
+      expect(
+        sessionStatus(const AsyncData('u'), const AsyncLoading()),
+        SessionStatus.loading,
+      );
+    });
+    test('déconnecté', () {
+      expect(
+        sessionStatus(const AsyncData(null), const AsyncData(null)),
+        SessionStatus.signedOut,
+      );
+    });
+    test('connecté sans profil', () {
+      expect(
+        sessionStatus(const AsyncData('u'), const AsyncData(null)),
+        SessionStatus.needsProfile,
+      );
+    });
+    test('prêt', () {
+      expect(
+        sessionStatus(const AsyncData('u'), const AsyncData(_user)),
+        SessionStatus.ready,
+      );
+    });
+  });
+
+  group('AppRoutes.redirect', () {
+    String? go(SessionStatus s, String loc) => AppRoutes.redirect(
+      status: s,
+      location: loc,
+      home: AppRoutes.clientHome,
+    );
+
+    test('déconnecté → écran du numéro', () {
+      expect(
+        go(SessionStatus.signedOut, AppRoutes.clientHome),
+        AppRoutes.login,
+      );
+      expect(go(SessionStatus.signedOut, AppRoutes.login), isNull);
+      expect(go(SessionStatus.signedOut, AppRoutes.loginCode), isNull);
+    });
+    test('sans profil → choix du rôle', () {
+      expect(
+        go(SessionStatus.needsProfile, AppRoutes.loginCode),
+        AppRoutes.setupRole,
+      );
+      expect(go(SessionStatus.needsProfile, AppRoutes.setupProfile), isNull);
+    });
+    test('prêt → accueil, sauf écrans normaux', () {
+      expect(
+        go(SessionStatus.ready, AppRoutes.setupProfile),
+        AppRoutes.clientHome,
+      );
+      expect(go(SessionStatus.ready, AppRoutes.splash), AppRoutes.clientHome);
+      expect(go(SessionStatus.ready, AppRoutes.profile), isNull);
+      expect(go(SessionStatus.ready, AppRoutes.artisanRequests), isNull);
+    });
+    test('chargement → écran d’attente', () {
+      expect(go(SessionStatus.loading, AppRoutes.login), AppRoutes.splash);
+      expect(go(SessionStatus.loading, AppRoutes.splash), isNull);
+    });
+  });
+}

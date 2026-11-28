@@ -2,7 +2,6 @@
   "@@locale": "fr",
   "appName": "Mâlem",
   "tagline": "Le bon artisan, au bon prix, près de chez vous.",
-  "welcomeTitle": "Bienvenue",
   "welcomeQuestion": "Comment voulez-vous utiliser Mâlem ?",
   "iAmClient": "Je cherche un artisan",
   "iAmClientHint": "Publiez une demande et recevez des offres",
@@ -37,9 +36,71 @@
   "todayJobs": "Interventions",
   "priceInDirhams": "{amount} DH",
   "@priceInDirhams": {
-    "placeholders": { "amount": { "type": "int" } }
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
   },
   "noNearbyRequests": "Aucune demande pour l'instant.",
   "goOnlineHint": "Passez en « Disponible » pour recevoir des demandes.",
-  "waitingRequestsHint": "Les nouvelles demandes apparaîtront ici."
+  "waitingRequestsHint": "Les nouvelles demandes apparaîtront ici.",
+  "phoneTitle": "Votre numéro de téléphone",
+  "phoneSubtitle": "Nous allons vous envoyer un code par SMS pour vérifier votre numéro.",
+  "phoneLabel": "Numéro de mobile",
+  "phoneHint": "6 12 34 56 78",
+  "phoneInvalid": "Entrez un numéro de mobile marocain valide (06 ou 07).",
+  "sendCode": "Recevoir le code",
+  "codeTitle": "Entrez le code",
+  "codeSentTo": "Code envoyé par SMS au {phone}",
+  "codeLabel": "Code à 6 chiffres",
+  "verify": "Valider",
+  "resendCode": "Renvoyer le code",
+  "resendIn": "Renvoyer le code dans {seconds} s",
+  "changeNumber": "Modifier le numéro",
+  "errorInvalidPhone": "Ce numéro n'est pas valide.",
+  "errorInvalidCode": "Code incorrect. Vérifiez et réessayez.",
+  "errorSessionExpired": "Le code a expiré. Demandez-en un nouveau.",
+  "errorTooManyRequests": "Trop de tentatives. Réessayez dans quelques minutes.",
+  "errorNetwork": "Pas de connexion internet.",
+  "errorUnknown": "Une erreur est survenue. Réessayez.",
+  "profileTitle": "Votre profil",
+  "myProfile": "Mon profil",
+  "nameLabel": "Nom complet",
+  "nameInvalid": "Entrez votre nom (2 à 50 caractères).",
+  "phoneReadOnlyLabel": "Téléphone",
+  "cityLabel": "Ville",
+  "districtLabel": "Quartier",
+  "districtHint": "Ex. : Maârif, Hay Hassani, Sidi Maârouf…",
+  "districtInvalid": "Entrez votre quartier.",
+  "tradesLabel": "Vos métiers",
+  "tradesInvalid": "Choisissez au moins un métier.",
+  "artisanPendingNote": "Votre compte artisan sera vérifié par notre équipe avant de recevoir des demandes.",
+  "finishSignUp": "Terminer l'inscription",
+  "save": "Enregistrer",
+  "saved": "Profil enregistré",
+  "saveError": "Impossible d'enregistrer. Vérifiez votre connexion et réessayez.",
+  "signOut": "Se déconnecter",
+  "helloName": "Bonjour {name}",
+  "@codeSentTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "@resendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "@helloName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

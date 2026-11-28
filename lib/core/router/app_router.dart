@@ -1,32 +1,69 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/artisan/requests/presentation/artisan_requests_screen.dart';
+import '../../features/auth/presentation/auth_providers.dart';
+import '../../features/auth/presentation/otp_screen.dart';
+import '../../features/auth/presentation/phone_screen.dart';
+import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/client/home/presentation/client_home_screen.dart';
-import '../../features/onboarding/presentation/welcome_screen.dart';
+import '../../features/profile/presentation/profile_form_screen.dart';
+import '../../features/profile/presentation/profile_providers.dart';
+import '../../features/profile/presentation/role_screen.dart';
+import '../settings/app_settings.dart';
+import 'session_redirect.dart';
 
-/// Adresses des écrans, utilisées partout au lieu de chaînes en dur.
-abstract final class AppRoutes {
-  static const welcome = '/';
-  static const clientHome = '/client';
-  static const artisanRequests = '/artisan';
-}
+export 'session_redirect.dart' show AppRoutes;
+
+/// État de la session ; ne notifie que lorsqu'il change réellement.
+final sessionStatusProvider = Provider<SessionStatus>(
+  (ref) => sessionStatus(
+    ref.watch(authStateProvider),
+    ref.watch(currentUserProvider),
+  ),
+);
 
 final routerProvider = Provider<GoRouter>((ref) {
+  // Recalcule la navigation uniquement quand l'état de la session change
+  // (connexion, déconnexion, profil créé) — pas à chaque modification du profil.
+  final refresh = ValueNotifier(0);
+  ref.listen(sessionStatusProvider, (_, _) => refresh.value++);
+  ref.onDispose(refresh.dispose);
+
   return GoRouter(
-    initialLocation: AppRoutes.welcome,
+    initialLocation: AppRoutes.splash,
+    refreshListenable: refresh,
+    redirect: (context, state) => AppRoutes.redirect(
+      status: ref.read(sessionStatusProvider),
+      location: state.matchedLocation,
+      home: ref.read(appModeProvider) == AppMode.artisan
+          ? AppRoutes.artisanRequests
+          : AppRoutes.clientHome,
+    ),
     routes: [
+      GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashScreen()),
       GoRoute(
-        path: AppRoutes.welcome,
-        builder: (context, state) => const WelcomeScreen(),
+        path: AppRoutes.login,
+        builder: (_, _) => const PhoneScreen(),
+        routes: [GoRoute(path: 'code', builder: (_, _) => const OtpScreen())],
+      ),
+      GoRoute(path: AppRoutes.setupRole, builder: (_, _) => const RoleScreen()),
+      GoRoute(
+        path: AppRoutes.setupProfile,
+        builder: (_, _) => const ProfileFormScreen.create(),
       ),
       GoRoute(
         path: AppRoutes.clientHome,
-        builder: (context, state) => const ClientHomeScreen(),
+        builder: (_, _) => const ClientHomeScreen(),
       ),
       GoRoute(
         path: AppRoutes.artisanRequests,
-        builder: (context, state) => const ArtisanRequestsScreen(),
+        builder: (_, _) => const ArtisanRequestsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.profile,
+        builder: (_, _) => const ProfileFormScreen.edit(),
       ),
     ],
   );

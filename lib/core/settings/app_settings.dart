@@ -1,6 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/profile/domain/app_user.dart';
+import '../../features/profile/presentation/profile_providers.dart';
+
 /// Les deux modes de l'application (CLAUDE.md §2).
 enum AppMode { client, artisan }
 
@@ -8,18 +11,23 @@ enum AppMode { client, artisan }
 const supportedLocales = [Locale('fr'), Locale('ar')];
 
 /// Mode actif : il choisit le thème (clair pour le client, sombre pour l'artisan).
+/// Au démarrage, il suit le rôle du profil ; un artisan peut ensuite passer
+/// en mode client et revenir.
 class AppModeNotifier extends Notifier<AppMode> {
   @override
-  AppMode build() => AppMode.client;
+  AppMode build() {
+    final role = ref.watch(currentUserProvider.select((u) => u.value?.role));
+    return role == UserRole.artisan ? AppMode.artisan : AppMode.client;
+  }
 
   void set(AppMode mode) => state = mode;
 }
 
-final appModeProvider =
-    NotifierProvider<AppModeNotifier, AppMode>(AppModeNotifier.new);
+final appModeProvider = NotifierProvider<AppModeNotifier, AppMode>(
+  AppModeNotifier.new,
+);
 
 /// Langue choisie par l'utilisateur (français par défaut).
-/// Elle sera enregistrée dans le profil à l'étape 2.
 class LocaleNotifier extends Notifier<Locale> {
   @override
   Locale build() => const Locale('fr');
@@ -29,5 +37,6 @@ class LocaleNotifier extends Notifier<Locale> {
   }
 }
 
-final localeProvider =
-    NotifierProvider<LocaleNotifier, Locale>(LocaleNotifier.new);
+final localeProvider = NotifierProvider<LocaleNotifier, Locale>(
+  LocaleNotifier.new,
+);

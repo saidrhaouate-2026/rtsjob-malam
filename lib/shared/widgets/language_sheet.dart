@@ -51,8 +51,10 @@ class _LanguageSheet extends ConsumerWidget {
                 minTileHeight: 52,
                 title: Text(entry.value),
                 trailing: entry.key == current
-                    ? Icon(Icons.check,
-                        color: Theme.of(context).colorScheme.primary)
+                    ? Icon(
+                        Icons.check,
+                        color: Theme.of(context).colorScheme.primary,
+                      )
                     : null,
                 onTap: () {
                   ref.read(localeProvider.notifier).set(entry.key);

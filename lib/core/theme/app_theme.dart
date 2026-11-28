@@ -15,27 +15,27 @@ abstract final class AppFonts {
 abstract final class AppTheme {
   /// Thème clair du mode Client.
   static ThemeData client() => _build(
-        brightness: Brightness.light,
-        background: AppColors.clientBackground,
-        surface: AppColors.clientSurface,
-        text: AppColors.clientText,
-        textMuted: AppColors.clientTextMuted,
-        accent: AppColors.clientAccent,
-        onAccent: Colors.white,
-        border: AppColors.clientBorder,
-      );
+    brightness: Brightness.light,
+    background: AppColors.clientBackground,
+    surface: AppColors.clientSurface,
+    text: AppColors.clientText,
+    textMuted: AppColors.clientTextMuted,
+    accent: AppColors.clientAccent,
+    onAccent: Colors.white,
+    border: AppColors.clientBorder,
+  );
 
   /// Thème sombre du mode Artisan.
   static ThemeData artisan() => _build(
-        brightness: Brightness.dark,
-        background: AppColors.artisanBackground,
-        surface: AppColors.artisanCard,
-        text: AppColors.artisanText,
-        textMuted: AppColors.artisanTextMuted,
-        accent: AppColors.artisanAccent,
-        onAccent: AppColors.artisanBackground,
-        border: AppColors.artisanBorder,
-      );
+    brightness: Brightness.dark,
+    background: AppColors.artisanBackground,
+    surface: AppColors.artisanCard,
+    text: AppColors.artisanText,
+    textMuted: AppColors.artisanTextMuted,
+    accent: AppColors.artisanAccent,
+    onAccent: AppColors.artisanBackground,
+    border: AppColors.artisanBorder,
+  );
 
   static ThemeData _build({
     required Brightness brightness,
@@ -144,8 +144,10 @@ abstract final class AppTheme {
         filled: true,
         fillColor: surface,
         hintStyle: TextStyle(color: textMuted),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSizes.radius),
           borderSide: BorderSide(color: border),

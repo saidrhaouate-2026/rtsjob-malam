@@ -2,28 +2,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/router/app_router.dart';
-import '../../../core/settings/app_settings.dart';
+import '../../../core/router/session_redirect.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/language_sheet.dart';
+import '../domain/app_user.dart';
+import 'profile_providers.dart';
 
-/// Premier écran : choix de la langue et du mode (client ou artisan).
-/// À l'étape 2, il sera précédé de l'inscription par téléphone.
-class WelcomeScreen extends ConsumerWidget {
-  const WelcomeScreen({super.key});
+/// Après la vérification du numéro : client ou artisan ?
+class RoleScreen extends ConsumerWidget {
+  const RoleScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final colors = Theme.of(context).colorScheme;
 
-    void choose(AppMode mode) {
-      ref.read(appModeProvider.notifier).set(mode);
-      context.go(mode == AppMode.client
-          ? AppRoutes.clientHome
-          : AppRoutes.artisanRequests);
+    void choose(UserRole role) {
+      ref.read(pendingRoleProvider.notifier).set(role);
+      context.push(AppRoutes.setupProfile);
     }
 
     return Scaffold(
@@ -33,35 +30,15 @@ class WelcomeScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           children: [
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: colors.primary,
-                  borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
-                ),
-                child: Icon(Icons.handyman, color: colors.onPrimary, size: 32),
-              ),
-            ),
-            const SizedBox(height: 24),
-            Text(l10n.appName, style: text.displaySmall),
-            const SizedBox(height: 8),
-            Text(
-              l10n.tagline,
-              style: text.bodyLarge?.copyWith(color: colors.onSurfaceVariant),
-            ),
-            const SizedBox(height: 40),
-            Text(l10n.welcomeQuestion, style: text.titleMedium),
-            const SizedBox(height: 12),
+            Text(l10n.welcomeQuestion, style: text.headlineMedium),
+            const SizedBox(height: 20),
             _RoleCard(
               key: const Key('role-client'),
               icon: Icons.home_repair_service_outlined,
               title: l10n.iAmClient,
               subtitle: l10n.iAmClientHint,
               accent: AppColors.clientAccent,
-              onTap: () => choose(AppMode.client),
+              onTap: () => choose(UserRole.client),
             ),
             const SizedBox(height: 12),
             _RoleCard(
@@ -70,7 +47,7 @@ class WelcomeScreen extends ConsumerWidget {
               title: l10n.iAmArtisan,
               subtitle: l10n.iAmArtisanHint,
               accent: AppColors.artisanAccent,
-              onTap: () => choose(AppMode.artisan),
+              onTap: () => choose(UserRole.artisan),
             ),
           ],
         ),
@@ -131,7 +108,6 @@ class _RoleCard extends StatelessWidget {
                   ],
                 ),
               ),
-              // Flèche qui s'inverse automatiquement en arabe.
               const Icon(Icons.arrow_forward_ios, size: 16),
             ],
           ),

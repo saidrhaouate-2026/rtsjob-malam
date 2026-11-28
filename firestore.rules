@@ -1,0 +1,71 @@
+rules_version = '2';
+
+// Règles de sécurité Firestore — version de l'étape 2 (profils uniquement).
+// Elles seront complétées à l'étape 9 (demandes, offres, avis, admin).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // ---------- users/{uid} : chacun ne lit et ne modifie que son profil ----------
+    match /users/{uid} {
+      allow read: if isSelf(uid);
+
+      allow create: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(
+             ['role', 'name', 'phone', 'city', 'district', 'photoUrl', 'createdAt'])
+        && request.resource.data.role in ['client', 'artisan']
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 50
+        // Le téléphone enregistré doit être celui vérifié par SMS.
+        && request.resource.data.phone == request.auth.token.phone_number
+        && request.resource.data.createdAt == request.time;
+
+      // Modification : uniquement nom, quartier, photo et jeton de notification.
+      allow update: if isSelf(uid)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['name', 'district', 'photoUrl', 'fcmToken'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 50;
+
+      allow delete: if false;
+    }
+
+    // ---------- artisans/{uid} ----------
+    match /artisans/{uid} {
+      allow read: if isSelf(uid);
+
+      // Création par l'artisan lui-même, obligatoirement « en attente »
+      // et non vérifié : seul l'admin pourra changer `status` et `verified`.
+      allow create: if isSelf(uid)
+        && request.resource.data.status == 'pending'
+        && request.resource.data.verified.cin == false
+        && request.resource.data.online == false
+        && request.resource.data.rating == 0
+        && request.resource.data.ratingCount == 0
+        && request.resource.data.jobsCount == 0
+        && request.resource.data.trades is list
+        && request.resource.data.trades.size() > 0;
+
+      // L'artisan ne peut jamais modifier ces champs lui-même.
+      allow update: if isSelf(uid)
+        && !request.resource.data.diff(resource.data).affectedKeys()
+             .hasAny(['status', 'verified', 'rating', 'ratingCount', 'jobsCount']);
+
+      allow delete: if false;
+    }
+
+    // Tout le reste est fermé pour l'instant.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

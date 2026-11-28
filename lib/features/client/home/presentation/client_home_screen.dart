@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/router/app_router.dart';
 import '../../../../core/settings/app_settings.dart';
+import '../../../profile/domain/app_user.dart';
+import '../../../profile/presentation/profile_providers.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/widgets/language_sheet.dart';
@@ -18,6 +20,8 @@ class ClientHomeScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
+    final user = ref.watch(currentUserProvider).value;
+    final firstName = user?.name.trim().split(' ').first ?? '';
 
     void comingSoon() => ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -28,14 +32,22 @@ class ClientHomeScreen extends ConsumerWidget {
         title: Text(l10n.appName),
         actions: [
           const LanguageButton(),
+          // Un artisan peut aussi être client : il passe d'un mode à l'autre.
+          if (user?.role == UserRole.artisan)
+            IconButton(
+              key: const Key('switch-to-artisan'),
+              tooltip: l10n.switchToArtisan,
+              icon: const Icon(Icons.swap_horiz),
+              onPressed: () {
+                ref.read(appModeProvider.notifier).set(AppMode.artisan);
+                context.go(AppRoutes.artisanRequests);
+              },
+            ),
           IconButton(
-            key: const Key('switch-to-artisan'),
-            tooltip: l10n.switchToArtisan,
-            icon: const Icon(Icons.swap_horiz),
-            onPressed: () {
-              ref.read(appModeProvider.notifier).set(AppMode.artisan);
-              context.go(AppRoutes.artisanRequests);
-            },
+            key: const Key('open-profile'),
+            tooltip: l10n.myProfile,
+            icon: const Icon(Icons.person_outline),
+            onPressed: () => context.push(AppRoutes.profile),
           ),
           const SizedBox(width: 4),
         ],
@@ -43,9 +55,10 @@ class ClientHomeScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
-          Text(l10n.hello, style: text.bodyLarge?.copyWith(
-            color: colors.onSurfaceVariant,
-          )),
+          Text(
+            firstName.isEmpty ? l10n.hello : l10n.helloName(firstName),
+            style: text.bodyLarge?.copyWith(color: colors.onSurfaceVariant),
+          ),
           const SizedBox(height: 2),
           Text(l10n.whatDoYouNeed, style: text.headlineMedium),
           const SizedBox(height: 16),
@@ -153,9 +166,7 @@ class _TradeTile extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
+                style: Theme.of(context).textTheme.bodyMedium
                     ?.copyWith(fontWeight: FontWeight.w600),
               ),
             ],
@@ -192,13 +203,18 @@ class _UrgentCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l10n.urgentHelp,
-                        style: text.titleMedium
-                            ?.copyWith(color: colors.onPrimary)),
-                    Text(l10n.urgentHelpSubtitle,
-                        style: text.bodyMedium?.copyWith(
-                          color: colors.onPrimary.withValues(alpha: 0.85),
-                        )),
+                    Text(
+                      l10n.urgentHelp,
+                      style: text.titleMedium?.copyWith(
+                        color: colors.onPrimary,
+                      ),
+                    ),
+                    Text(
+                      l10n.urgentHelpSubtitle,
+                      style: text.bodyMedium?.copyWith(
+                        color: colors.onPrimary.withValues(alpha: 0.85),
+                      ),
+                    ),
                   ],
                 ),
               ),

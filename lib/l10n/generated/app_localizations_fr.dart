@@ -16,9 +16,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tagline => 'Le bon artisan, au bon prix, près de chez vous.';
 
   @override
-  String get welcomeTitle => 'Bienvenue';
-
-  @override
   String get welcomeQuestion => 'Comment voulez-vous utiliser Mâlem ?';
 
   @override
@@ -128,4 +125,126 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get waitingRequestsHint => 'Les nouvelles demandes apparaîtront ici.';
+
+  @override
+  String get phoneTitle => 'Votre numéro de téléphone';
+
+  @override
+  String get phoneSubtitle =>
+      'Nous allons vous envoyer un code par SMS pour vérifier votre numéro.';
+
+  @override
+  String get phoneLabel => 'Numéro de mobile';
+
+  @override
+  String get phoneHint => '6 12 34 56 78';
+
+  @override
+  String get phoneInvalid =>
+      'Entrez un numéro de mobile marocain valide (06 ou 07).';
+
+  @override
+  String get sendCode => 'Recevoir le code';
+
+  @override
+  String get codeTitle => 'Entrez le code';
+
+  @override
+  String codeSentTo(String phone) {
+    return 'Code envoyé par SMS au $phone';
+  }
+
+  @override
+  String get codeLabel => 'Code à 6 chiffres';
+
+  @override
+  String get verify => 'Valider';
+
+  @override
+  String get resendCode => 'Renvoyer le code';
+
+  @override
+  String resendIn(int seconds) {
+    return 'Renvoyer le code dans $seconds s';
+  }
+
+  @override
+  String get changeNumber => 'Modifier le numéro';
+
+  @override
+  String get errorInvalidPhone => 'Ce numéro n\'est pas valide.';
+
+  @override
+  String get errorInvalidCode => 'Code incorrect. Vérifiez et réessayez.';
+
+  @override
+  String get errorSessionExpired => 'Le code a expiré. Demandez-en un nouveau.';
+
+  @override
+  String get errorTooManyRequests =>
+      'Trop de tentatives. Réessayez dans quelques minutes.';
+
+  @override
+  String get errorNetwork => 'Pas de connexion internet.';
+
+  @override
+  String get errorUnknown => 'Une erreur est survenue. Réessayez.';
+
+  @override
+  String get profileTitle => 'Votre profil';
+
+  @override
+  String get myProfile => 'Mon profil';
+
+  @override
+  String get nameLabel => 'Nom complet';
+
+  @override
+  String get nameInvalid => 'Entrez votre nom (2 à 50 caractères).';
+
+  @override
+  String get phoneReadOnlyLabel => 'Téléphone';
+
+  @override
+  String get cityLabel => 'Ville';
+
+  @override
+  String get districtLabel => 'Quartier';
+
+  @override
+  String get districtHint => 'Ex. : Maârif, Hay Hassani, Sidi Maârouf…';
+
+  @override
+  String get districtInvalid => 'Entrez votre quartier.';
+
+  @override
+  String get tradesLabel => 'Vos métiers';
+
+  @override
+  String get tradesInvalid => 'Choisissez au moins un métier.';
+
+  @override
+  String get artisanPendingNote =>
+      'Votre compte artisan sera vérifié par notre équipe avant de recevoir des demandes.';
+
+  @override
+  String get finishSignUp => 'Terminer l\'inscription';
+
+  @override
+  String get save => 'Enregistrer';
+
+  @override
+  String get saved => 'Profil enregistré';
+
+  @override
+  String get saveError =>
+      'Impossible d\'enregistrer. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get signOut => 'Se déconnecter';
+
+  @override
+  String helloName(String name) {
+    return 'Bonjour $name';
+  }
 }

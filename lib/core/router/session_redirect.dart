@@ -1,0 +1,62 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../features/profile/domain/app_user.dart';
+
+/// Où en est l'utilisateur dans l'inscription.
+enum SessionStatus { loading, signedOut, needsProfile, ready }
+
+SessionStatus sessionStatus(
+  AsyncValue<String?> auth,
+  AsyncValue<AppUser?> profile,
+) {
+  if (!auth.hasValue) {
+    // En cas d'erreur de connexion, on renvoie vers l'écran du numéro.
+    return auth.hasError ? SessionStatus.signedOut : SessionStatus.loading;
+  }
+  if (auth.value == null) return SessionStatus.signedOut;
+  if (profile.isLoading || !profile.hasValue) {
+    return profile.hasError
+        ? SessionStatus.needsProfile
+        : SessionStatus.loading;
+  }
+  return profile.value == null
+      ? SessionStatus.needsProfile
+      : SessionStatus.ready;
+}
+
+/// Adresses des écrans.
+abstract final class AppRoutes {
+  static const splash = '/splash';
+  static const login = '/login';
+  static const loginCode = '/login/code';
+  static const setupRole = '/setup/role';
+  static const setupProfile = '/setup/profile';
+  static const clientHome = '/client';
+  static const artisanRequests = '/artisan';
+  static const profile = '/profile';
+
+  static const _authScreens = {login, loginCode};
+  static const _setupScreens = {setupRole, setupProfile};
+
+  /// Règle de navigation : renvoie l'écran où aller, ou null pour rester.
+  static String? redirect({
+    required SessionStatus status,
+    required String location,
+    required String home,
+  }) {
+    switch (status) {
+      case SessionStatus.loading:
+        return location == splash ? null : splash;
+      case SessionStatus.signedOut:
+        return _authScreens.contains(location) ? null : login;
+      case SessionStatus.needsProfile:
+        return _setupScreens.contains(location) ? null : setupRole;
+      case SessionStatus.ready:
+        final outside =
+            location == splash ||
+            _authScreens.contains(location) ||
+            _setupScreens.contains(location);
+        return outside ? home : null;
+    }
+  }
+}

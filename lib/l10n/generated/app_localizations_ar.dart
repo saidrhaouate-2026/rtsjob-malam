@@ -16,9 +16,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tagline => 'الحرفي المناسب، بالثمن المناسب، قريب منك.';
 
   @override
-  String get welcomeTitle => 'مرحبا';
-
-  @override
   String get welcomeQuestion => 'كيف تريد استعمال معلم؟';
 
   @override
@@ -127,4 +124,123 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get waitingRequestsHint => 'ستظهر الطلبات الجديدة هنا.';
+
+  @override
+  String get phoneTitle => 'رقم هاتفك';
+
+  @override
+  String get phoneSubtitle => 'سنرسل لك رمزا عبر رسالة قصيرة للتحقق من رقمك.';
+
+  @override
+  String get phoneLabel => 'رقم الهاتف المحمول';
+
+  @override
+  String get phoneHint => '6 12 34 56 78';
+
+  @override
+  String get phoneInvalid => 'أدخل رقم هاتف مغربي صحيح (06 أو 07).';
+
+  @override
+  String get sendCode => 'توصل بالرمز';
+
+  @override
+  String get codeTitle => 'أدخل الرمز';
+
+  @override
+  String codeSentTo(String phone) {
+    return 'تم إرسال الرمز إلى $phone';
+  }
+
+  @override
+  String get codeLabel => 'رمز من 6 أرقام';
+
+  @override
+  String get verify => 'تأكيد';
+
+  @override
+  String get resendCode => 'إعادة إرسال الرمز';
+
+  @override
+  String resendIn(int seconds) {
+    return 'إعادة الإرسال بعد $seconds ثانية';
+  }
+
+  @override
+  String get changeNumber => 'تغيير الرقم';
+
+  @override
+  String get errorInvalidPhone => 'هذا الرقم غير صحيح.';
+
+  @override
+  String get errorInvalidCode => 'الرمز غير صحيح. تحقق وأعد المحاولة.';
+
+  @override
+  String get errorSessionExpired => 'انتهت صلاحية الرمز. اطلب رمزا جديدا.';
+
+  @override
+  String get errorTooManyRequests =>
+      'محاولات كثيرة. أعد المحاولة بعد بضع دقائق.';
+
+  @override
+  String get errorNetwork => 'لا يوجد اتصال بالإنترنت.';
+
+  @override
+  String get errorUnknown => 'حدث خطأ. أعد المحاولة.';
+
+  @override
+  String get profileTitle => 'ملفك الشخصي';
+
+  @override
+  String get myProfile => 'ملفي';
+
+  @override
+  String get nameLabel => 'الاسم الكامل';
+
+  @override
+  String get nameInvalid => 'أدخل اسمك (من 2 إلى 50 حرفا).';
+
+  @override
+  String get phoneReadOnlyLabel => 'الهاتف';
+
+  @override
+  String get cityLabel => 'المدينة';
+
+  @override
+  String get districtLabel => 'الحي';
+
+  @override
+  String get districtHint => 'مثال: المعاريف، الحي الحسني، سيدي معروف…';
+
+  @override
+  String get districtInvalid => 'أدخل حيك.';
+
+  @override
+  String get tradesLabel => 'حرفك';
+
+  @override
+  String get tradesInvalid => 'اختر حرفة واحدة على الأقل.';
+
+  @override
+  String get artisanPendingNote =>
+      'سيتم التحقق من حسابك كحرفي من طرف فريقنا قبل أن تتوصل بالطلبات.';
+
+  @override
+  String get finishSignUp => 'إنهاء التسجيل';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get saved => 'تم حفظ الملف';
+
+  @override
+  String get saveError => 'تعذر الحفظ. تحقق من اتصالك وأعد المحاولة.';
+
+  @override
+  String get signOut => 'تسجيل الخروج';
+
+  @override
+  String helloName(String name) {
+    return 'مرحبا $name';
+  }
 }
