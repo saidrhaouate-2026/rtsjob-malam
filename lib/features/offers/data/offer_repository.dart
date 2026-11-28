@@ -1,20 +1,28 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../artisan/domain/artisan_profile.dart';
+import '../../requests/domain/service_request.dart';
 import '../domain/offer.dart';
 
 abstract class OfferRepository {
   /// L'offre de cet artisan sur cette demande (ou null).
   Stream<Offer?> watchMine(String requestId, String artisanId);
 
+  /// Toutes les offres d'une demande (pour le client), en temps réel.
+  Stream<List<Offer>> watchForRequest(String requestId);
+
   /// Crée ou modifie l'offre (tant qu'elle est en attente).
   Future<void> submit(
     String requestId,
     OfferDraft draft, {
-    required String artisanId,
+    required ArtisanProfile artisan,
     required String artisanName,
   });
 
   Future<void> withdraw(String requestId, String artisanId);
+
+  /// Le client refuse une offre.
+  Future<void> decline(String requestId, String artisanId);
 }
 
 class FirestoreOfferRepository implements OfferRepository {
@@ -22,44 +30,72 @@ class FirestoreOfferRepository implements OfferRepository {
 
   final FirebaseFirestore _db;
 
-  DocumentReference<Map<String, dynamic>> _doc(String requestId, String uid) =>
-      _db.collection('requests').doc(requestId).collection('offers').doc(uid);
+  CollectionReference<Map<String, dynamic>> _offers(String requestId) =>
+      _db.collection('requests').doc(requestId).collection('offers');
+
+  static Offer fromDoc(String requestId, String id, Map<String, dynamic> d) {
+    final created = d['createdAt'];
+    return Offer(
+      requestId: requestId,
+      artisanId: id,
+      artisanName: d['artisanName'] as String? ?? '',
+      price: (d['price'] as num? ?? 0).toInt(),
+      etaMinutes: (d['etaMinutes'] as num? ?? 30).toInt(),
+      message: d['message'] as String? ?? '',
+      status: OfferStatus.fromId(d['status']),
+      createdAt: created is Timestamp ? created.toDate() : null,
+      artisanRating: (d['artisanRating'] as num? ?? 0).toDouble(),
+      artisanRatingCount: (d['artisanRatingCount'] as num? ?? 0).toInt(),
+      artisanJobs: (d['artisanJobs'] as num? ?? 0).toInt(),
+      artisanVerified: d['artisanVerified'] == true,
+      artisanLocation: GeoLocation.fromMap(d['artisanLocation']),
+    );
+  }
 
   @override
   Stream<Offer?> watchMine(String requestId, String artisanId) =>
-      _doc(requestId, artisanId).snapshots().map((s) {
-        final d = s.data();
-        if (d == null) return null;
-        final created = d['createdAt'];
-        return Offer(
-          requestId: requestId,
-          artisanId: artisanId,
-          artisanName: d['artisanName'] as String? ?? '',
-          price: (d['price'] as num? ?? 0).toInt(),
-          etaMinutes: (d['etaMinutes'] as num? ?? 30).toInt(),
-          message: d['message'] as String? ?? '',
-          status: OfferStatus.fromId(d['status']),
-          createdAt: created is Timestamp ? created.toDate() : null,
-        );
-      });
+      _offers(requestId)
+          .doc(artisanId)
+          .snapshots()
+          .map(
+            (s) =>
+                s.data() == null ? null : fromDoc(requestId, s.id, s.data()!),
+          );
+
+  @override
+  Stream<List<Offer>> watchForRequest(String requestId) =>
+      _offers(requestId).snapshots().map(
+        (snap) =>
+            [for (final d in snap.docs) fromDoc(requestId, d.id, d.data())]
+              ..sort(
+                (a, b) => (a.createdAt ?? DateTime(3000)).compareTo(
+                  b.createdAt ?? DateTime(3000),
+                ),
+              ),
+      );
 
   @override
   Future<void> submit(
     String requestId,
     OfferDraft draft, {
-    required String artisanId,
+    required ArtisanProfile artisan,
     required String artisanName,
   }) async {
-    final ref = _doc(requestId, artisanId);
+    final ref = _offers(requestId).doc(artisan.uid);
     final fields = {
-      'artisanId': artisanId,
+      'artisanId': artisan.uid,
       'artisanName': artisanName,
       'price': draft.price,
       'etaMinutes': draft.etaMinutes,
       'message': draft.message.trim(),
       'status': OfferStatus.pending.name,
+      // Recopiés de la fiche artisan ; les règles vérifient qu'ils sont exacts.
+      'artisanRating': artisan.ratingRaw,
+      'artisanRatingCount': artisan.ratingCount,
+      'artisanJobs': artisan.jobsCount,
+      'artisanVerified': artisan.verifiedCin,
+      'artisanLocation': artisan.locationRaw,
     };
-    // Lecture d'abord : création (avec createdAt) ou modification.
     final existing = await ref.get();
     if (existing.exists) {
       await ref.update(fields);
@@ -70,5 +106,13 @@ class FirestoreOfferRepository implements OfferRepository {
 
   @override
   Future<void> withdraw(String requestId, String artisanId) =>
-      _doc(requestId, artisanId).update({'status': OfferStatus.withdrawn.name});
+      _offers(requestId)
+          .doc(artisanId)
+          .update({'status': OfferStatus.withdrawn.name});
+
+  @override
+  Future<void> decline(String requestId, String artisanId) =>
+      _offers(requestId)
+          .doc(artisanId)
+          .update({'status': OfferStatus.declined.name});
 }

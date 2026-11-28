@@ -234,5 +234,85 @@
       }
     }
   },
-  "loadRequestsError": "Impossible de charger les demandes."
+  "loadRequestsError": "Impossible de charger les demandes.",
+  "offersReceived": "Offres reçues",
+  "verifiedBadge": "Vérifié",
+  "newArtisan": "Nouveau",
+  "ratingValue": "{rating} ({count} avis)",
+  "jobsCount": "{count, plural, =0{Aucune intervention} =1{1 intervention} other{{count} interventions}}",
+  "distanceAndEta": "{km} km · arrive en {eta} min",
+  "etaOnly": "Arrive en {eta} min",
+  "acceptOffer": "Accepter",
+  "declineOffer": "Refuser",
+  "acceptConfirmTitle": "Accepter cette offre ?",
+  "acceptConfirmBody": "{name} pour {price} DH. Les autres offres seront refusées.",
+  "acceptError": "Impossible d'accepter l'offre. Réessayez.",
+  "offerDeclinedSnack": "Offre refusée",
+  "artisanChosenTitle": "Artisan choisi",
+  "arrivesIn": "Arrive dans environ {eta} min",
+  "agreedPrice": "Prix convenu : {price} DH",
+  "startCodeTitle": "Code de début",
+  "startCodeHint": "Donnez ce code à l'artisan quand il arrive : il le saisira pour commencer l'intervention. Ne le donnez à personne d'autre.",
+  "missionsTitle": "Missions acceptées",
+  "missionAccepted": "Offre acceptée par le client",
+  "missionHint": "Rendez-vous à l'adresse indiquée. Le client vous donnera le code de début.",
+  "trackingComingSoon": "Le suivi détaillé (carte, étapes, appel) arrive à l'étape suivante.",
+  "@ratingValue": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@jobsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@distanceAndEta": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "eta": {
+        "type": "int"
+      }
+    }
+  },
+  "@etaOnly": {
+    "placeholders": {
+      "eta": {
+        "type": "int"
+      }
+    }
+  },
+  "@acceptConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "@arrivesIn": {
+    "placeholders": {
+      "eta": {
+        "type": "int"
+      }
+    }
+  },
+  "@agreedPrice": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  }
 }

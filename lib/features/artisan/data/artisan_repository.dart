@@ -33,6 +33,9 @@ class FirestoreArtisanRepository implements ArtisanRepository {
       online: d['online'] == true,
       location: GeoLocation.fromMap(d['location']),
       rating: (d['rating'] as num? ?? 0).toDouble(),
+      ratingRaw: d['rating'] as num? ?? 0,
+      locationRaw: (d['location'] as Map?)?.cast<String, Object?>(),
+      verifiedCin: (d['verified'] as Map?)?['cin'] == true,
       ratingCount: (d['ratingCount'] as num? ?? 0).toInt(),
       jobsCount: (d['jobsCount'] as num? ?? 0).toInt(),
     );

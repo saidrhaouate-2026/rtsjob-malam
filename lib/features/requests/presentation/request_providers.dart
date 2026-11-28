@@ -34,3 +34,8 @@ final latestRequestProvider = StreamProvider<ServiceRequest?>((ref) {
 final clockProvider = Provider<DateTime Function()>(
   (ref) => ref.watch(serverClockProvider).now,
 );
+
+/// Code de début d'une demande (le client seulement).
+final startCodeProvider = StreamProvider.family<String?, String>(
+  (ref, id) => ref.watch(requestRepositoryProvider).watchStartCode(id),
+);

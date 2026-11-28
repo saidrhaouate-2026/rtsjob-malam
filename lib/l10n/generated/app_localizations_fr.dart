@@ -517,4 +517,94 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get loadRequestsError => 'Impossible de charger les demandes.';
+
+  @override
+  String get offersReceived => 'Offres reçues';
+
+  @override
+  String get verifiedBadge => 'Vérifié';
+
+  @override
+  String get newArtisan => 'Nouveau';
+
+  @override
+  String ratingValue(String rating, int count) {
+    return '$rating ($count avis)';
+  }
+
+  @override
+  String jobsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count interventions',
+      one: '1 intervention',
+      zero: 'Aucune intervention',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String distanceAndEta(String km, int eta) {
+    return '$km km · arrive en $eta min';
+  }
+
+  @override
+  String etaOnly(int eta) {
+    return 'Arrive en $eta min';
+  }
+
+  @override
+  String get acceptOffer => 'Accepter';
+
+  @override
+  String get declineOffer => 'Refuser';
+
+  @override
+  String get acceptConfirmTitle => 'Accepter cette offre ?';
+
+  @override
+  String acceptConfirmBody(String name, int price) {
+    return '$name pour $price DH. Les autres offres seront refusées.';
+  }
+
+  @override
+  String get acceptError => 'Impossible d\'accepter l\'offre. Réessayez.';
+
+  @override
+  String get offerDeclinedSnack => 'Offre refusée';
+
+  @override
+  String get artisanChosenTitle => 'Artisan choisi';
+
+  @override
+  String arrivesIn(int eta) {
+    return 'Arrive dans environ $eta min';
+  }
+
+  @override
+  String agreedPrice(int price) {
+    return 'Prix convenu : $price DH';
+  }
+
+  @override
+  String get startCodeTitle => 'Code de début';
+
+  @override
+  String get startCodeHint =>
+      'Donnez ce code à l\'artisan quand il arrive : il le saisira pour commencer l\'intervention. Ne le donnez à personne d\'autre.';
+
+  @override
+  String get missionsTitle => 'Missions acceptées';
+
+  @override
+  String get missionAccepted => 'Offre acceptée par le client';
+
+  @override
+  String get missionHint =>
+      'Rendez-vous à l\'adresse indiquée. Le client vous donnera le code de début.';
+
+  @override
+  String get trackingComingSoon =>
+      'Le suivi détaillé (carte, étapes, appel) arrive à l\'étape suivante.';
 }

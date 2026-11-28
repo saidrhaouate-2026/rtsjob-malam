@@ -177,6 +177,55 @@ class InMemoryRequestRepository implements RequestRepository {
   @override
   Future<String> diagnoseCreateFailure(String clientId) async => '';
 
+  /// Offres liées (pour l'acceptation) et codes de début privés.
+  InMemoryOfferRepository? offers;
+  final startCodes = <String, String>{};
+
+  @override
+  Future<String> acceptOffer(ServiceRequest request, Offer offer) async {
+    final current = requests[request.id];
+    if (current == null || current.status != RequestStatus.open) {
+      throw StateError('request-not-open');
+    }
+    final code = StartCode.generate();
+    requests[request.id] = current.copyWith(
+      status: RequestStatus.assigned,
+      assignedArtisanId: offer.artisanId,
+      acceptedOfferId: offer.artisanId,
+    );
+    startCodes[request.id] = code;
+    for (final o in offers?.forRequest(request.id) ?? const <Offer>[]) {
+      if (o.artisanId == offer.artisanId) {
+        offers!.put(o.withStatus(OfferStatus.accepted));
+      } else if (o.status == OfferStatus.pending) {
+        offers!.put(o.withStatus(OfferStatus.declined));
+      }
+    }
+    _changes.add(null);
+    return code;
+  }
+
+  @override
+  Stream<String?> watchStartCode(String requestId) async* {
+    yield startCodes[requestId];
+    await for (final _ in _changes.stream) {
+      yield startCodes[requestId];
+    }
+  }
+
+  List<ServiceRequest> _assigned(String artisanId) => [
+    for (final r in requests.values)
+      if (r.assignedArtisanId == artisanId) r,
+  ];
+
+  @override
+  Stream<List<ServiceRequest>> watchAssignedTo(String artisanId) async* {
+    yield _assigned(artisanId);
+    await for (final _ in _changes.stream) {
+      yield _assigned(artisanId);
+    }
+  }
+
   /// Ajoute une demande d'un autre client (tests, démo).
   void addRequest(ServiceRequest r) {
     requests[r.id] = r;
@@ -200,19 +249,7 @@ class InMemoryRequestRepository implements RequestRepository {
   Future<void> cancel(String requestId) async {
     final r = requests[requestId];
     if (r == null) return;
-    requests[requestId] = ServiceRequest(
-      id: r.id,
-      clientId: r.clientId,
-      trade: r.trade,
-      description: r.description,
-      address: r.address,
-      location: r.location,
-      when: r.when,
-      clientPrice: r.clientPrice,
-      status: RequestStatus.cancelled,
-      expiresAt: r.expiresAt,
-      createdAt: r.createdAt,
-    );
+    requests[requestId] = r.copyWith(status: RequestStatus.cancelled);
     _changes.add(null);
   }
 }
@@ -277,9 +314,11 @@ class InMemoryArtisanRepository implements ArtisanRepository {
         status: a.status,
         online: online,
         location: at ?? a.location,
+        locationRaw: (at ?? a.location)?.toMap(),
         rating: a.rating,
         ratingCount: a.ratingCount,
         jobsCount: a.jobsCount,
+        verifiedCin: a.verifiedCin,
       ),
     );
   }
@@ -293,6 +332,16 @@ class InMemoryOfferRepository implements OfferRepository {
   static String key(String requestId, String artisanId) =>
       '$requestId/$artisanId';
 
+  void put(Offer o) {
+    offers[key(o.requestId, o.artisanId)] = o;
+    _changes.add(null);
+  }
+
+  List<Offer> forRequest(String requestId) => [
+    for (final o in offers.values)
+      if (o.requestId == requestId) o,
+  ];
+
   @override
   Stream<Offer?> watchMine(String requestId, String artisanId) async* {
     yield offers[key(requestId, artisanId)];
@@ -302,39 +351,49 @@ class InMemoryOfferRepository implements OfferRepository {
   }
 
   @override
-  Future<void> submit(
-    String requestId,
-    OfferDraft draft, {
-    required String artisanId,
-    required String artisanName,
-  }) async {
-    offers[key(requestId, artisanId)] = Offer(
-      requestId: requestId,
-      artisanId: artisanId,
-      artisanName: artisanName,
-      price: draft.price,
-      etaMinutes: draft.etaMinutes,
-      message: draft.message.trim(),
-      status: OfferStatus.pending,
-      createdAt: DateTime.now(),
-    );
-    _changes.add(null);
+  Stream<List<Offer>> watchForRequest(String requestId) async* {
+    yield forRequest(requestId);
+    await for (final _ in _changes.stream) {
+      yield forRequest(requestId);
+    }
   }
 
   @override
-  Future<void> withdraw(String requestId, String artisanId) async {
-    final o = offers[key(requestId, artisanId)];
-    if (o == null) return;
-    offers[key(requestId, artisanId)] = Offer(
-      requestId: o.requestId,
-      artisanId: o.artisanId,
-      artisanName: o.artisanName,
-      price: o.price,
-      etaMinutes: o.etaMinutes,
-      message: o.message,
-      status: OfferStatus.withdrawn,
-      createdAt: o.createdAt,
+  Future<void> submit(
+    String requestId,
+    OfferDraft draft, {
+    required ArtisanProfile artisan,
+    required String artisanName,
+  }) async {
+    put(
+      Offer(
+        requestId: requestId,
+        artisanId: artisan.uid,
+        artisanName: artisanName,
+        price: draft.price,
+        etaMinutes: draft.etaMinutes,
+        message: draft.message.trim(),
+        status: OfferStatus.pending,
+        createdAt: DateTime.now(),
+        artisanRating: artisan.rating,
+        artisanRatingCount: artisan.ratingCount,
+        artisanJobs: artisan.jobsCount,
+        artisanVerified: artisan.verifiedCin,
+        artisanLocation: artisan.location,
+      ),
     );
-    _changes.add(null);
   }
+
+  void _setStatus(String requestId, String artisanId, OfferStatus st) {
+    final o = offers[key(requestId, artisanId)];
+    if (o != null) put(o.withStatus(st));
+  }
+
+  @override
+  Future<void> withdraw(String requestId, String artisanId) async =>
+      _setStatus(requestId, artisanId, OfferStatus.withdrawn);
+
+  @override
+  Future<void> decline(String requestId, String artisanId) async =>
+      _setStatus(requestId, artisanId, OfferStatus.declined);
 }

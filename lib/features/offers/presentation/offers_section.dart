@@ -1,0 +1,365 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show NumberFormat;
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/app_colors.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../../shared/widgets/error_snackbar.dart';
+import '../../artisan/presentation/artisan_providers.dart';
+import '../../requests/domain/geo_distance.dart';
+import '../../requests/domain/service_request.dart';
+import '../../requests/presentation/request_providers.dart';
+import '../domain/offer.dart';
+
+/// Offres reçues par le client, en temps réel (écran 3).
+class OffersSection extends ConsumerWidget {
+  const OffersSection({super.key, required this.request});
+
+  final ServiceRequest request;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+    final all = ref.watch(offersForRequestProvider(request.id)).value ?? [];
+    final pending = [
+      for (final o in all)
+        if (o.status == OfferStatus.pending) o,
+    ];
+
+    if (pending.isEmpty) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Icon(Icons.local_offer_outlined, color: colors.onSurfaceVariant),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  l10n.offersAppearHere,
+                  style: text.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          '${l10n.offersReceived} (${pending.length})',
+          style: text.titleMedium,
+        ),
+        const SizedBox(height: 10),
+        for (final o in pending) ...[
+          OfferCard(request: request, offer: o),
+          const SizedBox(height: 10),
+        ],
+      ],
+    );
+  }
+}
+
+class OfferCard extends ConsumerStatefulWidget {
+  const OfferCard({super.key, required this.request, required this.offer});
+
+  final ServiceRequest request;
+  final Offer offer;
+
+  @override
+  ConsumerState<OfferCard> createState() => _OfferCardState();
+}
+
+class _OfferCardState extends ConsumerState<OfferCard> {
+  bool _busy = false;
+
+  Future<void> _accept() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final o = widget.offer;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.acceptConfirmTitle),
+        content: Text(l10n.acceptConfirmBody(o.artisanName, o.price)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.keepRequest),
+          ),
+          FilledButton(
+            key: const Key('confirm-accept'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.acceptOffer),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(requestRepositoryProvider)
+          .acceptOffer(widget.request, widget.offer);
+    } catch (e) {
+      showErrorSnackBar(messenger, l10n.acceptError, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _decline() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(offerRepositoryProvider)
+          .decline(widget.request.id, widget.offer.artisanId);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.offerDeclinedSnack)));
+    } catch (e) {
+      showErrorSnackBar(messenger, l10n.saveError, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+    final o = widget.offer;
+    final locale = Localizations.localeOf(context).toString();
+    final where = widget.request.location;
+    final km = where != null && o.artisanLocation != null
+        ? NumberFormat(
+            '0.0',
+            locale,
+          ).format(distanceKm(where, o.artisanLocation!))
+        : null;
+
+    return Card(
+      key: Key('offer-${o.artisanId}'),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor: colors.primary.withValues(alpha: 0.12),
+                  child: Text(
+                    o.artisanName.isEmpty
+                        ? '?'
+                        : o.artisanName.characters.first.toUpperCase(),
+                    style: text.titleMedium?.copyWith(color: colors.primary),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(o.artisanName, style: text.titleMedium),
+                          if (o.artisanVerified)
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.verified,
+                                  size: 16,
+                                  color: colors.primary,
+                                ),
+                                const SizedBox(width: 2),
+                                Text(
+                                  l10n.verifiedBadge,
+                                  style: text.labelMedium?.copyWith(
+                                    color: colors.primary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.star_rounded,
+                            size: 18,
+                            color: AppColors.artisanAccent,
+                          ),
+                          const SizedBox(width: 2),
+                          Flexible(
+                            child: Text(
+                              o.artisanRatingCount == 0
+                                  ? l10n.newArtisan
+                                  : l10n.ratingValue(
+                                      NumberFormat(
+                                        '0.0',
+                                        locale,
+                                      ).format(o.artisanRating),
+                                      o.artisanRatingCount,
+                                    ),
+                              style: text.bodySmall,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        l10n.jobsCount(o.artisanJobs),
+                        style: text.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Text(
+                  l10n.priceInDirhams(o.price),
+                  key: Key('offer-price-${o.artisanId}'),
+                  style: text.headlineSmall?.copyWith(color: colors.primary),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Icon(
+                  Icons.directions_car_outlined,
+                  size: 18,
+                  color: colors.onSurfaceVariant,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    km == null
+                        ? l10n.etaOnly(o.etaMinutes)
+                        : l10n.distanceAndEta(km, o.etaMinutes),
+                    style: text.bodyMedium?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (o.message.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).scaffoldBackgroundColor,
+                  borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
+                ),
+                child: Text(
+                  '«\u00A0${o.message}\u00A0»',
+                  style: text.bodyMedium,
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    key: Key('decline-${o.artisanId}'),
+                    onPressed: _busy ? null : _decline,
+                    child: Text(l10n.declineOffer),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: FilledButton(
+                    key: Key('accept-${o.artisanId}'),
+                    onPressed: _busy ? null : _accept,
+                    child: Text(l10n.acceptOffer),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Après acceptation : l'artisan choisi, le prix convenu et le code de début.
+class AssignedSection extends ConsumerWidget {
+  const AssignedSection({super.key, required this.request});
+
+  final ServiceRequest request;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+    final offers = ref.watch(offersForRequestProvider(request.id)).value ?? [];
+    final chosen = offers
+        .where((o) => o.artisanId == request.assignedArtisanId)
+        .firstOrNull;
+    final code = ref.watch(startCodeProvider(request.id)).value;
+
+    return Card(
+      key: const Key('assigned-section'),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.artisanChosenTitle, style: text.titleMedium),
+            if (chosen != null) ...[
+              const SizedBox(height: 8),
+              Text(chosen.artisanName, style: text.headlineSmall),
+              const SizedBox(height: 4),
+              Text(l10n.arrivesIn(chosen.etaMinutes), style: text.bodyMedium),
+              Text(l10n.agreedPrice(chosen.price), style: text.bodyMedium),
+            ],
+            if (code != null) ...[
+              const Divider(height: 28),
+              Text(l10n.startCodeTitle, style: text.titleMedium),
+              const SizedBox(height: 8),
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text(
+                  code.split('').join(' '),
+                  key: const Key('start-code'),
+                  style: text.displaySmall?.copyWith(
+                    color: colors.primary,
+                    letterSpacing: 6,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.startCodeHint,
+                style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+              ),
+            ],
+            const SizedBox(height: 8),
+            Text(
+              l10n.trackingComingSoon,
+              style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

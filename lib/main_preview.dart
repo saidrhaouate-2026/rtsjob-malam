@@ -5,6 +5,7 @@ import 'app.dart';
 import 'core/dev/fake_repositories.dart';
 import 'features/artisan/presentation/artisan_providers.dart';
 import 'features/auth/presentation/auth_providers.dart';
+import 'features/offers/domain/offer.dart';
 import 'features/profile/presentation/profile_providers.dart';
 import 'features/requests/domain/service_request.dart';
 import 'features/requests/presentation/request_providers.dart';
@@ -16,6 +17,8 @@ import 'features/trades/domain/trade.dart';
 void main() {
   final artisans = InMemoryArtisanRepository();
   final requests = InMemoryRequestRepository();
+  final offers = InMemoryOfferRepository();
+  requests.offers = offers;
   final now = DateTime.now();
   requests
     ..addRequest(
@@ -50,6 +53,55 @@ void main() {
       ),
     );
 
+  // Le compte client de démo (06 00 00 00 01) a déjà une demande avec deux offres.
+  const demoClient = 'uid-+212600000001';
+  requests.addRequest(
+    ServiceRequest(
+      id: 'demo-client',
+      clientId: demoClient,
+      trade: Trade.plumbing,
+      description: 'Fuite d\'eau dans la cuisine',
+      address: 'Route de Rabat, Tanger',
+      location: const GeoLocation(lat: 35.7780, lng: -5.7870),
+      when: const WhenNow(),
+      clientPrice: 250,
+      status: RequestStatus.open,
+      createdAt: now,
+      expiresAt: now.add(ServiceRequest.openDuration),
+    ),
+  );
+  offers
+    ..put(
+      Offer(
+        requestId: 'demo-client',
+        artisanId: 'youssef',
+        artisanName: 'Youssef Amrani',
+        price: 250,
+        etaMinutes: 30,
+        message: 'J\'ai les pièces, je peux venir tout de suite.',
+        status: OfferStatus.pending,
+        createdAt: now,
+        artisanRating: 4.8,
+        artisanRatingCount: 23,
+        artisanJobs: 41,
+        artisanVerified: true,
+        artisanLocation: const GeoLocation(lat: 35.7920, lng: -5.7870),
+      ),
+    )
+    ..put(
+      Offer(
+        requestId: 'demo-client',
+        artisanId: 'karim',
+        artisanName: 'Karim Benali',
+        price: 220,
+        etaMinutes: 45,
+        message: '',
+        status: OfferStatus.pending,
+        createdAt: now,
+        artisanLocation: const GeoLocation(lat: 35.7600, lng: -5.8000),
+      ),
+    );
+
   runApp(
     ProviderScope(
       overrides: [
@@ -60,7 +112,7 @@ void main() {
         requestRepositoryProvider.overrideWithValue(requests),
         locationServiceProvider.overrideWithValue(FakeLocationService()),
         artisanRepositoryProvider.overrideWithValue(artisans),
-        offerRepositoryProvider.overrideWithValue(InMemoryOfferRepository()),
+        offerRepositoryProvider.overrideWithValue(offers),
       ],
       child: const MalemApp(),
     ),

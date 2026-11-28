@@ -60,12 +60,16 @@ requests/{requestId}
   when: "now" | "today" | { scheduledAt }
   clientPrice: number | null          // en DH
   status: "open" | "assigned" | "on_the_way" | "on_site" | "done" | "cancelled"
-  assignedArtisanId, acceptedOfferId, startCode (4 chiffres)
+  assignedArtisanId, acceptedOfferId
+  // startCode (4 chiffres) : rangé à part dans requests/{id}/private/start,
+  // lisible par le client seulement (l'artisan le reçoit du client sur place)
   createdAt, expiresAt   // expiresAt = createdAt + 15 min, calculé (pas stocké) :
                          // l'heure du téléphone n'est jamais utilisée
 
-requests/{requestId}/offers/{offerId}
-  artisanId, price, etaMinutes, message
+requests/{requestId}/offers/{artisanId}   // id = uid de l'artisan : 1 offre max
+  artisanId, artisanName, price, etaMinutes, message
+  artisanRating, artisanRatingCount, artisanJobs, artisanVerified, artisanLocation
+  // copie de la fiche artisan, vérifiée par les règles (le client ne lit pas artisans/)
   status: "pending" | "accepted" | "declined" | "withdrawn"
   createdAt
 

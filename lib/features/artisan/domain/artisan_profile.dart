@@ -24,7 +24,11 @@ class ArtisanProfile {
     this.rating = 0,
     this.ratingCount = 0,
     this.jobsCount = 0,
-  });
+    this.verifiedCin = false,
+    num? ratingRaw,
+    Map<String, Object?>? locationRaw,
+  }) : ratingRaw = ratingRaw ?? rating,
+       locationRaw = locationRaw ?? const {};
 
   final String uid;
   final List<Trade> trades;
@@ -34,6 +38,13 @@ class ArtisanProfile {
   final double rating;
   final int ratingCount;
   final int jobsCount;
+
+  /// CIN vérifiée par l'admin (badge « Vérifié »).
+  final bool verifiedCin;
+
+  /// Valeurs exactes telles qu'enregistrées, recopiées dans les offres.
+  final num ratingRaw;
+  final Map<String, Object?> locationRaw;
 
   bool get isApproved => status == ArtisanStatus.approved;
 }

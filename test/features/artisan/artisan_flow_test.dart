@@ -93,6 +93,7 @@ Future<void> pumpArtisan(
       ),
     );
   offers = InMemoryOfferRepository();
+  requests.offers = offers;
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -261,5 +262,23 @@ void main() {
       tester.widget<Text>(find.byKey(const Key('price-value'))).data,
       '250 DH',
     );
+  });
+
+  testWidgets('offre acceptée par le client : mission affichée', (
+    tester,
+  ) async {
+    await pumpArtisan(tester);
+    await tap(tester, find.byKey(const Key('online-switch')));
+    await tap(tester, find.byKey(const Key('accept-price-proche')));
+    await tap(tester, find.byKey(const Key('send-offer')));
+    final offer =
+        offers.offers[InMemoryOfferRepository.key('proche', 'youssef')]!;
+    await requests.acceptOffer(requests.requests['proche']!, offer);
+    await settle(tester);
+    expect(find.byKey(const Key('mission-proche')), findsOneWidget);
+    expect(find.text('Offre acceptée par le client'), findsOneWidget);
+    expect(find.text('Prix convenu : 200 DH'), findsOneWidget);
+    // La demande n'est plus dans la liste des demandes ouvertes.
+    expect(find.byKey(const Key('request-proche')), findsNothing);
   });
 }

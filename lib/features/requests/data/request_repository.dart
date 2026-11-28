@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../core/time/server_clock.dart';
+import '../../offers/domain/offer.dart';
 import '../../trades/domain/trade.dart';
 import '../domain/service_request.dart';
 
@@ -19,6 +20,17 @@ abstract class RequestRepository {
   /// Demandes ouvertes de ces métiers (pour les artisans). Le tri par distance
   /// et l'expiration sont faits ensuite, dans l'application.
   Stream<List<ServiceRequest>> watchOpen(List<Trade> trades);
+
+  /// Le client accepte une offre, en une seule opération (transaction) :
+  /// demande « attribuée », offre acceptée, autres offres refusées, code de
+  /// début créé. Renvoie le code.
+  Future<String> acceptOffer(ServiceRequest request, Offer offer);
+
+  /// Code de début (lisible par le client seulement).
+  Stream<String?> watchStartCode(String requestId);
+
+  /// Demandes attribuées à cet artisan.
+  Stream<List<ServiceRequest>> watchAssignedTo(String artisanId);
 
   Future<void> cancel(String requestId);
 
@@ -118,6 +130,57 @@ class FirestoreRequestRepository implements RequestRepository {
   }
 
   @override
+  Future<String> acceptOffer(ServiceRequest request, Offer offer) async {
+    final reqRef = _requests.doc(request.id);
+    final offersRef = reqRef.collection('offers');
+    // Les autres offres en attente, lues juste avant la transaction.
+    final pending = await offersRef
+        .where('status', isEqualTo: OfferStatus.pending.name)
+        .get();
+    final code = StartCode.generate();
+    await _db.runTransaction((tx) async {
+      final req = await tx.get(reqRef);
+      if (req.data()?['status'] != RequestStatus.open.id) {
+        throw StateError('request-not-open');
+      }
+      final chosen = await tx.get(offersRef.doc(offer.artisanId));
+      if (chosen.data()?['status'] != OfferStatus.pending.name) {
+        throw StateError('offer-not-pending');
+      }
+      tx.update(reqRef, {
+        'status': RequestStatus.assigned.id,
+        'assignedArtisanId': offer.artisanId,
+        'acceptedOfferId': offer.artisanId,
+      });
+      // Le code reste privé : l'artisan ne peut pas le lire.
+      tx.set(reqRef.collection('private').doc('start'), {'code': code});
+      tx.update(offersRef.doc(offer.artisanId), {
+        'status': OfferStatus.accepted.name,
+      });
+      for (final d in pending.docs) {
+        if (d.id != offer.artisanId) {
+          tx.update(d.reference, {'status': OfferStatus.declined.name});
+        }
+      }
+    });
+    return code;
+  }
+
+  @override
+  Stream<String?> watchStartCode(String requestId) => _requests
+      .doc(requestId)
+      .collection('private')
+      .doc('start')
+      .snapshots()
+      .map((s) => s.data()?['code'] as String?);
+
+  @override
+  Stream<List<ServiceRequest>> watchAssignedTo(String artisanId) => _requests
+      .where('assignedArtisanId', isEqualTo: artisanId)
+      .snapshots()
+      .map((snap) => [for (final d in snap.docs) ?_fromDoc(d.id, d.data())]);
+
+  @override
   Future<String> diagnoseCreateFailure(String clientId) async {
     String rules;
     try {
@@ -183,6 +246,8 @@ class FirestoreRequestRepository implements RequestRepository {
       ),
       clientPrice: (d['clientPrice'] as num?)?.toInt(),
       status: RequestStatus.fromId(d['status']),
+      assignedArtisanId: d['assignedArtisanId'] as String?,
+      acceptedOfferId: d['acceptedOfferId'] as String?,
       // Pendant l'écriture, createdAt est encore vide : on prend « maintenant ».
       createdAt: _date(d['createdAt']) ?? _clock.now(),
       expiresAt: (_date(d['createdAt']) ?? _clock.now()).add(

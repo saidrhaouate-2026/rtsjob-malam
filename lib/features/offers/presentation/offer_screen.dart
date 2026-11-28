@@ -69,7 +69,7 @@ class _OfferScreenState extends ConsumerState<OfferScreen> {
           .submit(
             widget.requestId,
             draft,
-            artisanId: ref.read(authRepositoryProvider).currentUid!,
+            artisan: ref.read(currentArtisanProvider).value!,
             artisanName: ref.read(currentUserProvider).value?.name ?? '',
           );
       messenger.showSnackBar(SnackBar(content: Text(l10n.offerSent)));

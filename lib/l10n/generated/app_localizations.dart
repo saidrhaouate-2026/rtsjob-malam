@@ -1027,6 +1027,138 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Impossible de charger les demandes.'**
   String get loadRequestsError;
+
+  /// No description provided for @offersReceived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offres reçues'**
+  String get offersReceived;
+
+  /// No description provided for @verifiedBadge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifié'**
+  String get verifiedBadge;
+
+  /// No description provided for @newArtisan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau'**
+  String get newArtisan;
+
+  /// No description provided for @ratingValue.
+  ///
+  /// In fr, this message translates to:
+  /// **'{rating} ({count} avis)'**
+  String ratingValue(String rating, int count);
+
+  /// No description provided for @jobsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucune intervention} =1{1 intervention} other{{count} interventions}}'**
+  String jobsCount(int count);
+
+  /// No description provided for @distanceAndEta.
+  ///
+  /// In fr, this message translates to:
+  /// **'{km} km · arrive en {eta} min'**
+  String distanceAndEta(String km, int eta);
+
+  /// No description provided for @etaOnly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrive en {eta} min'**
+  String etaOnly(int eta);
+
+  /// No description provided for @acceptOffer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter'**
+  String get acceptOffer;
+
+  /// No description provided for @declineOffer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get declineOffer;
+
+  /// No description provided for @acceptConfirmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter cette offre ?'**
+  String get acceptConfirmTitle;
+
+  /// No description provided for @acceptConfirmBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} pour {price} DH. Les autres offres seront refusées.'**
+  String acceptConfirmBody(String name, int price);
+
+  /// No description provided for @acceptError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'accepter l\'offre. Réessayez.'**
+  String get acceptError;
+
+  /// No description provided for @offerDeclinedSnack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offre refusée'**
+  String get offerDeclinedSnack;
+
+  /// No description provided for @artisanChosenTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Artisan choisi'**
+  String get artisanChosenTitle;
+
+  /// No description provided for @arrivesIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrive dans environ {eta} min'**
+  String arrivesIn(int eta);
+
+  /// No description provided for @agreedPrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix convenu : {price} DH'**
+  String agreedPrice(int price);
+
+  /// No description provided for @startCodeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code de début'**
+  String get startCodeTitle;
+
+  /// No description provided for @startCodeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Donnez ce code à l\'artisan quand il arrive : il le saisira pour commencer l\'intervention. Ne le donnez à personne d\'autre.'**
+  String get startCodeHint;
+
+  /// No description provided for @missionsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Missions acceptées'**
+  String get missionsTitle;
+
+  /// No description provided for @missionAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offre acceptée par le client'**
+  String get missionAccepted;
+
+  /// No description provided for @missionHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendez-vous à l\'adresse indiquée. Le client vous donnera le code de début.'**
+  String get missionHint;
+
+  /// No description provided for @trackingComingSoon.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le suivi détaillé (carte, étapes, appel) arrive à l\'étape suivante.'**
+  String get trackingComingSoon;
 }
 
 class _AppLocalizationsDelegate

@@ -42,3 +42,16 @@ final myOfferProvider = StreamProvider.family<Offer?, String>((ref, requestId) {
   if (uid == null) return Stream.value(null);
   return ref.watch(offerRepositoryProvider).watchMine(requestId, uid);
 });
+
+/// Missions attribuées à l'artisan connecté (offre acceptée par le client).
+final assignedToMeProvider = StreamProvider<List<ServiceRequest>>((ref) {
+  final uid = ref.watch(authStateProvider).value;
+  if (uid == null) return Stream.value(const []);
+  return ref.watch(requestRepositoryProvider).watchAssignedTo(uid);
+});
+
+/// Toutes les offres d'une demande (côté client), en temps réel.
+final offersForRequestProvider = StreamProvider.family<List<Offer>, String>(
+  (ref, requestId) =>
+      ref.watch(offerRepositoryProvider).watchForRequest(requestId),
+);

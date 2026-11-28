@@ -1,0 +1,199 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:malem/app.dart';
+import 'package:malem/core/dev/fake_repositories.dart';
+import 'package:malem/features/artisan/presentation/artisan_providers.dart';
+import 'package:malem/features/auth/presentation/auth_providers.dart';
+import 'package:malem/features/offers/domain/offer.dart';
+import 'package:malem/features/profile/domain/app_user.dart';
+import 'package:malem/features/profile/presentation/profile_providers.dart';
+import 'package:malem/features/requests/domain/service_request.dart';
+import 'package:malem/features/requests/presentation/request_providers.dart';
+import 'package:malem/features/trades/domain/trade.dart';
+import 'package:material_ui/material_ui.dart';
+
+late InMemoryRequestRepository requests;
+late InMemoryOfferRepository offers;
+late DateTime now;
+
+Offer offerFrom(
+  String artisanId,
+  String name,
+  int price, {
+  int eta = 30,
+  double rating = 0,
+  int count = 0,
+  bool verified = false,
+}) => Offer(
+  requestId: 'r1',
+  artisanId: artisanId,
+  artisanName: name,
+  price: price,
+  etaMinutes: eta,
+  message: 'Message de $name',
+  status: OfferStatus.pending,
+  createdAt: now,
+  artisanRating: rating,
+  artisanRatingCount: count,
+  artisanJobs: count,
+  artisanVerified: verified,
+  artisanLocation: const GeoLocation(lat: 35.7880, lng: -5.7870),
+);
+
+/// Sara (cliente) regarde sa demande r1.
+Future<void> pumpClient(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(1080, 7200);
+  tester.view.devicePixelRatio = 2.75;
+  addTearDown(tester.view.reset);
+  now = DateTime(2026, 12, 1, 10);
+  final users = InMemoryUserRepository();
+  await users.createProfile(
+    const AppUser(
+      uid: 'sara',
+      role: UserRole.client,
+      name: 'Sara',
+      phone: '+212600000001',
+      district: 'Malabata',
+    ),
+  );
+  offers = InMemoryOfferRepository();
+  requests = InMemoryRequestRepository(clock: () => now)..offers = offers;
+  requests.addRequest(
+    ServiceRequest(
+      id: 'r1',
+      clientId: 'sara',
+      trade: Trade.plumbing,
+      description: 'Fuite sous l’évier',
+      address: 'Route de Rabat',
+      location: const GeoLocation(lat: 35.7780, lng: -5.7870),
+      when: const WhenNow(),
+      clientPrice: 250,
+      status: RequestStatus.open,
+      createdAt: now,
+      expiresAt: now.add(ServiceRequest.openDuration),
+    ),
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(
+          FakeAuthRepository(signedInUid: 'sara'),
+        ),
+        userRepositoryProvider.overrideWithValue(users),
+        requestRepositoryProvider.overrideWithValue(requests),
+        offerRepositoryProvider.overrideWithValue(offers),
+        artisanRepositoryProvider.overrideWithValue(
+          InMemoryArtisanRepository(),
+        ),
+        locationServiceProvider.overrideWithValue(FakeLocationService()),
+        clockProvider.overrideWithValue(() => now),
+      ],
+      child: const MalemApp(),
+    ),
+  );
+  await settle(tester);
+  await tap(tester, find.byKey(const Key('last-request')));
+}
+
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+Future<void> tap(WidgetTester tester, Finder f) async {
+  await tester.ensureVisible(f);
+  await settle(tester);
+  await tester.tap(f);
+  await settle(tester);
+}
+
+void main() {
+  testWidgets('les offres arrivent en direct avec nom, note, distance, prix', (
+    tester,
+  ) async {
+    await pumpClient(tester);
+    expect(
+      find.text('Les offres des artisans s\'afficheront ici.'),
+      findsOneWidget,
+    );
+
+    offers.put(
+      offerFrom(
+        'youssef',
+        'Youssef',
+        250,
+        rating: 4.8,
+        count: 12,
+        verified: true,
+      ),
+    );
+    await settle(tester);
+    expect(find.text('Offres reçues (1)'), findsOneWidget);
+    expect(find.text('Youssef'), findsOneWidget);
+    expect(find.text('Vérifié'), findsOneWidget);
+    expect(find.text('4,8 (12 avis)'), findsOneWidget);
+    expect(find.text('12 interventions'), findsOneWidget);
+    expect(find.text('1,1 km · arrive en 30 min'), findsOneWidget);
+    expect(find.text('«\u00A0Message de Youssef\u00A0»'), findsOneWidget);
+
+    offers.put(offerFrom('karim', 'Karim', 220, eta: 15));
+    await settle(tester);
+    expect(find.text('Offres reçues (2)'), findsOneWidget);
+    expect(find.text('Nouveau'), findsOneWidget);
+  });
+
+  testWidgets('refuser une offre la fait disparaître', (tester) async {
+    await pumpClient(tester);
+    offers.put(offerFrom('karim', 'Karim', 220));
+    await settle(tester);
+    await tap(tester, find.byKey(const Key('decline-karim')));
+    expect(
+      offers.offers[InMemoryOfferRepository.key('r1', 'karim')]!.status,
+      OfferStatus.declined,
+    );
+    expect(find.byKey(const Key('offer-karim')), findsNothing);
+  });
+
+  testWidgets('accepter : demande attribuée, autres refusées, code affiché', (
+    tester,
+  ) async {
+    await pumpClient(tester);
+    offers
+      ..put(offerFrom('youssef', 'Youssef', 250))
+      ..put(offerFrom('karim', 'Karim', 220));
+    await settle(tester);
+
+    await tap(tester, find.byKey(const Key('accept-youssef')));
+    expect(find.text('Accepter cette offre ?'), findsOneWidget);
+    await tap(tester, find.byKey(const Key('confirm-accept')));
+
+    final r = requests.requests['r1']!;
+    expect(r.status, RequestStatus.assigned);
+    expect(r.assignedArtisanId, 'youssef');
+    expect(
+      offers.offers[InMemoryOfferRepository.key('r1', 'youssef')]!.status,
+      OfferStatus.accepted,
+    );
+    expect(
+      offers.offers[InMemoryOfferRepository.key('r1', 'karim')]!.status,
+      OfferStatus.declined,
+    );
+    final code = requests.startCodes['r1']!;
+    expect(StartCode.isValid(code), isTrue);
+
+    expect(find.byKey(const Key('assigned-section')), findsOneWidget);
+    expect(find.text('Prix convenu : 250 DH'), findsOneWidget);
+    expect(find.text(code.split('').join(' ')), findsOneWidget);
+    expect(find.byKey(const Key('accept-karim')), findsNothing);
+    expect(find.byKey(const Key('cancel-request')), findsNothing);
+  });
+
+  test('code de début : toujours 4 chiffres', () {
+    for (var i = 0; i < 200; i++) {
+      expect(StartCode.isValid(StartCode.generate()), isTrue);
+    }
+    expect(StartCode.isValid('12a4'), isFalse);
+    expect(StartCode.isValid('123'), isFalse);
+  });
+}

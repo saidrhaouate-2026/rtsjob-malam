@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Règles de sécurité Firestore — version de l'étape 4 (profils, demandes, offres).
+// Règles de sécurité Firestore — version de l'étape 5 (profils, demandes, offres, acceptation).
 // Elles seront complétées à l'étape 9 (avis, admin).
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -91,6 +91,7 @@ service cloud.firestore {
       // ouvertes de ses métiers.
       allow read: if signedIn() && (
         resource.data.clientId == request.auth.uid
+        || resource.data.assignedArtisanId == request.auth.uid
         || (isApprovedArtisan()
             && resource.data.status == 'open'
             && resource.data.trade in myArtisan().trades));
@@ -135,6 +136,19 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
         && request.resource.data.status == 'cancelled';
 
+      // Le client accepte une offre (transaction de l'application) : la
+      // demande passe « assigned », l'offre choisie « accepted » et le code
+      // de début privé est créé dans la même opération.
+      allow update: if signedIn()
+        && resource.data.clientId == request.auth.uid
+        && resource.data.status == 'open'
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'assignedArtisanId', 'acceptedOfferId'])
+        && request.resource.data.status == 'assigned'
+        && request.resource.data.acceptedOfferId == request.resource.data.assignedArtisanId
+        && getAfter(/databases/$(database)/documents/requests/$(requestId)/offers/$(request.resource.data.acceptedOfferId)).data.status == 'accepted'
+        && existsAfter(/databases/$(database)/documents/requests/$(requestId)/private/start);
+
       allow delete: if false;
 
       // ---------- requests/{requestId}/offers/{artisanId} ----------
@@ -158,6 +172,13 @@ service cloud.firestore {
 
         function validOffer(o) {
           return o.artisanId == artisanId
+            // Copie exacte de la fiche artisan (impossible de tricher sur
+            // sa note, son expérience ou sa position).
+            && o.artisanRating == myArtisan().rating
+            && o.artisanRatingCount == myArtisan().ratingCount
+            && o.artisanJobs == myArtisan().jobsCount
+            && o.artisanVerified == myArtisan().verified.cin
+            && o.artisanLocation == myArtisan().get('location', null)
             && o.artisanName is string && o.artisanName.size() <= 50
             && o.price is int && o.price >= 10 && o.price <= 100000
             && o.etaMinutes in [15, 30, 45, 60]
@@ -171,7 +192,8 @@ service cloud.firestore {
         allow create: if canOffer()
           && request.resource.data.keys().hasOnly([
                'artisanId', 'artisanName', 'price', 'etaMinutes', 'message',
-               'status', 'createdAt'])
+               'status', 'createdAt', 'artisanRating', 'artisanRatingCount',
+               'artisanJobs', 'artisanVerified', 'artisanLocation'])
           && validOffer(request.resource.data)
           && request.resource.data.status == 'pending'
           && request.resource.data.createdAt == request.time;
@@ -180,11 +202,45 @@ service cloud.firestore {
         allow update: if canOffer()
           && resource.data.status == 'pending'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-               'artisanName', 'price', 'etaMinutes', 'message', 'status'])
+               'artisanName', 'price', 'etaMinutes', 'message', 'status',
+               'artisanRating', 'artisanRatingCount', 'artisanJobs',
+               'artisanVerified', 'artisanLocation'])
           && validOffer(request.resource.data)
           && request.resource.data.status in ['pending', 'withdrawn'];
 
+        // Le client refuse une offre, ou l'accepte (dans la transaction qui
+        // attribue la demande à cet artisan).
+        allow update: if signedIn()
+          && parent().clientId == request.auth.uid
+          && resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && (request.resource.data.status == 'declined'
+              || (request.resource.data.status == 'accepted'
+                  && getAfter(/databases/$(database)/documents/requests/$(requestId)).data.status == 'assigned'
+                  && getAfter(/databases/$(database)/documents/requests/$(requestId)).data.acceptedOfferId == artisanId));
+
         allow delete: if false;
+      }
+
+      // ---------- requests/{requestId}/private/start ----------
+      // Code de début : lisible par le client seulement (jamais par l'artisan,
+      // qui doit le recevoir du client sur place).
+      match /private/{docId} {
+        function owner() {
+          return signedIn()
+            && get(/databases/$(database)/documents/requests/$(requestId)).data.clientId == request.auth.uid;
+        }
+
+        allow read: if owner();
+
+        allow create: if owner()
+          && docId == 'start'
+          && request.resource.data.keys().hasOnly(['code'])
+          && request.resource.data.code is string
+          && request.resource.data.code.matches('^[0-9]{4}$')
+          && getAfter(/databases/$(database)/documents/requests/$(requestId)).data.status == 'assigned';
+
+        allow update, delete: if false;
       }
     }
 

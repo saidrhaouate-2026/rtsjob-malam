@@ -505,4 +505,94 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get loadRequestsError => 'تعذر تحميل الطلبات.';
+
+  @override
+  String get offersReceived => 'العروض المتوصل بها';
+
+  @override
+  String get verifiedBadge => 'موثق';
+
+  @override
+  String get newArtisan => 'جديد';
+
+  @override
+  String ratingValue(String rating, int count) {
+    return '$rating ($count تقييم)';
+  }
+
+  @override
+  String jobsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تدخلات',
+      one: 'تدخل واحد',
+      zero: 'لا تدخلات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String distanceAndEta(String km, int eta) {
+    return '$km كلم · يصل خلال $eta دقيقة';
+  }
+
+  @override
+  String etaOnly(int eta) {
+    return 'يصل خلال $eta دقيقة';
+  }
+
+  @override
+  String get acceptOffer => 'قبول';
+
+  @override
+  String get declineOffer => 'رفض';
+
+  @override
+  String get acceptConfirmTitle => 'قبول هذا العرض؟';
+
+  @override
+  String acceptConfirmBody(String name, int price) {
+    return '$name مقابل $price درهم. سيتم رفض العروض الأخرى.';
+  }
+
+  @override
+  String get acceptError => 'تعذر قبول العرض. أعد المحاولة.';
+
+  @override
+  String get offerDeclinedSnack => 'تم رفض العرض';
+
+  @override
+  String get artisanChosenTitle => 'الحرفي المختار';
+
+  @override
+  String arrivesIn(int eta) {
+    return 'يصل خلال حوالي $eta دقيقة';
+  }
+
+  @override
+  String agreedPrice(int price) {
+    return 'الثمن المتفق عليه: $price درهم';
+  }
+
+  @override
+  String get startCodeTitle => 'رمز البدء';
+
+  @override
+  String get startCodeHint =>
+      'أعط هذا الرمز للحرفي عند وصوله: سيدخله لبدء التدخل. لا تعطه لأي شخص آخر.';
+
+  @override
+  String get missionsTitle => 'المهام المقبولة';
+
+  @override
+  String get missionAccepted => 'قبل الزبون عرضك';
+
+  @override
+  String get missionHint =>
+      'توجه إلى العنوان المذكور. سيعطيك الزبون رمز البدء.';
+
+  @override
+  String get trackingComingSoon =>
+      'التتبع المفصل (خريطة، مراحل، اتصال) في المرحلة القادمة.';
 }

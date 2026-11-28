@@ -87,6 +87,12 @@ class _ArtisanRequestsScreenState extends ConsumerState<ArtisanRequestsScreen> {
     final text = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
     final artisan = ref.watch(currentArtisanProvider).value;
+    final missions = [
+      for (final r in ref.watch(assignedToMeProvider).value ?? const [])
+        if (r.status != RequestStatus.cancelled &&
+            r.status != RequestStatus.done)
+          r,
+    ];
     final openAsync = ref.watch(openRequestsForArtisanProvider);
     final open = openAsync.value ?? const [];
     // Erreur de lecture (ex. règles de sécurité pas à jour) : on l'affiche.
@@ -184,6 +190,11 @@ class _ArtisanRequestsScreenState extends ConsumerState<ArtisanRequestsScreen> {
             ],
           ),
           const SizedBox(height: 16),
+          // ---------- Missions acceptées par les clients ----------
+          for (final mission in missions) ...[
+            _MissionCard(request: mission),
+            const SizedBox(height: 12),
+          ],
           if (loadError != null) ...[
             Container(
               key: const Key('load-error'),
@@ -434,6 +445,62 @@ class _StatCard extends StatelessWidget {
             Text(value, style: text.headlineSmall),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Une demande dont le client a accepté l'offre de cet artisan.
+class _MissionCard extends ConsumerWidget {
+  const _MissionCard({required this.request});
+
+  final ServiceRequest request;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+    final offer = ref.watch(myOfferProvider(request.id)).value;
+    return Container(
+      key: Key('mission-${request.id}'),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colors.primary.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
+        border: Border.all(color: colors.primary, width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.check_circle, color: colors.primary),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(l10n.missionAccepted, style: text.titleMedium),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            '${request.trade.label(l10n)} · ${request.description}',
+            style: text.bodyLarge,
+          ),
+          const SizedBox(height: 6),
+          InfoRow(icon: Icons.place_outlined, text: request.address),
+          InfoRow(icon: Icons.schedule, text: whenLabel(context, request.when)),
+          if (offer != null)
+            InfoRow(
+              icon: Icons.payments_outlined,
+              text: l10n.agreedPrice(offer.price),
+            ),
+          const SizedBox(height: 6),
+          Text(
+            l10n.missionHint,
+            style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+          ),
+        ],
       ),
     );
   }

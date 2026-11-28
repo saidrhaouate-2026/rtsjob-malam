@@ -1,3 +1,7 @@
+import 'dart:math';
+
+import '../../requests/domain/service_request.dart';
+
 enum OfferStatus {
   pending,
   accepted,
@@ -22,6 +26,11 @@ class Offer {
     required this.message,
     required this.status,
     this.createdAt,
+    this.artisanRating = 0,
+    this.artisanRatingCount = 0,
+    this.artisanJobs = 0,
+    this.artisanVerified = false,
+    this.artisanLocation,
   });
 
   final String requestId;
@@ -33,7 +42,41 @@ class Offer {
   final OfferStatus status;
   final DateTime? createdAt;
 
+  // Copie de la fiche artisan au moment de l'offre (vérifiée par les règles
+  // de sécurité) : le client voit la note, l'expérience et la distance.
+  final double artisanRating;
+  final int artisanRatingCount;
+  final int artisanJobs;
+  final bool artisanVerified;
+  final GeoLocation? artisanLocation;
+
   bool get isEditable => status == OfferStatus.pending;
+
+  Offer withStatus(OfferStatus s) => Offer(
+    requestId: requestId,
+    artisanId: artisanId,
+    artisanName: artisanName,
+    price: price,
+    etaMinutes: etaMinutes,
+    message: message,
+    status: s,
+    createdAt: createdAt,
+    artisanRating: artisanRating,
+    artisanRatingCount: artisanRatingCount,
+    artisanJobs: artisanJobs,
+    artisanVerified: artisanVerified,
+    artisanLocation: artisanLocation,
+  );
+}
+
+/// Code de début à 4 chiffres : donné par le client à l'artisan à son arrivée.
+abstract final class StartCode {
+  static String generate([Random? random]) {
+    final r = random ?? Random.secure();
+    return r.nextInt(10000).toString().padLeft(4, '0');
+  }
+
+  static bool isValid(String code) => RegExp(r'^[0-9]{4}$').hasMatch(code);
 }
 
 /// Ce que l'artisan remplit.

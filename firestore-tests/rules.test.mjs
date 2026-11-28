@@ -6,7 +6,7 @@ import {
 } from '@firebase/rules-unit-testing';
 import {
   doc, setDoc, updateDoc, getDoc, getDocs, writeBatch, serverTimestamp, Timestamp,
-  collection, query, where,
+  collection, query, where, runTransaction,
 } from 'firebase/firestore';
 
 let env;
@@ -125,7 +125,9 @@ async function seed({ status = 'approved', trades = ['plomberie'] } = {}) {
 
 const offer = (o = {}) => ({
   artisanId: 'youssef', artisanName: 'Youssef', price: 200, etaMinutes: 30,
-  message: 'Je peux venir', status: 'pending', createdAt: serverTimestamp(), ...o,
+  message: 'Je peux venir', status: 'pending', createdAt: serverTimestamp(),
+  artisanRating: 0, artisanRatingCount: 0, artisanJobs: 0,
+  artisanVerified: false, artisanLocation: null, ...o,
 });
 
 test('artisan validé : voit les demandes ouvertes de son métier', async () => {
@@ -195,4 +197,63 @@ test('le client lit les offres de sa demande, un inconnu non', async () => {
   await setDoc(doc(youssef(), 'requests/r1/offers/youssef'), offer());
   await assertSucceeds(getDoc(doc(said(), 'requests/r1/offers/youssef')));
   await assertFails(getDoc(doc(other(), 'requests/r1/offers/youssef')));
+});
+
+// ---------------- Étape 5 : acceptation ----------------
+test('l’artisan ne peut pas gonfler sa note dans son offre', async () => {
+  await seed();
+  await assertFails(setDoc(doc(youssef(), 'requests/r1/offers/youssef'),
+    offer({ artisanRating: 5, artisanRatingCount: 200 })));
+});
+
+async function acceptAs(db, code = '4821') {
+  return runTransaction(db, async (tx) => {
+    const req = doc(db, 'requests/r1');
+    await tx.get(req);
+    tx.update(req, { status: 'assigned', assignedArtisanId: 'youssef', acceptedOfferId: 'youssef' });
+    tx.set(doc(db, 'requests/r1/private/start'), { code });
+    tx.update(doc(db, 'requests/r1/offers/youssef'), { status: 'accepted' });
+  });
+}
+
+test('le client accepte une offre (transaction complète)', async () => {
+  await seed();
+  await setDoc(doc(youssef(), 'requests/r1/offers/youssef'), offer());
+  await assertSucceeds(acceptAs(said()));
+  // L'artisan choisi voit maintenant la demande, mais pas le code.
+  await assertSucceeds(getDoc(doc(youssef(), 'requests/r1')));
+  await assertFails(getDoc(doc(youssef(), 'requests/r1/private/start')));
+  await assertSucceeds(getDoc(doc(said(), 'requests/r1/private/start')));
+});
+
+test('un inconnu ne peut pas accepter à la place du client', async () => {
+  await seed();
+  await setDoc(doc(youssef(), 'requests/r1/offers/youssef'), offer());
+  await assertFails(acceptAs(other()));
+});
+
+test('l’artisan ne peut pas s’attribuer la demande lui-même', async () => {
+  await seed();
+  await setDoc(doc(youssef(), 'requests/r1/offers/youssef'), offer());
+  await assertFails(acceptAs(youssef()));
+});
+
+test('attribuer sans accepter l’offre : refusé', async () => {
+  await seed();
+  await setDoc(doc(youssef(), 'requests/r1/offers/youssef'), offer());
+  await assertFails(updateDoc(doc(said(), 'requests/r1'),
+    { status: 'assigned', assignedArtisanId: 'youssef', acceptedOfferId: 'youssef' }));
+});
+
+test('code de début invalide refusé', async () => {
+  await seed();
+  await setDoc(doc(youssef(), 'requests/r1/offers/youssef'), offer());
+  await assertFails(acceptAs(said(), '12ab'));
+});
+
+test('le client refuse une offre', async () => {
+  await seed();
+  await setDoc(doc(youssef(), 'requests/r1/offers/youssef'), offer());
+  await assertSucceeds(updateDoc(doc(said(), 'requests/r1/offers/youssef'), { status: 'declined' }));
+  await assertFails(updateDoc(doc(said(), 'requests/r1/offers/youssef'), { price: 10 }));
 });

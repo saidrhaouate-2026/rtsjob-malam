@@ -10,10 +10,12 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../domain/service_request.dart';
 import 'request_providers.dart';
 import 'request_widgets.dart';
+import '../../offers/presentation/offers_section.dart';
 import '../../../shared/widgets/error_snackbar.dart';
 
 /// Demande envoyée : récapitulatif, compte à rebours, annulation.
-/// Les offres des artisans s'afficheront ici (étape 5).
+/// Les offres arrivent ici en direct ; une fois acceptée : l'artisan choisi
+/// et le code de début.
 class RequestStatusScreen extends ConsumerStatefulWidget {
   const RequestStatusScreen({super.key, required this.requestId});
 
@@ -175,28 +177,16 @@ class _Body extends StatelessWidget {
                       ),
                     ),
                   ],
-                  const Divider(height: 28),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.local_offer_outlined,
-                        color: colors.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          l10n.offersAppearHere,
-                          style: text.bodyMedium?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
                 ],
               ),
             ),
           ),
+        if (open) ...[
+          const SizedBox(height: 12),
+          OffersSection(request: request),
+        ],
+        if (request.assignedArtisanId != null)
+          AssignedSection(request: request),
         const SizedBox(height: 12),
 
         // ---------- Récapitulatif ----------
