@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../trades/domain/trade.dart';
@@ -13,6 +15,10 @@ abstract class RequestRepository {
   Stream<ServiceRequest?> watchLatestForClient(String clientId);
 
   Future<void> cancel(String requestId);
+
+  /// Après un refus d'envoi : règles des demandes publiées ? heure du
+  /// téléphone correcte ?
+  Future<String> diagnoseCreateFailure(String clientId);
 }
 
 class FirestoreRequestRepository implements RequestRepository {
@@ -59,6 +65,38 @@ class FirestoreRequestRepository implements RequestRepository {
           );
           return list.first;
         });
+  }
+
+  @override
+  Future<String> diagnoseCreateFailure(String clientId) async {
+    String rules;
+    try {
+      await _requests
+          .where('clientId', isEqualTo: clientId)
+          .limit(1)
+          .get(const GetOptions(source: Source.server));
+      rules = 'oui';
+    } on FirebaseException catch (e) {
+      rules = e.code == 'permission-denied' ? 'NON' : e.code;
+    }
+    String clock;
+    try {
+      final client = HttpClient()
+        ..connectionTimeout = const Duration(seconds: 8);
+      final req = await client.headUrl(Uri.parse('https://www.google.com'));
+      final res = await req.close();
+      final date = res.headers.date;
+      client.close();
+      if (date == null) {
+        clock = '?';
+      } else {
+        final diff = DateTime.now().toUtc().difference(date).inMinutes;
+        clock = diff.abs() <= 2 ? 'OK' : 'décalée de $diff min';
+      }
+    } catch (_) {
+      clock = '?';
+    }
+    return 'Règles des demandes : $rules · heure du téléphone : $clock';
   }
 
   @override

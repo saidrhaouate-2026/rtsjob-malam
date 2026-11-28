@@ -159,7 +159,15 @@ class _NewRequestScreenState extends ConsumerState<NewRequestScreen> {
           );
       if (mounted) context.pushReplacement(AppRoutes.clientRequest(id));
     } catch (e) {
-      showErrorSnackBar(messenger, l10n.requestSendError, e);
+      String? detail;
+      if (errorCode(e) == 'permission-denied') {
+        detail = await ref
+            .read(requestRepositoryProvider)
+            .diagnoseCreateFailure(
+              ref.read(authRepositoryProvider).currentUid ?? '',
+            );
+      }
+      showErrorSnackBar(messenger, l10n.requestSendError, e, detail: detail);
     } finally {
       if (mounted) setState(() => _sending = false);
     }

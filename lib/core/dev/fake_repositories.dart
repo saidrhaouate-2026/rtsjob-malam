@@ -154,6 +154,9 @@ class InMemoryRequestRepository implements RequestRepository {
   }
 
   @override
+  Future<String> diagnoseCreateFailure(String clientId) async => '';
+
+  @override
   Future<void> cancel(String requestId) async {
     final r = requests[requestId];
     if (r == null) return;
