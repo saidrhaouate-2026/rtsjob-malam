@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/router/session_redirect.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../auth/presentation/auth_providers.dart';
+import '../../profile/domain/app_user.dart';
+import '../../profile/presentation/profile_providers.dart';
 import '../../trades/domain/trade.dart';
 import '../data/location_service.dart';
 import '../domain/service_request.dart';
@@ -141,7 +143,12 @@ class _NewRequestScreenState extends ConsumerState<NewRequestScreen> {
       // Adresse tapée à la main : on cherche sa position.
       final location =
           _location ??
-          await ref.read(locationServiceProvider).locate(_address.text);
+          await ref
+              .read(locationServiceProvider)
+              .locate(
+                _address.text,
+                city: ref.read(currentUserProvider).value?.city ?? launchCity,
+              );
       if (location == null) {
         setState(() => _addressError = l10n.addressNotFound);
         return;

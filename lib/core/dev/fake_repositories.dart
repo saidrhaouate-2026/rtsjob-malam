@@ -371,7 +371,7 @@ class FakeLocationService implements LocationService {
       'Avenue Mohammed VI, Malabata, Tanger';
 
   @override
-  Future<GeoLocation?> locate(String address) async =>
+  Future<GeoLocation?> locate(String address, {String city = 'Tanger'}) async =>
       knownAddresses ? malabata : null;
 }
 

@@ -1,6 +1,7 @@
 import 'package:geocoding/geocoding.dart' as geo;
 import 'package:geolocator/geolocator.dart';
 
+import '../../profile/domain/moroccan_city.dart';
 import '../domain/service_request.dart';
 
 enum LocationFailure { serviceDisabled, permissionDenied, unavailable }
@@ -18,7 +19,9 @@ abstract class LocationService {
   Future<String?> addressFor(GeoLocation location);
 
   /// Position d'une adresse tapée à la main (null si introuvable).
-  Future<GeoLocation?> locate(String address);
+  /// Position d'une adresse tapée à la main, cherchée dans la ville du
+  /// client si l'adresse ne la précise pas.
+  Future<GeoLocation?> locate(String address, {String city = 'Tanger'});
 }
 
 class DeviceLocationService implements LocationService {
@@ -75,12 +78,9 @@ class DeviceLocationService implements LocationService {
   }
 
   @override
-  Future<GeoLocation?> locate(String address) async {
+  Future<GeoLocation?> locate(String address, {String city = 'Tanger'}) async {
     try {
-      // Sans ville précisée, on cherche à Tanger (ville de lancement).
-      final lower = address.toLowerCase();
-      final hasCity = ['tanger', 'tangier', 'طنجة'].any(lower.contains);
-      final query = hasCity ? address : '$address, Tanger, Maroc';
+      final query = addressQuery(address, city);
       final results = await _geocoding.locationFromAddress(query);
       if (results.isEmpty) return null;
       return GeoLocation(
@@ -91,4 +91,22 @@ class DeviceLocationService implements LocationService {
       return null;
     }
   }
+}
+
+/// Texte envoyé au service de cartes : on ajoute toujours la ville du client
+/// (sauf si l'adresse la contient déjà) — « Route de Rabat » à Tanger ne doit
+/// pas être cherchée à Rabat.
+String addressQuery(String address, String city) {
+  String plain(String s) => s
+      .toLowerCase()
+      .replaceAll(RegExp('[éèêë]'), 'e')
+      .replaceAll(RegExp('[âàä]'), 'a')
+      .replaceAll(RegExp('[ïî]'), 'i')
+      .replaceAll(RegExp('[ôö]'), 'o');
+  final text = plain(address);
+  final c = MoroccanCity.fromId(city);
+  final names = [plain(city), ?c?.ar, if (city == 'Tanger') 'tangier'];
+  return names.any(text.contains)
+      ? '$address, Maroc'
+      : '$address, $city, Maroc';
 }
