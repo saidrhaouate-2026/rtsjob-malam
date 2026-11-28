@@ -134,6 +134,13 @@ class InMemoryUserRepository implements UserRepository {
     _changes.add(null);
   }
 
+  final deletionRequests = <String>{};
+
+  @override
+  Future<void> requestDeletion(String uid) async {
+    deletionRequests.add(uid);
+  }
+
   @override
   Future<void> setPhoto(String uid, String? path) async {
     final u = _users[uid];

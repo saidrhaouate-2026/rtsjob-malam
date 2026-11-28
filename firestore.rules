@@ -47,6 +47,15 @@ service cloud.firestore {
             && data.photoUrl.matches('users/' + uid + '/[^/]+'));
     }
 
+    // ---------- deletionRequests/{uid} : demande de suppression de compte ----------
+    // Créée par l'utilisateur lui-même ; traitée par une Cloud Function.
+    match /deletionRequests/{uid} {
+      allow create: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['requestedAt'])
+        && request.resource.data.requestedAt == request.time;
+      allow read, update, delete: if false;
+    }
+
     // ---------- admins/{uid} : lisible par l'intéressé, jamais modifiable ----------
     match /admins/{uid} {
       allow read: if isSelf(uid);

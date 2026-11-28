@@ -15,6 +15,7 @@ on:
       - firebase.json
       - firestore-tests/**
       - functions/**
+      - hosting/**
       - .github/workflows/firebase-deploy.yml
   workflow_dispatch:
 
@@ -116,4 +117,17 @@ jobs:
           npx --prefix firestore-tests firebase deploy \
             --only functions \
             --project malam-a1f50 --non-interactive --force
+          rm -f "$RUNNER_TEMP/sa.json"
+
+      - name: Publier le site (politique de confidentialité)
+        if: steps.key.outputs.present == 'true'
+        env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$KEY" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          (cd firestore-tests && node enable-apis.mjs)
+          npx --prefix firestore-tests firebase deploy \
+            --only hosting \
+            --project malam-a1f50 --non-interactive
           rm -f "$RUNNER_TEMP/sa.json"

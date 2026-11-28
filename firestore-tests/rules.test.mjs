@@ -509,3 +509,9 @@ test('offre : la photo recopiée doit être la vraie photo de l’artisan', asyn
   await assertFails(setDoc(o, offer({ artisanPhoto: 'users/youssef/autre.jpg' })));
   await assertSucceeds(setDoc(o, offer({ artisanPhoto: 'users/youssef/avatar_1.jpg' })));
 });
+
+test('suppression de compte : seulement le sien', async () => {
+  await assertSucceeds(setDoc(doc(said(), 'deletionRequests/said'), { requestedAt: serverTimestamp() }));
+  await assertFails(setDoc(doc(said(), 'deletionRequests/other'), { requestedAt: serverTimestamp() }));
+  await assertFails(getDoc(doc(said(), 'deletionRequests/said')));
+});

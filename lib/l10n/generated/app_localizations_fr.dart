@@ -1001,4 +1001,23 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get removePhoto => 'Supprimer la photo';
+
+  @override
+  String get deleteAccount => 'Supprimer mon compte';
+
+  @override
+  String get deleteAccountTitle => 'Supprimer votre compte ?';
+
+  @override
+  String get deleteAccountBody =>
+      'Votre profil, vos photos et votre fiche artisan seront effacés définitivement. Vos demandes ouvertes seront annulées. Cette action est irréversible.';
+
+  @override
+  String get deleteAccountConfirm => 'Supprimer définitivement';
+
+  @override
+  String get deleteAccountDone => 'Votre compte est en cours de suppression.';
+
+  @override
+  String get privacyPolicy => 'Politique de confidentialité';
 }

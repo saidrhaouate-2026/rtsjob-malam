@@ -1,6 +1,8 @@
 // Cloud Functions de Mâlem : notifications push (étape 7).
 // Région europe-west1 (même région que la base Firestore).
 import { initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+import { getStorage } from 'firebase-admin/storage';
 import { FieldValue, Timestamp, getFirestore } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
 import { setGlobalOptions } from 'firebase-functions/v2';
@@ -244,5 +246,39 @@ export const onRequestUpdated = onDocumentUpdated(
       artisanName = offer.get('artisanName') ?? '';
     }
     await notify([after.clientId], { kind, artisanName }, `/client/request/${id}`);
+  },
+);
+
+/**
+ * Suppression de compte demandée depuis l'application (exigence Google Play) :
+ * l'utilisateur crée deletionRequests/{uid}. On efface son profil, sa fiche
+ * artisan, ses photos (profil et réalisations) puis son compte de connexion ;
+ * ses demandes encore ouvertes sont annulées.
+ */
+export const onDeletionRequested = onDocumentCreated(
+  'deletionRequests/{uid}',
+  async (event) => {
+    const uid = event.params.uid;
+    const open = await db
+      .collection('requests')
+      .where('clientId', '==', uid)
+      .where('status', '==', 'open')
+      .get();
+    const batch = db.batch();
+    for (const d of open.docs) batch.update(d.ref, { status: 'cancelled' });
+    batch.delete(db.collection('users').doc(uid));
+    batch.delete(db.collection('artisans').doc(uid));
+    await batch.commit();
+    const bucket = getStorage().bucket('malam-a1f50.firebasestorage.app');
+    for (const prefix of [`users/${uid}/`, `artisans/${uid}/`]) {
+      await bucket.deleteFiles({ prefix }).catch((e) =>
+        logger.warn('suppression fichiers', prefix, e),
+      );
+    }
+    await getAuth()
+      .deleteUser(uid)
+      .catch((e) => logger.warn('suppression compte', uid, e));
+    await event.data?.ref.delete();
+    logger.info('compte supprimé', uid);
   },
 );

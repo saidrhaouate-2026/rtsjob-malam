@@ -295,4 +295,39 @@ void main() {
     await tapSave(tester);
     expect(artisans.artisans[uid]!.trades, [Trade.plumbing, Trade.moving]);
   });
+
+  testWidgets('supprimer son compte : confirmation puis déconnexion', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await signIn(tester);
+    await tester.tap(find.byKey(const Key('role-client')));
+    await tester.pumpAndSettle();
+    await fillProfile(tester);
+    await tapSave(tester);
+    final uid = auth.currentUid!;
+
+    await tester.tap(find.byKey(const Key('open-profile')));
+    await tester.pumpAndSettle();
+    final delete = find.byKey(const Key('delete-account'));
+    await tester.scrollUntilVisible(
+      delete,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(delete);
+    await tester.pumpAndSettle();
+    expect(find.text('Supprimer votre compte ?'), findsOneWidget);
+    // Annuler : rien ne se passe.
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+    expect(users.deletionRequests, isEmpty);
+
+    await tester.tap(delete);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm-delete-account')));
+    await tester.pumpAndSettle();
+    expect(users.deletionRequests, {uid});
+    expect(find.text('Votre numéro de téléphone'), findsOneWidget);
+  });
 }

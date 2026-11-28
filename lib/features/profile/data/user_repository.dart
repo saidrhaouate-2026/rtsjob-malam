@@ -18,6 +18,9 @@ abstract class UserRepository {
   /// Photo de profil (chemin Storage) ; null pour la supprimer.
   Future<void> setPhoto(String uid, String? path);
 
+  /// Demande la suppression définitive du compte (traitée par le serveur).
+  Future<void> requestDeletion(String uid);
+
   /// Jeton de notification de l'appareil (null à la déconnexion) et langue.
   Future<void> saveDevice(String uid, {String? token, required String locale});
 
@@ -86,6 +89,12 @@ class FirestoreUserRepository implements UserRepository {
   @override
   Future<void> setPhoto(String uid, String? path) =>
       _user(uid).update({'photoUrl': path});
+
+  @override
+  Future<void> requestDeletion(String uid) => _db
+      .collection('deletionRequests')
+      .doc(uid)
+      .set({'requestedAt': FieldValue.serverTimestamp()});
 
   @override
   Future<String> diagnoseWriteFailure(

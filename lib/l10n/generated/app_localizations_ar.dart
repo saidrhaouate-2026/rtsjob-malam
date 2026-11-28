@@ -983,4 +983,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get removePhoto => 'حذف الصورة';
+
+  @override
+  String get deleteAccount => 'حذف حسابي';
+
+  @override
+  String get deleteAccountTitle => 'حذف حسابك؟';
+
+  @override
+  String get deleteAccountBody =>
+      'سيتم حذف ملفك الشخصي وصورك وبطاقة الحرفي نهائياً، وإلغاء طلباتك المفتوحة. لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get deleteAccountConfirm => 'حذف نهائياً';
+
+  @override
+  String get deleteAccountDone => 'جارٍ حذف حسابك.';
+
+  @override
+  String get privacyPolicy => 'سياسة الخصوصية';
 }

@@ -514,5 +514,11 @@
   "cityInvalid": "Choisissez votre ville",
   "profilePhoto": "Photo de profil (facultative)",
   "changePhoto": "Changer la photo",
-  "removePhoto": "Supprimer la photo"
+  "removePhoto": "Supprimer la photo",
+  "deleteAccount": "Supprimer mon compte",
+  "deleteAccountTitle": "Supprimer votre compte ?",
+  "deleteAccountBody": "Votre profil, vos photos et votre fiche artisan seront effacés définitivement. Vos demandes ouvertes seront annulées. Cette action est irréversible.",
+  "deleteAccountConfirm": "Supprimer définitivement",
+  "deleteAccountDone": "Votre compte est en cours de suppression.",
+  "privacyPolicy": "Politique de confidentialité"
 }

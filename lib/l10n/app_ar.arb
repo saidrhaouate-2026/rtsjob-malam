@@ -292,5 +292,11 @@
   "cityInvalid": "اختر مدينتك",
   "profilePhoto": "صورة الملف الشخصي (اختيارية)",
   "changePhoto": "تغيير الصورة",
-  "removePhoto": "حذف الصورة"
+  "removePhoto": "حذف الصورة",
+  "deleteAccount": "حذف حسابي",
+  "deleteAccountTitle": "حذف حسابك؟",
+  "deleteAccountBody": "سيتم حذف ملفك الشخصي وصورك وبطاقة الحرفي نهائياً، وإلغاء طلباتك المفتوحة. لا يمكن التراجع عن هذا الإجراء.",
+  "deleteAccountConfirm": "حذف نهائياً",
+  "deleteAccountDone": "جارٍ حذف حسابك.",
+  "privacyPolicy": "سياسة الخصوصية"
 }

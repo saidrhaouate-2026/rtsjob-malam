@@ -9,6 +9,7 @@ import '../../auth/presentation/auth_providers.dart';
 import '../../trades/domain/trade.dart';
 import '../domain/app_user.dart';
 import '../domain/moroccan_city.dart';
+
 import '../../artisan/presentation/artisan_providers.dart';
 import '../../media/presentation/media_providers.dart';
 import '../../media/presentation/user_avatar.dart';
@@ -17,6 +18,12 @@ import '../../../core/settings/app_settings.dart';
 import '../../admin/presentation/admin_providers.dart';
 import '../../../core/router/session_redirect.dart';
 import '../../../shared/widgets/error_snackbar.dart';
+import '../../tracking/presentation/tracking_widgets.dart' show openExternal;
+
+/// Politique de confidentialité (hébergée sur Firebase Hosting).
+final privacyPolicyUri = Uri.parse(
+  'https://malam-a1f50.web.app/confidentialite',
+);
 
 /// Formulaire de profil : création (fin d'inscription) ou modification.
 class ProfileFormScreen extends ConsumerStatefulWidget {
@@ -53,6 +60,43 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
   }
 
   bool get _isArtisan => _role == UserRole.artisan;
+
+  Future<void> _deleteAccount() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.deleteAccountTitle),
+        content: Text(l10n.deleteAccountBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel),
+          ),
+          FilledButton(
+            key: const Key('confirm-delete-account'),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(ctx).colorScheme.error,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.deleteAccountConfirm),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final uid = ref.read(authRepositoryProvider).currentUid;
+    if (uid == null) return;
+    try {
+      await ref.read(userRepositoryProvider).requestDeletion(uid);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.deleteAccountDone)));
+      ref.read(phoneAuthControllerProvider.notifier).reset();
+      await ref.read(authRepositoryProvider).signOut();
+    } catch (e) {
+      showErrorSnackBar(messenger, l10n.saveError, e);
+    }
+  }
 
   Future<void> _changePhoto({required bool remove}) async {
     final l10n = AppLocalizations.of(context);
@@ -392,6 +436,20 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
                     ref.read(phoneAuthControllerProvider.notifier).reset();
                     await ref.read(authRepositoryProvider).signOut();
                   },
+                ),
+                const SizedBox(height: 4),
+                TextButton.icon(
+                  key: const Key('privacy-policy'),
+                  icon: const Icon(Icons.privacy_tip_outlined),
+                  label: Text(l10n.privacyPolicy),
+                  onPressed: () => openExternal(context, privacyPolicyUri),
+                ),
+                TextButton.icon(
+                  key: const Key('delete-account'),
+                  style: TextButton.styleFrom(foregroundColor: colors.error),
+                  icon: const Icon(Icons.delete_forever_outlined),
+                  label: Text(l10n.deleteAccount),
+                  onPressed: _deleteAccount,
                 ),
               ],
             ],
