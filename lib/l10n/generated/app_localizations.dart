@@ -1021,6 +1021,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Recherche de votre position…'**
   String get goingOnline;
+
+  /// No description provided for @loadRequestsError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger les demandes.'**
+  String get loadRequestsError;
 }
 
 class _AppLocalizationsDelegate

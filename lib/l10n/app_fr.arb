@@ -233,5 +233,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "loadRequestsError": "Impossible de charger les demandes."
 }

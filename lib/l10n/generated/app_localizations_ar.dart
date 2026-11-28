@@ -502,4 +502,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get goingOnline => 'جاري تحديد موقعك…';
+
+  @override
+  String get loadRequestsError => 'تعذر تحميل الطلبات.';
 }

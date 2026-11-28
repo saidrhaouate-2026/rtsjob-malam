@@ -87,7 +87,10 @@ class _ArtisanRequestsScreenState extends ConsumerState<ArtisanRequestsScreen> {
     final text = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
     final artisan = ref.watch(currentArtisanProvider).value;
-    final open = ref.watch(openRequestsForArtisanProvider).value ?? const [];
+    final openAsync = ref.watch(openRequestsForArtisanProvider);
+    final open = openAsync.value ?? const [];
+    // Erreur de lecture (ex. règles de sécurité pas à jour) : on l'affiche.
+    final loadError = openAsync.hasError ? errorCode(openAsync.error!) : null;
     final now = ref.watch(clockProvider)();
     final online = artisan?.online ?? false;
     final approved = artisan?.isApproved ?? false;
@@ -181,6 +184,21 @@ class _ArtisanRequestsScreenState extends ConsumerState<ArtisanRequestsScreen> {
             ],
           ),
           const SizedBox(height: 16),
+          if (loadError != null) ...[
+            Container(
+              key: const Key('load-error'),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: colors.error.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(AppSizes.radius),
+              ),
+              child: Text(
+                '${l10n.loadRequestsError}\n$loadError',
+                style: text.bodyMedium,
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
           if (visible.isEmpty) ...[
             const SizedBox(height: 24),
             Icon(

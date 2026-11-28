@@ -514,4 +514,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get goingOnline => 'Recherche de votre position…';
+
+  @override
+  String get loadRequestsError => 'Impossible de charger les demandes.';
 }
