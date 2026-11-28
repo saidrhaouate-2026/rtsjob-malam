@@ -1,0 +1,33 @@
+import 'package:flutter/widgets.dart';
+
+/// Palette Mâlem (voir CLAUDE.md §3).
+abstract final class AppColors {
+  // Mode Client — thème clair
+  static const clientBackground = Color(0xFFF6F4EF);
+  static const clientText = Color(0xFF17211E);
+  static const clientTextMuted = Color(0xFF5E6A66);
+  static const clientAccent = Color(0xFF0F6E55);
+  static const clientSurface = Color(0xFFFFFFFF);
+  static const clientBorder = Color(0xFFE6E1D6);
+
+  // Mode Artisan — thème sombre
+  static const artisanBackground = Color(0xFF121A18);
+  static const artisanCard = Color(0xFF1D2724);
+  static const artisanText = Color(0xFFF2EFE8);
+  static const artisanTextMuted = Color(0xFF9AA6A1);
+  static const artisanAccent = Color(0xFFF2A33A);
+  static const artisanBorder = Color(0xFF2C3834);
+
+  // Commun
+  static const danger = Color(0xFFC2412D);
+}
+
+/// Rayons d'arrondi et tailles communes.
+abstract final class AppSizes {
+  static const radiusSmall = 14.0;
+  static const radius = 16.0;
+  static const radiusLarge = 18.0;
+
+  /// Zone tactile minimale (accessibilité).
+  static const minTouch = 48.0;
+}

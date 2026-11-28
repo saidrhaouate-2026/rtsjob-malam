@@ -1,0 +1,212 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/router/app_router.dart';
+import '../../../../core/settings/app_settings.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/generated/app_localizations.dart';
+import '../../../../shared/widgets/language_sheet.dart';
+import '../../../trades/domain/trade.dart';
+
+/// Accueil client (écran 1). Les actions seront branchées à l'étape 3.
+class ClientHomeScreen extends ConsumerWidget {
+  const ClientHomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+
+    void comingSoon() => ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.comingSoon)));
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.appName),
+        actions: [
+          const LanguageButton(),
+          IconButton(
+            key: const Key('switch-to-artisan'),
+            tooltip: l10n.switchToArtisan,
+            icon: const Icon(Icons.swap_horiz),
+            onPressed: () {
+              ref.read(appModeProvider.notifier).set(AppMode.artisan);
+              context.go(AppRoutes.artisanRequests);
+            },
+          ),
+          const SizedBox(width: 4),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        children: [
+          Text(l10n.hello, style: text.bodyLarge?.copyWith(
+            color: colors.onSurfaceVariant,
+          )),
+          const SizedBox(height: 2),
+          Text(l10n.whatDoYouNeed, style: text.headlineMedium),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  readOnly: true,
+                  onTap: comingSoon,
+                  decoration: InputDecoration(
+                    hintText: l10n.searchHint,
+                    prefixIcon: const Icon(Icons.search),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              SizedBox.square(
+                dimension: 52,
+                child: IconButton.filled(
+                  tooltip: l10n.voiceSearch,
+                  style: IconButton.styleFrom(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppSizes.radius),
+                    ),
+                  ),
+                  icon: const Icon(Icons.mic_none),
+                  onPressed: comingSoon,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          GridView.count(
+            crossAxisCount: 3,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: 0.95,
+            children: [
+              for (final trade in Trade.values)
+                _TradeTile(trade: trade, onTap: comingSoon),
+            ],
+          ),
+          const SizedBox(height: 16),
+          _UrgentCard(onTap: comingSoon),
+          const SizedBox(height: 24),
+          Text(l10n.lastRequest, style: text.titleMedium),
+          const SizedBox(height: 10),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Icon(Icons.inbox_outlined, color: colors.onSurfaceVariant),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      l10n.noRequestYet,
+                      style: text.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TradeTile extends StatelessWidget {
+  const _TradeTile({required this.trade, required this.onTap});
+
+  final Trade trade;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: colors.primary.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
+                ),
+                child: Icon(trade.icon, color: colors.primary),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                trade.label(AppLocalizations.of(context)),
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context)
+                    .textTheme
+                    .bodyMedium
+                    ?.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _UrgentCard extends StatelessWidget {
+  const _UrgentCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: colors.primary,
+      borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Icon(Icons.bolt, color: colors.onPrimary, size: 28),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.urgentHelp,
+                        style: text.titleMedium
+                            ?.copyWith(color: colors.onPrimary)),
+                    Text(l10n.urgentHelpSubtitle,
+                        style: text.bodyMedium?.copyWith(
+                          color: colors.onPrimary.withValues(alpha: 0.85),
+                        )),
+                  ],
+                ),
+              ),
+              Icon(Icons.arrow_forward_ios, size: 16, color: colors.onPrimary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
