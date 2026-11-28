@@ -91,7 +91,15 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
         if (mounted && context.canPop()) context.pop();
       }
     } catch (e) {
-      showErrorSnackBar(messenger, l10n.saveError, e);
+      String? detail;
+      if (widget.isCreate && errorCode(e) == 'permission-denied') {
+        final auth = ref.read(authRepositoryProvider);
+        detail = await repo.diagnoseWriteFailure(
+          auth.currentUid ?? '',
+          phoneSent: auth.currentPhone ?? '(vide)',
+        );
+      }
+      showErrorSnackBar(messenger, l10n.saveError, e, detail: detail);
     } finally {
       if (mounted) setState(() => _saving = false);
     }

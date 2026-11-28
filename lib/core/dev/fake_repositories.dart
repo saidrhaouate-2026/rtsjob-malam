@@ -88,6 +88,12 @@ class InMemoryUserRepository implements UserRepository {
   }
 
   @override
+  Future<String> diagnoseWriteFailure(
+    String uid, {
+    required String phoneSent,
+  }) async => '';
+
+  @override
   Future<void> updateProfile(AppUser user) async {
     _users[user.uid] = user;
     _changes.add(null);

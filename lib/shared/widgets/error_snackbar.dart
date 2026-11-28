@@ -11,13 +11,14 @@ String errorCode(Object error) => switch (error) {
 void showErrorSnackBar(
   ScaffoldMessengerState messenger,
   String message,
-  Object error,
-) {
+  Object error, {
+  String? detail,
+}) {
   messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
-        duration: const Duration(seconds: 8),
+        duration: const Duration(seconds: 20),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -25,7 +26,9 @@ void showErrorSnackBar(
             Text(message),
             const SizedBox(height: 4),
             Text(
-              errorCode(error),
+              detail == null || detail.isEmpty
+                  ? errorCode(error)
+                  : '${errorCode(error)}\n$detail',
               textDirection: TextDirection.ltr,
               style: const TextStyle(fontSize: 12),
             ),

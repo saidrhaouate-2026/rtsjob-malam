@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../trades/domain/trade.dart';
 import '../domain/app_user.dart';
@@ -13,6 +14,10 @@ abstract class UserRepository {
   Future<void> createProfile(AppUser user, {List<Trade> trades = const []});
 
   Future<void> updateProfile(AppUser user);
+
+  /// Après un refus d'écriture : petit test pour savoir pourquoi
+  /// (règles publiées ? profil déjà existant ? téléphone reconnu ?).
+  Future<String> diagnoseWriteFailure(String uid, {required String phoneSent});
 }
 
 class FirestoreUserRepository implements UserRepository {
@@ -63,4 +68,30 @@ class FirestoreUserRepository implements UserRepository {
   @override
   Future<void> updateProfile(AppUser user) =>
       _user(user.uid).update({'name': user.name, 'district': user.district});
+
+  @override
+  Future<String> diagnoseWriteFailure(
+    String uid, {
+    required String phoneSent,
+  }) async {
+    String rules;
+    try {
+      final snap = await _user(uid)
+          .get(const GetOptions(source: Source.server));
+      rules = snap.exists ? 'oui (profil déjà existant)' : 'oui';
+    } on FirebaseException catch (e) {
+      rules = e.code == 'permission-denied' ? 'NON' : e.code;
+    }
+    Object? tokenPhone;
+    try {
+      final token = await FirebaseAuth.instance.currentUser?.getIdTokenResult(
+        true,
+      );
+      tokenPhone = token?.claims?['phone_number'];
+    } catch (_) {
+      tokenPhone = '?';
+    }
+    return 'Règles publiées : $rules · tél. reconnu : $tokenPhone · '
+        'tél. envoyé : $phoneSent';
+  }
 }
