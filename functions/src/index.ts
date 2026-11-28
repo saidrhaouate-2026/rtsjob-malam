@@ -20,6 +20,7 @@ import {
   RADIUS_KM,
   langOf,
   message,
+  retentionCutoff,
   selectArtisans,
   statusEvent,
 } from './logic';
@@ -280,5 +281,46 @@ export const onDeletionRequested = onDocumentCreated(
       .catch((e) => logger.warn('suppression compte', uid, e));
     await event.data?.ref.delete();
     logger.info('compte supprimé', uid);
+  },
+);
+
+/**
+ * Chaque nuit (3 h, heure du Maroc) : efface les demandes et les avis de plus
+ * de 24 mois, comme annoncé dans la politique de confidentialité. Pour une
+ * demande : offres, code de début, numéro du client et fichiers (photos,
+ * vocal) sont effacés avec elle.
+ */
+export const purgeOldData = onSchedule(
+  { schedule: '0 3 * * *', timeZone: 'Africa/Casablanca', timeoutSeconds: 540 },
+  async () => {
+    const cutoff = Timestamp.fromDate(retentionCutoff(new Date()));
+    const bucket = getStorage().bucket('malam-a1f50.firebasestorage.app');
+    let requests = 0;
+    let reviews = 0;
+    // Par lots de 200 ; ce qui reste sera traité la nuit suivante.
+    const old = await db
+      .collection('requests')
+      .where('createdAt', '<', cutoff)
+      .limit(200)
+      .get();
+    for (const doc of old.docs) {
+      await bucket
+        .deleteFiles({ prefix: `requests/${doc.id}/` })
+        .catch((e) => logger.warn('fichiers', doc.id, e));
+      await db.recursiveDelete(doc.ref);
+      requests++;
+    }
+    const oldReviews = await db
+      .collection('reviews')
+      .where('createdAt', '<', cutoff)
+      .limit(400)
+      .get();
+    const batch = db.batch();
+    for (const doc of oldReviews.docs) {
+      batch.delete(doc.ref);
+      reviews++;
+    }
+    if (reviews > 0) await batch.commit();
+    logger.info(`purgeOldData : ${requests} demande(s), ${reviews} avis effacés`);
   },
 );

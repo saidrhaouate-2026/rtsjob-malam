@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { distanceKm, message, selectArtisans, statusEvent } from './logic';
+import { distanceKm, message, retentionCutoff, selectArtisans, statusEvent } from './logic';
 
 const malabata = { lat: 35.778, lng: -5.787 };
 
@@ -37,4 +37,15 @@ test('changements de statut → notification', () => {
   assert.equal(statusEvent('assigned', 'cancelled'), 'cancelled');
   assert.equal(statusEvent('open', 'cancelled'), null);
   assert.equal(statusEvent('open', 'open'), null);
+});
+
+test('conservation : 24 mois, fins de mois gérées', () => {
+  assert.equal(
+    retentionCutoff(new Date('2026-11-29T03:00:00Z')).toISOString(),
+    '2024-11-29T03:00:00.000Z',
+  );
+  assert.equal(
+    retentionCutoff(new Date('2028-02-29T03:00:00Z')).toISOString(),
+    '2026-02-28T03:00:00.000Z',
+  );
 });

@@ -148,3 +148,18 @@ export function statusEvent(
   if (after === 'cancelled' && before !== 'open') return 'cancelled';
   return null;
 }
+
+/** Durée de conservation des demandes et avis (politique de confidentialité). */
+export const RETENTION_MONTHS = 24;
+
+/** Date avant laquelle les données sont effacées (24 mois avant `now`). */
+export function retentionCutoff(now: Date): Date {
+  const d = new Date(now.getTime());
+  const day = d.getUTCDate();
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() - RETENTION_MONTHS);
+  // 29 février → 28 février si l'année n'est pas bissextile.
+  const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+  d.setUTCDate(Math.min(day, last));
+  return d;
+}
