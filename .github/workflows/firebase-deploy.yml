@@ -74,7 +74,7 @@ jobs:
             if (k.project_id !== "malam-a1f50") { console.log("Attention : la clé appartient à un autre projet."); process.exit(1); }
           '
 
-      - name: Publier les règles Firestore et Storage
+      - name: Publier les règles Firestore
         if: steps.key.outputs.present == 'true'
         env:
           KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
@@ -82,6 +82,19 @@ jobs:
           printf '%s' "$KEY" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           npx --prefix firestore-tests firebase deploy \
-            --only firestore:rules,storage \
+            --only firestore:rules \
+            --project malam-a1f50 --non-interactive --force
+          rm -f "$RUNNER_TEMP/sa.json"
+
+      - name: Publier les règles Storage
+        if: steps.key.outputs.present == 'true'
+        continue-on-error: true
+        env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$KEY" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx --prefix firestore-tests firebase deploy \
+            --only storage \
             --project malam-a1f50 --non-interactive --force
           rm -f "$RUNNER_TEMP/sa.json"
