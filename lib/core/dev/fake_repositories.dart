@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../features/admin/data/admin_repository.dart';
 import '../../features/artisan/data/artisan_repository.dart';
 import '../../features/artisan/domain/artisan_profile.dart';
 import '../../features/auth/data/auth_repository.dart';
@@ -500,5 +501,79 @@ class InMemoryReviewRepository implements ReviewRepository {
       );
     }
     _changes.add(null);
+  }
+}
+
+/// Administration en mémoire (s'appuie sur les autres faux dépôts).
+class InMemoryAdminRepository implements AdminRepository {
+  InMemoryAdminRepository({
+    required this.users,
+    required this.artisans,
+    required this.requests,
+    Set<String>? admins,
+  }) : admins = admins ?? {};
+
+  final InMemoryUserRepository users;
+  final InMemoryArtisanRepository artisans;
+  final InMemoryRequestRepository requests;
+  final Set<String> admins;
+
+  @override
+  Stream<bool> watchIsAdmin(String uid) => Stream.value(admins.contains(uid));
+
+  List<ArtisanProfile> _byStatus(ArtisanStatus s) => [
+    for (final a in artisans.artisans.values)
+      if (a.status == s) a,
+  ];
+
+  @override
+  Stream<List<ArtisanProfile>> watchArtisans(ArtisanStatus status) async* {
+    yield _byStatus(status);
+    await for (final _ in artisans._changes.stream) {
+      yield _byStatus(status);
+    }
+  }
+
+  @override
+  Stream<AppUser?> watchUser(String uid) => users.watchUser(uid);
+
+  void _update(String id, {ArtisanStatus? status, bool? cin}) {
+    final a = artisans.artisans[id];
+    if (a == null) return;
+    artisans.put(
+      ArtisanProfile(
+        uid: a.uid,
+        trades: a.trades,
+        status: status ?? a.status,
+        online: a.online,
+        location: a.location,
+        locationRaw: a.locationRaw,
+        ratingSum: a.ratingSum,
+        ratingCount: a.ratingCount,
+        jobsCount: a.jobsCount,
+        verifiedCin: cin ?? a.verifiedCin,
+      ),
+    );
+  }
+
+  @override
+  Future<void> setStatus(String artisanId, ArtisanStatus status) async =>
+      _update(artisanId, status: status);
+
+  @override
+  Future<void> setCinVerified(String artisanId, bool verified) async =>
+      _update(artisanId, cin: verified);
+
+  List<ServiceRequest> _since(DateTime since) => [
+    for (final r in requests.requests.values)
+      if (!(r.createdAt ?? since).isBefore(since)) r,
+  ]..sort((a, b) => b.createdAt!.compareTo(a.createdAt!));
+
+  @override
+  Stream<List<ServiceRequest>> watchRequestsSince(DateTime since) async* {
+    yield _since(since);
+    await for (final _ in requests._changes.stream) {
+      yield _since(since);
+    }
   }
 }

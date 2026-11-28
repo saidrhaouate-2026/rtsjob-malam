@@ -717,4 +717,71 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get doneTodayLabel => 'منتهية';
+
+  @override
+  String get adminMode => 'وضع المدير';
+
+  @override
+  String get adminTitle => 'الإدارة';
+
+  @override
+  String get tabArtisans => 'الحرفيون';
+
+  @override
+  String get tabRequests => 'الطلبات';
+
+  @override
+  String get filterPending => 'في الانتظار';
+
+  @override
+  String get filterApproved => 'موثقون';
+
+  @override
+  String get filterSuspended => 'موقوفون';
+
+  @override
+  String get noArtisansHere => 'لا يوجد حرفي في هذه اللائحة.';
+
+  @override
+  String get cinVerified => 'تم التحقق من البطاقة الوطنية';
+
+  @override
+  String get approveArtisan => 'توثيق';
+
+  @override
+  String get suspendArtisan => 'إيقاف';
+
+  @override
+  String get reactivateArtisan => 'إعادة التفعيل';
+
+  @override
+  String joinedOn(String date) {
+    return 'سجل في $date';
+  }
+
+  @override
+  String get last24h => 'آخر 24 ساعة';
+
+  @override
+  String get noRecentRequests => 'لا توجد طلبات في آخر 24 ساعة.';
+
+  @override
+  String get artisanApprovedSnack => 'تم توثيق الحرفي';
+
+  @override
+  String get artisanSuspendedSnack => 'تم إيقاف الحرفي';
+
+  @override
+  String suspendConfirmTitle(String name) {
+    return 'إيقاف $name؟';
+  }
+
+  @override
+  String get suspendConfirmBody => 'لن يتوصل بأي طلب حتى إعادة تفعيله.';
+
+  @override
+  String get approveNeedsCin => 'تحقق أولا من البطاقة الوطنية للحرفي.';
+
+  @override
+  String get unknownName => '(بدون اسم)';
 }

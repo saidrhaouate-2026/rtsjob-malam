@@ -1,7 +1,7 @@
 rules_version = '2';
 
-// Règles de sécurité Firestore — version de l'étape 6 (… suivi, code de début, avis).
-// Elles seront complétées à l'étape 9 (admin).
+// Règles de sécurité Firestore — version de l'étape 8 (… suivi, avis, administration).
+// Les administrateurs sont listés dans la collection admins/{uid} (console seulement).
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -11,6 +11,18 @@ service cloud.firestore {
 
     function isSelf(uid) {
       return signedIn() && request.auth.uid == uid;
+    }
+
+    // Administrateur : un document admins/{uid} créé à la main dans la console.
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // ---------- admins/{uid} : lisible par l'intéressé, jamais modifiable ----------
+    match /admins/{uid} {
+      allow read: if isSelf(uid);
+      allow write: if false;
     }
 
     // Fiche artisan de la personne connectée.
@@ -27,7 +39,7 @@ service cloud.firestore {
 
     // ---------- users/{uid} : chacun ne lit et ne modifie que son profil ----------
     match /users/{uid} {
-      allow read: if isSelf(uid);
+      allow read: if isSelf(uid) || isAdmin();
 
       allow create: if isSelf(uid)
         && request.resource.data.keys().hasOnly(
@@ -53,7 +65,16 @@ service cloud.firestore {
 
     // ---------- artisans/{uid} ----------
     match /artisans/{uid} {
-      allow read: if isSelf(uid);
+      allow read: if isSelf(uid) || isAdmin();
+
+      // Seul l'admin valide, suspend, ou coche la vérification de la CIN.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'verified'])
+        && request.resource.data.status in ['pending', 'approved', 'suspended']
+        && request.resource.data.verified.keys().hasOnly(['cin', 'phone'])
+        && request.resource.data.verified.cin is bool
+        && request.resource.data.verified.phone is bool;
 
       // Création par l'artisan lui-même, obligatoirement « en attente »
       // et non vérifié : seul l'admin pourra changer `status` et `verified`.
@@ -112,12 +133,12 @@ service cloud.firestore {
 
       // Le client lit ses demandes ; un artisan validé lit les demandes
       // ouvertes de ses métiers.
-      allow read: if signedIn() && (
+      allow read: if isAdmin() || (signedIn() && (
         resource.data.clientId == request.auth.uid
         || resource.data.assignedArtisanId == request.auth.uid
         || (isApprovedArtisan()
             && resource.data.status == 'open'
-            && resource.data.trade in myArtisan().trades));
+            && resource.data.trade in myArtisan().trades)));
 
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly([

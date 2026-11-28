@@ -287,6 +287,10 @@ class FirestoreRequestRepository implements RequestRepository {
 
   static DateTime? _date(Object? v) => v is Timestamp ? v.toDate() : null;
 
+  /// Lit une demande telle qu'enregistrée dans Firestore.
+  ServiceRequest? fromData(String id, Map<String, dynamic> d) =>
+      _fromDoc(id, d);
+
   ServiceRequest? _fromDoc(String id, Map<String, dynamic> d) {
     final trade = Trade.fromId(d['trade'] as String?);
     if (trade == null) return null;

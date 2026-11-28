@@ -375,3 +375,50 @@ test('avis : un inconnu ne peut pas noter', async () => {
     createdAt: serverTimestamp(),
   }));
 });
+
+// ---------------- Étape 8 : administration ----------------
+const admin = () => env.authenticatedContext('boss', { phone_number: '+212633333333' }).firestore();
+
+async function seedAdmin() {
+  await seed({ status: 'pending' });
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'admins/boss'), { note: 'créé dans la console' });
+    await setDoc(doc(ctx.firestore(), 'users/youssef'), { ...profile('artisan'), phone: '+212622222222', createdAt: Timestamp.now() });
+  });
+}
+
+test('admin : liste les artisans en attente et lit leur profil', async () => {
+  await seedAdmin();
+  await assertSucceeds(getDocs(query(collection(admin(), 'artisans'), where('status', '==', 'pending'))));
+  await assertSucceeds(getDoc(doc(admin(), 'users/youssef')));
+});
+
+test('admin : valide, coche la CIN, suspend', async () => {
+  await seedAdmin();
+  const a = doc(admin(), 'artisans/youssef');
+  await assertSucceeds(updateDoc(a, { 'verified.cin': true }));
+  await assertSucceeds(updateDoc(a, { status: 'approved' }));
+  await assertSucceeds(updateDoc(a, { status: 'suspended' }));
+});
+
+test('admin : ne peut pas toucher aux notes ni aux interventions', async () => {
+  await seedAdmin();
+  await assertFails(updateDoc(doc(admin(), 'artisans/youssef'), { ratingSum: 500, ratingCount: 100 }));
+});
+
+test('non-admin : ne peut ni lister les artisans ni en valider un', async () => {
+  await seedAdmin();
+  await assertFails(getDocs(query(collection(said(), 'artisans'), where('status', '==', 'pending'))));
+  await assertFails(updateDoc(doc(said(), 'artisans/youssef'), { status: 'approved' }));
+  await assertFails(updateDoc(doc(youssef(), 'artisans/youssef'), { status: 'approved' }));
+});
+
+test('personne ne peut se déclarer admin depuis l’application', async () => {
+  await assertFails(setDoc(doc(said(), 'admins/said'), { ok: true }));
+});
+
+test('admin : voit les demandes récentes', async () => {
+  await seedAdmin();
+  await assertSucceeds(getDocs(query(collection(admin(), 'requests'),
+    where('createdAt', '>=', Timestamp.fromMillis(Date.now() - 86400000)))));
+});

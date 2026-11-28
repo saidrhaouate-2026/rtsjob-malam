@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app.dart';
 import 'core/dev/fake_repositories.dart';
+import 'features/admin/presentation/admin_providers.dart';
+import 'features/artisan/domain/artisan_profile.dart';
 import 'features/artisan/presentation/artisan_providers.dart';
+import 'features/profile/domain/app_user.dart';
 import 'features/auth/presentation/auth_providers.dart';
 import 'features/offers/domain/offer.dart';
 import 'features/profile/presentation/profile_providers.dart';
@@ -133,12 +136,40 @@ void main() {
   offers.put(missionOffer);
   requests.acceptOffer(mission, missionOffer, clientPhone: '+212600000009');
 
+  // Démo admin : le compte 06 00 00 00 01 est administrateur, et un artisan
+  // (Haitam) attend sa validation.
+  final users = InMemoryUserRepository(artisans: artisans, autoApprove: true);
+  users.createProfile(
+    const AppUser(
+      uid: 'haitam',
+      role: UserRole.artisan,
+      name: 'Haitam Rhaouate',
+      phone: '+212600000002',
+      district: 'Beni Makada',
+    ),
+  );
+  // Fiche « en attente », remise après la création (validée d'office sinon).
+  artisans.put(
+    const ArtisanProfile(
+      uid: 'haitam',
+      trades: [Trade.plumbing, Trade.electricity],
+      status: ArtisanStatus.pending,
+      online: false,
+    ),
+  );
+
   runApp(
     ProviderScope(
       overrides: [
         authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
-        userRepositoryProvider.overrideWithValue(
-          InMemoryUserRepository(artisans: artisans, autoApprove: true),
+        userRepositoryProvider.overrideWithValue(users),
+        adminRepositoryProvider.overrideWithValue(
+          InMemoryAdminRepository(
+            users: users,
+            artisans: artisans,
+            requests: requests,
+            admins: {'uid-+212600000001'},
+          ),
         ),
         requestRepositoryProvider.overrideWithValue(requests),
         locationServiceProvider.overrideWithValue(FakeLocationService()),

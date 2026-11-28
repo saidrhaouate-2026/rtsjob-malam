@@ -1381,6 +1381,132 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Terminée'**
   String get doneTodayLabel;
+
+  /// No description provided for @adminMode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode admin'**
+  String get adminMode;
+
+  /// No description provided for @adminTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Administration'**
+  String get adminTitle;
+
+  /// No description provided for @tabArtisans.
+  ///
+  /// In fr, this message translates to:
+  /// **'Artisans'**
+  String get tabArtisans;
+
+  /// No description provided for @tabRequests.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandes'**
+  String get tabRequests;
+
+  /// No description provided for @filterPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get filterPending;
+
+  /// No description provided for @filterApproved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Validés'**
+  String get filterApproved;
+
+  /// No description provided for @filterSuspended.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suspendus'**
+  String get filterSuspended;
+
+  /// No description provided for @noArtisansHere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun artisan dans cette liste.'**
+  String get noArtisansHere;
+
+  /// No description provided for @cinVerified.
+  ///
+  /// In fr, this message translates to:
+  /// **'CIN vérifiée'**
+  String get cinVerified;
+
+  /// No description provided for @approveArtisan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider'**
+  String get approveArtisan;
+
+  /// No description provided for @suspendArtisan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suspendre'**
+  String get suspendArtisan;
+
+  /// No description provided for @reactivateArtisan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réactiver'**
+  String get reactivateArtisan;
+
+  /// No description provided for @joinedOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inscrit le {date}'**
+  String joinedOn(String date);
+
+  /// No description provided for @last24h.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernières 24 heures'**
+  String get last24h;
+
+  /// No description provided for @noRecentRequests.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune demande ces dernières 24 heures.'**
+  String get noRecentRequests;
+
+  /// No description provided for @artisanApprovedSnack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Artisan validé'**
+  String get artisanApprovedSnack;
+
+  /// No description provided for @artisanSuspendedSnack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Artisan suspendu'**
+  String get artisanSuspendedSnack;
+
+  /// No description provided for @suspendConfirmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suspendre {name} ?'**
+  String suspendConfirmTitle(String name);
+
+  /// No description provided for @suspendConfirmBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il ne recevra plus de demandes jusqu\'à sa réactivation.'**
+  String get suspendConfirmBody;
+
+  /// No description provided for @approveNeedsCin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez d\'abord la CIN de l\'artisan.'**
+  String get approveNeedsCin;
+
+  /// No description provided for @unknownName.
+  ///
+  /// In fr, this message translates to:
+  /// **'(sans nom)'**
+  String get unknownName;
 }
 
 class _AppLocalizationsDelegate

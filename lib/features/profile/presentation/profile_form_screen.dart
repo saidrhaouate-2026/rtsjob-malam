@@ -9,6 +9,8 @@ import '../../auth/presentation/auth_providers.dart';
 import '../../trades/domain/trade.dart';
 import '../domain/app_user.dart';
 import 'profile_providers.dart';
+import '../../admin/presentation/admin_providers.dart';
+import '../../../core/router/session_redirect.dart';
 import '../../../shared/widgets/error_snackbar.dart';
 
 /// Formulaire de profil : création (fin d'inscription) ou modification.
@@ -230,6 +232,16 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
                       )
                     : Text(widget.isCreate ? l10n.finishSignUp : l10n.save),
               ),
+              if (!widget.isCreate &&
+                  (ref.watch(isAdminProvider).value ?? false)) ...[
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  key: const Key('open-admin'),
+                  icon: const Icon(Icons.admin_panel_settings_outlined),
+                  label: Text(l10n.adminMode),
+                  onPressed: () => context.push(AppRoutes.admin),
+                ),
+              ],
               if (!widget.isCreate) ...[
                 const SizedBox(height: 12),
                 OutlinedButton.icon(

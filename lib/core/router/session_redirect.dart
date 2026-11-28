@@ -52,6 +52,7 @@ abstract final class AppRoutes {
     queryParameters: {if (price != null) 'price': '$price'},
   ).toString();
   static const profile = '/profile';
+  static const admin = '/admin';
 
   static const _authScreens = {login, loginCode};
   static const _setupScreens = {setupRole, setupProfile};

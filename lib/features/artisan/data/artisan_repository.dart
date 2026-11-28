@@ -20,9 +20,13 @@ class FirestoreArtisanRepository implements ArtisanRepository {
       _db.collection('artisans').doc(uid);
 
   @override
-  Stream<ArtisanProfile?> watch(String uid) => _doc(uid).snapshots().map((s) {
-    final d = s.data();
-    if (d == null) return null;
+  Stream<ArtisanProfile?> watch(String uid) =>
+      _doc(uid)
+          .snapshots()
+          .map((s) => s.data() == null ? null : fromData(uid, s.data()!));
+
+  /// Lit une fiche artisan telle qu'enregistrée dans Firestore.
+  ArtisanProfile fromData(String uid, Map<String, dynamic> d) {
     return ArtisanProfile(
       uid: uid,
       trades: [
@@ -38,7 +42,7 @@ class FirestoreArtisanRepository implements ArtisanRepository {
       ratingCount: (d['ratingCount'] as num? ?? 0).toInt(),
       jobsCount: (d['jobsCount'] as num? ?? 0).toInt(),
     );
-  });
+  }
 
   @override
   Future<void> setOnline(String uid, {required bool online, GeoLocation? at}) =>

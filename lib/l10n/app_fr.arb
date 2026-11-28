@@ -386,5 +386,40 @@
         "type": "int"
       }
     }
+  },
+  "adminMode": "Mode admin",
+  "adminTitle": "Administration",
+  "tabArtisans": "Artisans",
+  "tabRequests": "Demandes",
+  "filterPending": "En attente",
+  "filterApproved": "Validés",
+  "filterSuspended": "Suspendus",
+  "noArtisansHere": "Aucun artisan dans cette liste.",
+  "cinVerified": "CIN vérifiée",
+  "approveArtisan": "Valider",
+  "suspendArtisan": "Suspendre",
+  "reactivateArtisan": "Réactiver",
+  "joinedOn": "Inscrit le {date}",
+  "last24h": "Dernières 24 heures",
+  "noRecentRequests": "Aucune demande ces dernières 24 heures.",
+  "artisanApprovedSnack": "Artisan validé",
+  "artisanSuspendedSnack": "Artisan suspendu",
+  "suspendConfirmTitle": "Suspendre {name} ?",
+  "suspendConfirmBody": "Il ne recevra plus de demandes jusqu'à sa réactivation.",
+  "approveNeedsCin": "Vérifiez d'abord la CIN de l'artisan.",
+  "unknownName": "(sans nom)",
+  "@joinedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@suspendConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -78,6 +78,9 @@ requests/{requestId}/offers/{artisanId}   // id = uid de l'artisan : 1 offre max
 
 reviews/{requestId}_{fromUid}   // un avis par personne et par intervention
   requestId, fromUid, toUid, stars (1–5), comment, createdAt
+
+admins/{uid}   // un document par administrateur, créé à la main dans la console
+               // (jamais modifiable depuis l'application)
 ```
 
 Règles de sécurité Firestore obligatoires :

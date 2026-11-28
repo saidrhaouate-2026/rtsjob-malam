@@ -730,4 +730,72 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get doneTodayLabel => 'Terminée';
+
+  @override
+  String get adminMode => 'Mode admin';
+
+  @override
+  String get adminTitle => 'Administration';
+
+  @override
+  String get tabArtisans => 'Artisans';
+
+  @override
+  String get tabRequests => 'Demandes';
+
+  @override
+  String get filterPending => 'En attente';
+
+  @override
+  String get filterApproved => 'Validés';
+
+  @override
+  String get filterSuspended => 'Suspendus';
+
+  @override
+  String get noArtisansHere => 'Aucun artisan dans cette liste.';
+
+  @override
+  String get cinVerified => 'CIN vérifiée';
+
+  @override
+  String get approveArtisan => 'Valider';
+
+  @override
+  String get suspendArtisan => 'Suspendre';
+
+  @override
+  String get reactivateArtisan => 'Réactiver';
+
+  @override
+  String joinedOn(String date) {
+    return 'Inscrit le $date';
+  }
+
+  @override
+  String get last24h => 'Dernières 24 heures';
+
+  @override
+  String get noRecentRequests => 'Aucune demande ces dernières 24 heures.';
+
+  @override
+  String get artisanApprovedSnack => 'Artisan validé';
+
+  @override
+  String get artisanSuspendedSnack => 'Artisan suspendu';
+
+  @override
+  String suspendConfirmTitle(String name) {
+    return 'Suspendre $name ?';
+  }
+
+  @override
+  String get suspendConfirmBody =>
+      'Il ne recevra plus de demandes jusqu\'à sa réactivation.';
+
+  @override
+  String get approveNeedsCin => 'Vérifiez d\'abord la CIN de l\'artisan.';
+
+  @override
+  String get unknownName => '(sans nom)';
 }
