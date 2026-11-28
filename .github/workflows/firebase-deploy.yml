@@ -69,6 +69,7 @@ jobs:
             const ok = k.type === "service_account" && !!k.private_key && !!k.client_email;
             console.log("type:", k.type, "| projet:", k.project_id, "| compte:", (k.client_email || "").split("@")[0]);
             console.log("clé privée présente:", !!k.private_key);
+            console.log("rubriques du fichier:", Object.keys(k).join(", "));
             if (!ok) { console.log("Ce n est pas une clé de compte de service complète."); process.exit(1); }
             if (k.project_id !== "malam-a1f50") { console.log("Attention : la clé appartient à un autre projet."); process.exit(1); }
           '
