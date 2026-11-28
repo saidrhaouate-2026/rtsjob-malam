@@ -4,6 +4,7 @@ import 'package:malem/app.dart';
 import 'package:malem/core/dev/fake_repositories.dart';
 import 'package:malem/features/artisan/presentation/artisan_providers.dart';
 import 'package:malem/features/auth/presentation/auth_providers.dart';
+import 'package:malem/features/media/presentation/media_providers.dart';
 import 'package:malem/features/profile/domain/app_user.dart';
 import 'package:malem/features/profile/presentation/profile_providers.dart';
 import 'package:malem/features/trades/domain/trade.dart';
@@ -11,14 +12,17 @@ import 'package:material_ui/material_ui.dart';
 
 late FakeAuthRepository auth;
 late InMemoryUserRepository users;
+late InMemoryArtisanRepository artisans;
+late InMemoryMediaStorage storage;
 
 Future<void> pumpApp(WidgetTester tester) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.75;
   addTearDown(tester.view.reset);
   auth = FakeAuthRepository();
-  final artisans = InMemoryArtisanRepository();
+  artisans = InMemoryArtisanRepository();
   users = InMemoryUserRepository(artisans: artisans);
+  storage = InMemoryMediaStorage();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -26,6 +30,8 @@ Future<void> pumpApp(WidgetTester tester) async {
         userRepositoryProvider.overrideWithValue(users),
         artisanRepositoryProvider.overrideWithValue(artisans),
         offerRepositoryProvider.overrideWithValue(InMemoryOfferRepository()),
+        mediaCaptureProvider.overrideWithValue(FakeMediaCapture()),
+        mediaStorageProvider.overrideWithValue(storage),
       ],
       child: const MalemApp(),
     ),
@@ -49,7 +55,12 @@ Future<void> fillProfile(WidgetTester tester) async {
 
 Future<void> tapSave(WidgetTester tester) async {
   final button = find.byKey(const Key('save-profile'));
-  await tester.ensureVisible(button);
+  // Le formulaire est long (16 métiers) : on fait défiler jusqu'au bouton.
+  await tester.scrollUntilVisible(
+    button,
+    300,
+    scrollable: find.byType(Scrollable).first,
+  );
   await tester.tap(button);
   await tester.pumpAndSettle();
 }
@@ -124,9 +135,13 @@ void main() {
     await tapSave(tester);
     expect(find.text('Choisissez au moins un métier.'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('trade-plomberie')));
-    await tester.tap(find.byKey(const Key('trade-electricite')));
-    await tester.pumpAndSettle();
+    for (final id in ['plomberie', 'electricite']) {
+      final chip = find.byKey(Key('trade-$id'));
+      await tester.ensureVisible(chip);
+      await tester.pumpAndSettle();
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+    }
     await tapSave(tester);
 
     final uid = auth.currentUid!;
@@ -164,7 +179,11 @@ void main() {
     await tester.tap(find.byKey(const Key('open-profile')));
     await tester.pumpAndSettle();
     final signOut = find.byKey(const Key('sign-out'));
-    await tester.ensureVisible(signOut);
+    await tester.scrollUntilVisible(
+      signOut,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(signOut);
     await tester.pumpAndSettle();
     expect(find.text('Votre numéro de téléphone'), findsOneWidget);
@@ -181,5 +200,99 @@ void main() {
       Directionality.of(tester.element(find.text('رقم هاتفك'))),
       TextDirection.rtl,
     );
+  });
+
+  testWidgets('ville, photo de profil et tous les métiers', (tester) async {
+    await pumpApp(tester);
+    await signIn(tester);
+    await tester.tap(find.byKey(const Key('role-client')));
+    await tester.pumpAndSettle();
+    await fillProfile(tester);
+    // Ville choisie à l'inscription.
+    await tester.tap(find.byKey(const Key('city-field')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rabat').last);
+    await tester.pumpAndSettle();
+    await tapSave(tester);
+    final uid = auth.currentUid!;
+    expect(users.userFor(uid)!.city, 'Rabat');
+
+    // Accueil : 6 tuiles + « Tous les métiers ».
+    expect(find.text('Carrelage'), findsNothing);
+    await tester.tap(find.byKey(const Key('all-trades')));
+    await tester.pumpAndSettle();
+    expect(find.text('Choisissez un métier'), findsOneWidget);
+    final tiling = find.byKey(const Key('sheet-trade-carrelage'));
+    await tester.ensureVisible(tiling);
+    await tester.pumpAndSettle();
+    await tester.tap(tiling);
+    await tester.pumpAndSettle();
+    expect(find.text('Nouvelle demande'), findsWidgets);
+    final chip = tester.widget<ChoiceChip>(
+      find.ancestor(
+        of: find.text('Carrelage'),
+        matching: find.byType(ChoiceChip),
+      ),
+    );
+    expect(chip.selected, isTrue);
+    await tester.tap(find.byType(BackButton).first);
+    await tester.pumpAndSettle();
+
+    // Profil : changer de ville, ajouter puis supprimer la photo.
+    await tester.tap(find.byKey(const Key('open-profile')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('change-photo')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('avatar-gallery')));
+    await tester.pumpAndSettle();
+    final photo = users.userFor(uid)!.photoUrl;
+    expect(photo, startsWith('users/$uid/avatar_'));
+    expect(storage.uploaded.keys, contains(photo));
+    await tester.tap(find.byKey(const Key('remove-photo')));
+    await tester.pumpAndSettle();
+    expect(users.userFor(uid)!.photoUrl, isNull);
+
+    await tester.tap(find.byKey(const Key('city-field')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tanger').last);
+    await tester.pumpAndSettle();
+    await tapSave(tester);
+    expect(users.userFor(uid)!.city, 'Tanger');
+  });
+
+  testWidgets('un artisan modifie ses métiers depuis son profil', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await signIn(tester);
+    await tester.tap(find.byKey(const Key('role-artisan')));
+    await tester.pumpAndSettle();
+    await fillProfile(tester);
+    final plumbing = find.byKey(const Key('trade-plomberie'));
+    await tester.ensureVisible(plumbing);
+    await tester.pumpAndSettle();
+    await tester.tap(plumbing);
+    await tester.pumpAndSettle();
+    await tapSave(tester);
+    final uid = auth.currentUid!;
+
+    await tester.tap(find.byKey(const Key('open-profile')));
+    await tester.pumpAndSettle();
+    final editInfo = find.byKey(const Key('edit-my-info'));
+    await tester.scrollUntilVisible(
+      editInfo,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(editInfo);
+    await tester.pumpAndSettle();
+    expect(find.text('Mes métiers'), findsOneWidget);
+    final moving = find.byKey(const Key('trade-demenagement'));
+    await tester.ensureVisible(moving);
+    await tester.pumpAndSettle();
+    await tester.tap(moving);
+    await tester.pumpAndSettle();
+    await tapSave(tester);
+    expect(artisans.artisans[uid]!.trades, [Trade.plumbing, Trade.moving]);
   });
 }

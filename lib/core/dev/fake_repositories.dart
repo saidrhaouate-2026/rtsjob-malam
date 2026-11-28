@@ -133,6 +133,14 @@ class InMemoryUserRepository implements UserRepository {
     _users[user.uid] = user;
     _changes.add(null);
   }
+
+  @override
+  Future<void> setPhoto(String uid, String? path) async {
+    final u = _users[uid];
+    if (u == null) return;
+    _users[uid] = u.copyWith(photoUrl: () => path);
+    _changes.add(null);
+  }
 }
 
 /// Demandes gardées en mémoire.
@@ -390,9 +398,10 @@ class InMemoryArtisanRepository implements ArtisanRepository {
     String? bio,
     int? years,
     List<String>? portfolio,
+    List<Trade>? trades,
   }) => ArtisanProfile(
     uid: a.uid,
-    trades: a.trades,
+    trades: trades ?? a.trades,
     status: a.status,
     online: a.online,
     location: a.location,
@@ -420,6 +429,12 @@ class InMemoryArtisanRepository implements ArtisanRepository {
   Future<void> setPortfolio(String uid, List<String> paths) async {
     final a = artisans[uid];
     if (a != null) put(_copy(a, portfolio: paths));
+  }
+
+  @override
+  Future<void> updateTrades(String uid, List<Trade> trades) async {
+    final a = artisans[uid];
+    if (a != null) put(_copy(a, trades: trades));
   }
 
   @override
@@ -488,6 +503,7 @@ class InMemoryOfferRepository implements OfferRepository {
     required ArtisanProfile artisan,
     required String artisanName,
     required String artisanPhone,
+    String? artisanPhoto,
   }) async {
     put(
       Offer(
@@ -501,6 +517,7 @@ class InMemoryOfferRepository implements OfferRepository {
         createdAt: DateTime.now(),
         artisanRatingSum: artisan.ratingSum,
         artisanPhone: artisanPhone,
+        artisanPhoto: artisanPhoto,
         artisanRatingCount: artisan.ratingCount,
         artisanJobs: artisan.jobsCount,
         artisanVerified: artisan.verifiedCin,
@@ -699,6 +716,13 @@ class InMemoryMediaStorage implements MediaStorage {
     String localPath,
   ) async {
     final path = 'artisans/$artisanId/$name';
+    uploaded[path] = localPath;
+    return path;
+  }
+
+  @override
+  Future<String> uploadAvatar(String uid, String name, String localPath) async {
+    final path = 'users/$uid/$name';
     uploaded[path] = localPath;
     return path;
   }

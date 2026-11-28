@@ -19,6 +19,9 @@ abstract class ArtisanRepository {
 
   /// Photos de réalisations (chemins Storage).
   Future<void> setPortfolio(String uid, List<String> paths);
+
+  /// Métiers exercés (au moins un).
+  Future<void> updateTrades(String uid, List<Trade> trades);
 }
 
 class FirestoreArtisanRepository implements ArtisanRepository {
@@ -70,6 +73,12 @@ class FirestoreArtisanRepository implements ArtisanRepository {
   @override
   Future<void> setPortfolio(String uid, List<String> paths) =>
       _doc(uid).update({'portfolio': paths});
+
+  @override
+  Future<void> updateTrades(String uid, List<Trade> trades) =>
+      _doc(uid).update({
+        'trades': [for (final t in trades) t.id],
+      });
 
   @override
   Future<void> setOnline(String uid, {required bool online, GeoLocation? at}) =>

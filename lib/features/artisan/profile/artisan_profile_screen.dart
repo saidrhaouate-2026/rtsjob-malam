@@ -9,6 +9,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/error_snackbar.dart';
 import '../../media/presentation/media_providers.dart';
+import '../../media/presentation/user_avatar.dart';
+import '../../profile/domain/app_user.dart';
+import '../../profile/domain/moroccan_city.dart';
 import '../../profile/presentation/profile_providers.dart';
 import '../../requests/presentation/request_providers.dart';
 import '../../reviews/domain/review.dart';
@@ -42,7 +45,7 @@ class ArtisanProfileScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
-          _Header(name: user.name, district: user.district, artisan: artisan),
+          _Header(user: user, artisan: artisan),
           const SizedBox(height: 12),
           _Verifications(artisan: artisan),
           const SizedBox(height: 12),
@@ -67,14 +70,9 @@ class ArtisanProfileScreen extends ConsumerWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({
-    required this.name,
-    required this.district,
-    required this.artisan,
-  });
+  const _Header({required this.user, required this.artisan});
 
-  final String name;
-  final String district;
+  final AppUser user;
   final ArtisanProfile artisan;
 
   @override
@@ -84,22 +82,21 @@ class _Header extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Row(
       children: [
-        CircleAvatar(
-          radius: 30,
-          backgroundColor: colors.primary.withValues(alpha: 0.15),
-          child: Text(
-            name.isEmpty ? '?' : name.characters.first.toUpperCase(),
-            style: text.headlineSmall?.copyWith(color: colors.primary),
-          ),
-        ),
+        UserAvatar(name: user.name, photoPath: user.photoUrl, radius: 30),
         const SizedBox(width: 14),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(name, style: text.titleLarge),
+              Text(user.name, style: text.titleLarge),
               Text(
-                district,
+                [
+                  user.district,
+                  MoroccanCity.fromId(
+                        user.city,
+                      )?.label(Localizations.localeOf(context).languageCode) ??
+                      user.city,
+                ].where((s) => s.isNotEmpty).join(' · '),
                 style: text.bodyMedium?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
@@ -426,28 +423,7 @@ class _PortfolioCardState extends ConsumerState<_PortfolioCard> {
       messenger.showSnackBar(SnackBar(content: Text(l10n.portfolioMax)));
       return;
     }
-    final camera = await showModalBottomSheet<bool>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              key: const Key('portfolio-camera'),
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: Text(l10n.takePhoto),
-              onTap: () => Navigator.pop(ctx, true),
-            ),
-            ListTile(
-              key: const Key('portfolio-gallery'),
-              leading: const Icon(Icons.photo_library_outlined),
-              title: Text(l10n.chooseFromGallery),
-              onTap: () => Navigator.pop(ctx, false),
-            ),
-          ],
-        ),
-      ),
-    );
+    final camera = await askPhotoSource(context, keyPrefix: 'portfolio');
     if (camera == null) return;
     final local = await ref
         .read(mediaCaptureProvider)

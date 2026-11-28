@@ -29,6 +29,7 @@ class Offer {
     this.artisanRatingSum = 0,
     this.artisanRatingCount = 0,
     this.artisanPhone = '',
+    this.artisanPhoto,
     this.artisanJobs = 0,
     this.artisanVerified = false,
     this.artisanLocation,
@@ -51,6 +52,9 @@ class Offer {
   /// Téléphone de l'artisan (affiché au client une fois l'offre acceptée).
   final String artisanPhone;
 
+  /// Photo de profil de l'artisan (chemin Storage), si elle existe.
+  final String? artisanPhoto;
+
   /// Note moyenne sur 5 (0 si aucun avis).
   double get artisanRating =>
       artisanRatingCount == 0 ? 0 : artisanRatingSum / artisanRatingCount;
@@ -72,6 +76,7 @@ class Offer {
     artisanRatingSum: artisanRatingSum,
     artisanRatingCount: artisanRatingCount,
     artisanPhone: artisanPhone,
+    artisanPhoto: artisanPhoto,
     artisanJobs: artisanJobs,
     artisanVerified: artisanVerified,
     artisanLocation: artisanLocation,

@@ -11,6 +11,7 @@ import '../../requests/domain/service_request.dart';
 import '../../requests/presentation/request_widgets.dart';
 import '../data/media_services.dart';
 import 'media_providers.dart';
+import 'user_avatar.dart';
 
 /// Photos et vocal choisis dans le formulaire (fichiers sur le téléphone).
 class MediaDraft {
@@ -63,28 +64,7 @@ class _MediaInputState extends ConsumerState<MediaInput> {
           .showSnackBar(SnackBar(content: Text(l10n.maxPhotosReached)));
       return;
     }
-    final camera = await showModalBottomSheet<bool>(
-      context: context,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              key: const Key('photo-camera'),
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: Text(l10n.takePhoto),
-              onTap: () => Navigator.pop(ctx, true),
-            ),
-            ListTile(
-              key: const Key('photo-gallery'),
-              leading: const Icon(Icons.photo_library_outlined),
-              title: Text(l10n.chooseFromGallery),
-              onTap: () => Navigator.pop(ctx, false),
-            ),
-          ],
-        ),
-      ),
-    );
+    final camera = await askPhotoSource(context);
     if (camera == null) return;
     final path = await ref.read(mediaCaptureProvider).pickPhoto(camera: camera);
     if (path == null || !mounted) return;

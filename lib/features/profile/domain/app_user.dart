@@ -7,7 +7,7 @@ enum UserRole {
       value == 'artisan' ? UserRole.artisan : UserRole.client;
 }
 
-/// Ville de lancement (multi-villes hors périmètre de la version 1).
+/// Ville par défaut (ville de lancement).
 const launchCity = 'Tanger';
 
 /// Profil d'un utilisateur : document `users/{uid}` (CLAUDE.md §4).
@@ -58,14 +58,19 @@ class AppUser {
     createdAt: createdAt,
   );
 
-  AppUser copyWith({String? name, String? district}) => AppUser(
+  AppUser copyWith({
+    String? name,
+    String? city,
+    String? district,
+    String? Function()? photoUrl,
+  }) => AppUser(
     uid: uid,
     role: role,
     name: name ?? this.name,
     phone: phone,
-    city: city,
+    city: city ?? this.city,
     district: district ?? this.district,
-    photoUrl: photoUrl,
+    photoUrl: photoUrl == null ? this.photoUrl : photoUrl(),
     createdAt: createdAt,
   );
 }

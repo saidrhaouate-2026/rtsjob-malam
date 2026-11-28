@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../media/presentation/user_avatar.dart';
+
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/error_snackbar.dart';
@@ -162,16 +164,7 @@ class _OfferCardState extends ConsumerState<OfferCard> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CircleAvatar(
-                  radius: 22,
-                  backgroundColor: colors.primary.withValues(alpha: 0.12),
-                  child: Text(
-                    o.artisanName.isEmpty
-                        ? '?'
-                        : o.artisanName.characters.first.toUpperCase(),
-                    style: text.titleMedium?.copyWith(color: colors.primary),
-                  ),
-                ),
+                UserAvatar(name: o.artisanName, photoPath: o.artisanPhoto),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

@@ -266,7 +266,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Décrivez le problème (au moins 10 caractères).';
 
   @override
-  String get addPhoto => 'Photo';
+  String get addPhoto => 'Ajouter une photo';
 
   @override
   String get addVoice => 'Message vocal';
@@ -948,4 +948,57 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get tradeMasonry => 'Maçonnerie';
+
+  @override
+  String get tradeTiling => 'Carrelage';
+
+  @override
+  String get tradePlaster => 'Plâtre / Gebs';
+
+  @override
+  String get tradeAluminium => 'Aluminium et vitrerie';
+
+  @override
+  String get tradeIronwork => 'Ferronnerie / Soudure';
+
+  @override
+  String get tradeWaterproofing => 'Étanchéité';
+
+  @override
+  String get tradeAppliances => 'Électroménager';
+
+  @override
+  String get tradeGardening => 'Jardinage';
+
+  @override
+  String get tradeCleaning => 'Ménage';
+
+  @override
+  String get tradeMoving => 'Déménagement';
+
+  @override
+  String allTrades(int count) {
+    return 'Tous les métiers ($count)';
+  }
+
+  @override
+  String get allTradesTitle => 'Choisissez un métier';
+
+  @override
+  String get myTrades => 'Mes métiers';
+
+  @override
+  String get cityInvalid => 'Choisissez votre ville';
+
+  @override
+  String get profilePhoto => 'Photo de profil (facultative)';
+
+  @override
+  String get changePhoto => 'Changer la photo';
+
+  @override
+  String get removePhoto => 'Supprimer la photo';
 }

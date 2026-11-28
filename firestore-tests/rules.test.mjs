@@ -468,3 +468,44 @@ test('le client voit les avis reçus, pas ceux des autres', async () => {
   await assertSucceeds(getDocs(query(collection(said(), 'reviews'), where('toUid', '==', 'said'))));
   await assertFails(getDocs(query(collection(other(), 'reviews'), where('toUid', '==', 'said'))));
 });
+
+// ---------------- Villes, métiers, photo de profil ----------------
+test('profil : ville de la liste acceptée, ville inconnue refusée', async () => {
+  await assertSucceeds(setDoc(doc(said(), 'users/said'), { ...profile('client'), city: 'Fès', createdAt: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(said(), 'users/said'), { city: 'Casablanca' }));
+  await assertFails(updateDoc(doc(said(), 'users/said'), { city: 'Paris' }));
+});
+
+test('photo de profil : son propre dossier seulement, suppression possible', async () => {
+  await assertSucceeds(setDoc(doc(said(), 'users/said'), { ...profile('client'), createdAt: serverTimestamp() }));
+  const me = doc(said(), 'users/said');
+  await assertSucceeds(updateDoc(me, { photoUrl: 'users/said/avatar_1.jpg' }));
+  await assertFails(updateDoc(me, { photoUrl: 'users/other/avatar_1.jpg' }));
+  await assertFails(updateDoc(me, { photoUrl: 'https://exemple.com/x.jpg' }));
+  await assertSucceeds(updateDoc(me, { photoUrl: null }));
+});
+
+test('nouveaux métiers : demande de carrelage, métier inconnu refusé', async () => {
+  await assertSucceeds(setDoc(doc(said(), 'requests/c1'), request({ trade: 'carrelage' })));
+  await assertFails(setDoc(doc(said(), 'requests/c2'), request({ trade: 'astrologie' })));
+});
+
+test('l’artisan change ses métiers (liste officielle, au moins un)', async () => {
+  await seed();
+  const a = doc(youssef(), 'artisans/youssef');
+  await assertSucceeds(updateDoc(a, { trades: ['plomberie', 'demenagement'] }));
+  await assertFails(updateDoc(a, { trades: [] }));
+  await assertFails(updateDoc(a, { trades: ['plomberie', 'pirate'] }));
+});
+
+test('offre : la photo recopiée doit être la vraie photo de l’artisan', async () => {
+  await seed();
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'users/youssef'), { ...profile('artisan'), phone: '+212622222222',
+      photoUrl: 'users/youssef/avatar_1.jpg', createdAt: Timestamp.now() });
+  });
+  const o = doc(youssef(), 'requests/r1/offers/youssef');
+  await assertFails(setDoc(o, offer()));
+  await assertFails(setDoc(o, offer({ artisanPhoto: 'users/youssef/autre.jpg' })));
+  await assertSucceeds(setDoc(o, offer({ artisanPhoto: 'users/youssef/avatar_1.jpg' })));
+});

@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Règles de sécurité Firestore — version 3+ (… notifications, photos et vocal).
+// Règles de sécurité Firestore — version 4 (… photos, vocal, villes, 16 métiers, photo de profil).
 // Les administrateurs sont listés dans la collection admins/{uid} (console seulement).
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -17,6 +17,34 @@ service cloud.firestore {
     function isAdmin() {
       return signedIn()
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Métiers (lib/features/trades/domain/trade.dart — garder identiques).
+    function tradeIds() {
+      return [
+        'plomberie', 'electricite', 'peinture', 'menuiserie', 'climatisation', 'serrurerie',
+        'maconnerie', 'carrelage', 'platre', 'aluminium', 'ferronnerie', 'etancheite',
+        'electromenager', 'jardinage', 'menage', 'demenagement'
+      ];
+    }
+
+    // Villes (lib/features/profile/domain/moroccan_city.dart — garder identiques).
+    function cityIds() {
+      return [
+        "Tanger", "Casablanca", "Rabat", "Salé", "Témara", "Kénitra",
+        "Mohammédia", "Fès", "Meknès", "Marrakech", "Agadir", "Oujda",
+        "Tétouan", "Martil", "M'diq", "Fnideq", "Asilah", "Larache",
+        "Ksar El Kébir", "Al Hoceïma", "Nador", "Berkane", "Taza", "El Jadida",
+        "Safi", "Essaouira", "Settat", "Khouribga", "Béni Mellal", "Khémisset",
+        "Errachidia", "Ouarzazate", "Guelmim", "Laâyoune", "Dakhla"
+      ];
+    }
+
+    // Photo de profil : absente, ou un fichier du dossier users/{uid}/.
+    function validPhoto(data, uid) {
+      return data.get('photoUrl', null) == null
+        || (data.photoUrl is string
+            && data.photoUrl.matches('users/' + uid + '/[^/]+'));
     }
 
     // ---------- admins/{uid} : lisible par l'intéressé, jamais modifiable ----------
@@ -48,6 +76,8 @@ service cloud.firestore {
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2
         && request.resource.data.name.size() <= 50
+        && request.resource.data.get('city', 'Tanger') in cityIds()
+        && validPhoto(request.resource.data, uid)
         // Le téléphone enregistré doit être celui vérifié par SMS.
         && request.resource.data.phone == request.auth.token.phone_number
         && request.resource.data.createdAt == request.time;
@@ -56,8 +86,10 @@ service cloud.firestore {
       // et langue (pour recevoir les notifications en français ou en arabe).
       allow update: if isSelf(uid)
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['name', 'district', 'photoUrl', 'fcmToken', 'locale'])
+             .hasOnly(['name', 'city', 'district', 'photoUrl', 'fcmToken', 'locale'])
         && request.resource.data.get('locale', 'fr') in ['fr', 'ar']
+        && request.resource.data.get('city', 'Tanger') in cityIds()
+        && validPhoto(request.resource.data, uid)
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2
         && request.resource.data.name.size() <= 50;
@@ -88,7 +120,8 @@ service cloud.firestore {
         && request.resource.data.ratingCount == 0
         && request.resource.data.jobsCount == 0
         && request.resource.data.trades is list
-        && request.resource.data.trades.size() > 0;
+        && request.resource.data.trades.size() > 0
+        && request.resource.data.trades.hasOnly(tradeIds());
 
       // L'artisan ne peut jamais modifier ces champs lui-même ; sa
       // présentation et ses réalisations restent raisonnables.
@@ -102,7 +135,10 @@ service cloud.firestore {
         && request.resource.data.get('yearsExperience', 0) >= 0
         && request.resource.data.get('yearsExperience', 0) <= 60
         && request.resource.data.get('portfolio', []) is list
-        && request.resource.data.get('portfolio', []).size() <= 6;
+        && request.resource.data.get('portfolio', []).size() <= 6
+        && request.resource.data.trades is list
+        && request.resource.data.trades.size() > 0
+        && request.resource.data.trades.hasOnly(tradeIds());
 
       // +1 intervention, seulement en terminant une mission qui était
       // « sur place » (donc une seule fois par mission).
@@ -157,8 +193,7 @@ service cloud.firestore {
              'assignedArtisanId', 'acceptedOfferId', 'startCode',
              'createdAt'])
         && request.resource.data.clientId == request.auth.uid
-        && request.resource.data.trade in ['plomberie', 'electricite',
-             'peinture', 'menuiserie', 'climatisation', 'serrurerie']
+        && request.resource.data.trade in tradeIds()
         && request.resource.data.description is string
         && request.resource.data.description.size() >= 10
         && request.resource.data.description.size() <= 500
@@ -258,6 +293,13 @@ service cloud.firestore {
             && request.time < parent().createdAt + duration.value(15, 'm');
         }
 
+        // Photo de profil de l'artisan connecté (null s'il n'en a pas).
+        function myPhoto() {
+          return exists(/databases/$(database)/documents/users/$(request.auth.uid))
+            ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('photoUrl', null)
+            : null;
+        }
+
         function validOffer(o) {
           return o.artisanId == artisanId
             // Copie exacte de la fiche artisan (impossible de tricher sur
@@ -268,6 +310,7 @@ service cloud.firestore {
             && o.artisanJobs == myArtisan().jobsCount
             && o.artisanVerified == myArtisan().verified.cin
             && o.artisanLocation == myArtisan().get('location', null)
+            && o.get('artisanPhoto', null) == myPhoto()
             && o.artisanName is string && o.artisanName.size() <= 50
             && o.price is int && o.price >= 10 && o.price <= 100000
             && o.etaMinutes in [15, 30, 45, 60]
@@ -282,7 +325,8 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly([
                'artisanId', 'artisanName', 'price', 'etaMinutes', 'message',
                'status', 'createdAt', 'artisanRatingSum', 'artisanRatingCount',
-               'artisanJobs', 'artisanVerified', 'artisanLocation', 'artisanPhone'])
+               'artisanJobs', 'artisanVerified', 'artisanLocation', 'artisanPhone',
+               'artisanPhoto'])
           && validOffer(request.resource.data)
           && request.resource.data.status == 'pending'
           && request.resource.data.createdAt == request.time;
@@ -293,7 +337,7 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
                'artisanName', 'price', 'etaMinutes', 'message', 'status',
                'artisanRatingSum', 'artisanRatingCount', 'artisanJobs',
-               'artisanVerified', 'artisanLocation', 'artisanPhone'])
+               'artisanVerified', 'artisanLocation', 'artisanPhone', 'artisanPhoto'])
           && validOffer(request.resource.data)
           && request.resource.data.status in ['pending', 'withdrawn'];
 

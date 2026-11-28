@@ -8,6 +8,10 @@ import '../../auth/domain/phone_number.dart';
 import '../../auth/presentation/auth_providers.dart';
 import '../../trades/domain/trade.dart';
 import '../domain/app_user.dart';
+import '../domain/moroccan_city.dart';
+import '../../artisan/presentation/artisan_providers.dart';
+import '../../media/presentation/media_providers.dart';
+import '../../media/presentation/user_avatar.dart';
 import 'profile_providers.dart';
 import '../../../core/settings/app_settings.dart';
 import '../../admin/presentation/admin_providers.dart';
@@ -30,8 +34,10 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
   final _name = TextEditingController();
   final _district = TextEditingController();
   final Set<Trade> _trades = {};
+  String _city = launchCity;
   bool _showTradesError = false;
   bool _saving = false;
+  bool _photoBusy = false;
 
   @override
   void initState() {
@@ -40,6 +46,48 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
       final user = ref.read(currentUserProvider).value;
       _name.text = user?.name ?? '';
       _district.text = user?.district ?? '';
+      final city = MoroccanCity.fromId(user?.city);
+      if (city != null) _city = city.id;
+      _trades.addAll(ref.read(currentArtisanProvider).value?.trades ?? []);
+    }
+  }
+
+  bool get _isArtisan => _role == UserRole.artisan;
+
+  Future<void> _changePhoto({required bool remove}) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final user = ref.read(currentUserProvider).value;
+    if (user == null) return;
+    String? path;
+    if (!remove) {
+      final camera = await askPhotoSource(context, keyPrefix: 'avatar');
+      if (camera == null || !mounted) return;
+      final local = await ref
+          .read(mediaCaptureProvider)
+          .pickPhoto(camera: camera);
+      if (local == null || !mounted) return;
+      setState(() => _photoBusy = true);
+      try {
+        path = await ref
+            .read(mediaStorageProvider)
+            .uploadAvatar(
+              user.uid,
+              'avatar_${DateTime.now().millisecondsSinceEpoch}.jpg',
+              local,
+            );
+      } catch (e) {
+        showErrorSnackBar(messenger, l10n.saveError, e);
+        if (mounted) setState(() => _photoBusy = false);
+        return;
+      }
+    }
+    try {
+      await ref.read(userRepositoryProvider).setPhoto(user.uid, path);
+    } catch (e) {
+      showErrorSnackBar(messenger, l10n.saveError, e);
+    } finally {
+      if (mounted) setState(() => _photoBusy = false);
     }
   }
 
@@ -58,8 +106,7 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final formOk = _formKey.currentState!.validate();
-    final needsTrades =
-        widget.isCreate && _role == UserRole.artisan && _trades.isEmpty;
+    final needsTrades = _isArtisan && _trades.isEmpty;
     setState(() => _showTradesError = needsTrades);
     if (!formOk || needsTrades) return;
 
@@ -74,6 +121,7 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
             role: _role,
             name: _name.text.trim(),
             phone: auth.currentPhone ?? '',
+            city: _city,
             district: _district.text.trim(),
           ),
           trades: [
@@ -87,9 +135,23 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
         await repo.updateProfile(
           user.copyWith(
             name: _name.text.trim(),
+            city: _city,
             district: _district.text.trim(),
           ),
         );
+        final artisan = ref.read(currentArtisanProvider).value;
+        final trades = [
+          for (final t in Trade.values)
+            if (_trades.contains(t)) t,
+        ];
+        if (_isArtisan &&
+            artisan != null &&
+            (artisan.trades.length != trades.length ||
+                !artisan.trades.every(_trades.contains))) {
+          await ref
+              .read(artisanRepositoryProvider)
+              .updateTrades(artisan.uid, trades);
+        }
         messenger.showSnackBar(SnackBar(content: Text(l10n.saved)));
         if (mounted && context.canPop()) context.pop();
       }
@@ -116,7 +178,9 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
     final phone = widget.isCreate
         ? ref.watch(authRepositoryProvider).currentPhone
         : ref.watch(currentUserProvider).value?.phone;
-    final showTrades = widget.isCreate && _role == UserRole.artisan;
+    final showTrades = _isArtisan;
+    final lang = Localizations.localeOf(context).languageCode;
+    final me = widget.isCreate ? null : ref.watch(currentUserProvider).value;
 
     return Scaffold(
       appBar: AppBar(
@@ -130,6 +194,54 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
             children: [
+              if (me != null) ...[
+                Center(
+                  child: UserAvatar(
+                    key: const Key('profile-avatar'),
+                    name: me.name,
+                    photoPath: me.photoUrl,
+                    radius: 44,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  l10n.profilePhoto,
+                  textAlign: TextAlign.center,
+                  style: text.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  children: [
+                    TextButton.icon(
+                      key: const Key('change-photo'),
+                      onPressed: _photoBusy
+                          ? null
+                          : () => _changePhoto(remove: false),
+                      icon: _photoBusy
+                          ? const SizedBox.square(
+                              dimension: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.photo_camera_outlined),
+                      label: Text(
+                        me.photoUrl == null ? l10n.addPhoto : l10n.changePhoto,
+                      ),
+                    ),
+                    if (me.photoUrl != null)
+                      TextButton.icon(
+                        key: const Key('remove-photo'),
+                        onPressed: _photoBusy
+                            ? null
+                            : () => _changePhoto(remove: true),
+                        icon: const Icon(Icons.delete_outline),
+                        label: Text(l10n.removePhoto),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+              ],
               TextFormField(
                 key: const Key('name-field'),
                 controller: _name,
@@ -142,10 +254,19 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
                     : l10n.nameInvalid,
               ),
               const SizedBox(height: 14),
-              TextFormField(
-                initialValue: launchCity,
-                enabled: false,
+              DropdownButtonFormField<String>(
+                key: const Key('city-field'),
+                initialValue: _city,
+                isExpanded: true,
+                menuMaxHeight: 420,
                 decoration: InputDecoration(labelText: l10n.cityLabel),
+                items: [
+                  for (final c in MoroccanCity.all)
+                    DropdownMenuItem(value: c.id, child: Text(c.label(lang))),
+                ],
+                onChanged: (v) => setState(() => _city = v ?? _city),
+                validator: (v) =>
+                    MoroccanCity.fromId(v) == null ? l10n.cityInvalid : null,
               ),
               const SizedBox(height: 14),
               TextFormField(
@@ -175,7 +296,10 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
               ),
               if (showTrades) ...[
                 const SizedBox(height: 24),
-                Text(l10n.tradesLabel, style: text.titleMedium),
+                Text(
+                  widget.isCreate ? l10n.tradesLabel : l10n.myTrades,
+                  style: text.titleMedium,
+                ),
                 const SizedBox(height: 10),
                 Wrap(
                   spacing: 8,
@@ -201,26 +325,28 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
                     style: text.bodySmall?.copyWith(color: colors.error),
                   ),
                 ],
-                const SizedBox(height: 16),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      Icons.verified_user_outlined,
-                      size: 20,
-                      color: colors.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        l10n.artisanPendingNote,
-                        style: text.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
+                if (widget.isCreate) ...[
+                  const SizedBox(height: 16),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.verified_user_outlined,
+                        size: 20,
+                        color: colors.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          l10n.artisanPendingNote,
+                          style: text.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
+                ],
               ],
               const SizedBox(height: 28),
               FilledButton(

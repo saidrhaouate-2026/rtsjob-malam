@@ -54,6 +54,16 @@ const TRADES: Record<string, { fr: string; ar: string }> = {
   menuiserie: { fr: 'menuiserie', ar: 'النجارة' },
   climatisation: { fr: 'climatisation', ar: 'التكييف' },
   serrurerie: { fr: 'serrurerie', ar: 'الأقفال' },
+  maconnerie: { fr: 'maçonnerie', ar: 'البناء' },
+  carrelage: { fr: 'carrelage', ar: 'الزليج والبلاط' },
+  platre: { fr: 'plâtre', ar: 'الجبس' },
+  aluminium: { fr: 'aluminium et vitrerie', ar: 'الألمنيوم والزجاج' },
+  ferronnerie: { fr: 'ferronnerie', ar: 'الحدادة واللحام' },
+  etancheite: { fr: 'étanchéité', ar: 'العزل المائي' },
+  electromenager: { fr: 'électroménager', ar: 'إصلاح الأجهزة المنزلية' },
+  jardinage: { fr: 'jardinage', ar: 'البستنة' },
+  menage: { fr: 'ménage', ar: 'التنظيف' },
+  demenagement: { fr: 'déménagement', ar: 'نقل الأثاث' },
 };
 
 export function tradeLabel(id: string, lang: Lang): string {

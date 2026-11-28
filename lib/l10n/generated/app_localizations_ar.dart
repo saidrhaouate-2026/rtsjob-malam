@@ -261,7 +261,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get descriptionInvalid => 'صف المشكل (10 أحرف على الأقل).';
 
   @override
-  String get addPhoto => 'صورة';
+  String get addPhoto => 'إضافة صورة';
 
   @override
   String get addVoice => 'رسالة صوتية';
@@ -930,4 +930,57 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get tradeMasonry => 'البناء';
+
+  @override
+  String get tradeTiling => 'الزليج والبلاط';
+
+  @override
+  String get tradePlaster => 'الجبس';
+
+  @override
+  String get tradeAluminium => 'الألمنيوم والزجاج';
+
+  @override
+  String get tradeIronwork => 'الحدادة واللحام';
+
+  @override
+  String get tradeWaterproofing => 'العزل المائي';
+
+  @override
+  String get tradeAppliances => 'إصلاح الأجهزة المنزلية';
+
+  @override
+  String get tradeGardening => 'البستنة';
+
+  @override
+  String get tradeCleaning => 'التنظيف';
+
+  @override
+  String get tradeMoving => 'نقل الأثاث';
+
+  @override
+  String allTrades(int count) {
+    return 'كل الحرف ($count)';
+  }
+
+  @override
+  String get allTradesTitle => 'اختر حرفة';
+
+  @override
+  String get myTrades => 'حرفي';
+
+  @override
+  String get cityInvalid => 'اختر مدينتك';
+
+  @override
+  String get profilePhoto => 'صورة الملف الشخصي (اختيارية)';
+
+  @override
+  String get changePhoto => 'تغيير الصورة';
+
+  @override
+  String get removePhoto => 'حذف الصورة';
 }

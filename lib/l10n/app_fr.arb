@@ -108,7 +108,7 @@
   "descriptionLabel": "Décrivez le problème",
   "descriptionHint": "Ex. : fuite sous l'évier de la cuisine, l'eau coule sans arrêt.",
   "descriptionInvalid": "Décrivez le problème (au moins 10 caractères).",
-  "addPhoto": "Photo",
+  "addPhoto": "Ajouter une photo",
   "addVoice": "Message vocal",
   "mediaComingSoon": "Photos et message vocal : bientôt disponibles.",
   "addressLabel": "Adresse de l'intervention",
@@ -490,5 +490,29 @@
         "type": "int"
       }
     }
-  }
+  },
+  "tradeMasonry": "Maçonnerie",
+  "tradeTiling": "Carrelage",
+  "tradePlaster": "Plâtre / Gebs",
+  "tradeAluminium": "Aluminium et vitrerie",
+  "tradeIronwork": "Ferronnerie / Soudure",
+  "tradeWaterproofing": "Étanchéité",
+  "tradeAppliances": "Électroménager",
+  "tradeGardening": "Jardinage",
+  "tradeCleaning": "Ménage",
+  "tradeMoving": "Déménagement",
+  "allTrades": "Tous les métiers ({count})",
+  "@allTrades": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "allTradesTitle": "Choisissez un métier",
+  "myTrades": "Mes métiers",
+  "cityInvalid": "Choisissez votre ville",
+  "profilePhoto": "Photo de profil (facultative)",
+  "changePhoto": "Changer la photo",
+  "removePhoto": "Supprimer la photo"
 }

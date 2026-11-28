@@ -42,10 +42,11 @@ les artisans proches répondent chacun avec leur prix et leur délai ; le client
 ```
 users/{uid}
   role: "client" | "artisan"
-  name, phone, city, district, photoUrl, createdAt, fcmToken
+  name, phone, city (liste fermée, cf. moroccan_city.dart), district,
+  photoUrl (chemin Storage users/{uid}/…, facultatif), createdAt, fcmToken
 
 artisans/{uid}
-  trades: ["plomberie", "electricite", ...]
+  trades: ["plomberie", "electricite", ...]   // 16 métiers (trade.dart = firestore.rules)
   bio, yearsExperience
   verified: { cin: bool, phone: bool }      // validé par l'admin uniquement
   status: "pending" | "approved" | "suspended"
@@ -72,7 +73,8 @@ requests/{requestId}
 
 requests/{requestId}/offers/{artisanId}   // id = uid de l'artisan : 1 offre max
   artisanId, artisanName, artisanPhone, price, etaMinutes, message
-  artisanRatingSum, artisanRatingCount, artisanJobs, artisanVerified, artisanLocation
+  artisanRatingSum, artisanRatingCount, artisanJobs, artisanVerified, artisanLocation,
+  artisanPhoto
   // copie de la fiche artisan, vérifiée par les règles (le client ne lit pas artisans/)
   status: "pending" | "accepted" | "declined" | "withdrawn"
   createdAt
@@ -148,7 +150,9 @@ valider / suspendre un artisan, voir les demandes.
 ## 8. Hors périmètre de la version 1
 
 Paiement en ligne, abonnement / commission automatique, chat intégré complet
-(utiliser l'appel et WhatsApp au début), darija vocale automatique, multi-villes.
+(utiliser l'appel et WhatsApp au début), darija vocale automatique.
+(Villes : liste des grandes villes du Maroc dans le profil ; la mise en relation
+reste par distance GPS.)
 
 ## 9. Consignes pour Claude Code
 

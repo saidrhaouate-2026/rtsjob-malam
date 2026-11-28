@@ -581,7 +581,7 @@ abstract class AppLocalizations {
   /// No description provided for @addPhoto.
   ///
   /// In fr, this message translates to:
-  /// **'Photo'**
+  /// **'Ajouter une photo'**
   String get addPhoto;
 
   /// No description provided for @addVoice.
@@ -1753,6 +1753,108 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, =0{aucune intervention} =1{1 intervention} other{{count} interventions}}'**
   String jobsInPeriod(int count);
+
+  /// No description provided for @tradeMasonry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maçonnerie'**
+  String get tradeMasonry;
+
+  /// No description provided for @tradeTiling.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carrelage'**
+  String get tradeTiling;
+
+  /// No description provided for @tradePlaster.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plâtre / Gebs'**
+  String get tradePlaster;
+
+  /// No description provided for @tradeAluminium.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aluminium et vitrerie'**
+  String get tradeAluminium;
+
+  /// No description provided for @tradeIronwork.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ferronnerie / Soudure'**
+  String get tradeIronwork;
+
+  /// No description provided for @tradeWaterproofing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étanchéité'**
+  String get tradeWaterproofing;
+
+  /// No description provided for @tradeAppliances.
+  ///
+  /// In fr, this message translates to:
+  /// **'Électroménager'**
+  String get tradeAppliances;
+
+  /// No description provided for @tradeGardening.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jardinage'**
+  String get tradeGardening;
+
+  /// No description provided for @tradeCleaning.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ménage'**
+  String get tradeCleaning;
+
+  /// No description provided for @tradeMoving.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déménagement'**
+  String get tradeMoving;
+
+  /// No description provided for @allTrades.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les métiers ({count})'**
+  String allTrades(int count);
+
+  /// No description provided for @allTradesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez un métier'**
+  String get allTradesTitle;
+
+  /// No description provided for @myTrades.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes métiers'**
+  String get myTrades;
+
+  /// No description provided for @cityInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez votre ville'**
+  String get cityInvalid;
+
+  /// No description provided for @profilePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo de profil (facultative)'**
+  String get profilePhoto;
+
+  /// No description provided for @changePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer la photo'**
+  String get changePhoto;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer la photo'**
+  String get removePhoto;
 }
 
 class _AppLocalizationsDelegate

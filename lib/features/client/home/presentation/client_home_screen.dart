@@ -102,13 +102,23 @@ class ClientHomeScreen extends ConsumerWidget {
             crossAxisSpacing: 10,
             childAspectRatio: 0.95,
             children: [
-              for (final trade in Trade.values)
+              for (final trade in Trade.featured)
                 _TradeTile(
                   trade: trade,
                   onTap: () =>
                       context.push(AppRoutes.newRequest(trade: trade.id)),
                 ),
             ],
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton.icon(
+              key: const Key('all-trades'),
+              onPressed: () => _showAllTrades(context),
+              icon: const Icon(Icons.apps),
+              label: Text(l10n.allTrades(Trade.values.length)),
+            ),
           ),
           const SizedBox(height: 16),
           _UrgentCard(
@@ -124,8 +134,50 @@ class ClientHomeScreen extends ConsumerWidget {
   }
 }
 
+/// Tous les métiers, dans une feuille qui monte du bas de l'écran.
+void _showAllTrades(BuildContext context) {
+  final l10n = AppLocalizations.of(context);
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (ctx) => DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.7,
+      maxChildSize: 0.92,
+      builder: (ctx, scroll) => ListView(
+        controller: scroll,
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+        children: [
+          Text(l10n.allTradesTitle, style: Theme.of(ctx).textTheme.titleLarge),
+          const SizedBox(height: 12),
+          GridView.count(
+            crossAxisCount: 3,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: 0.95,
+            children: [
+              for (final trade in Trade.values)
+                _TradeTile(
+                  key: Key('sheet-trade-${trade.id}'),
+                  trade: trade,
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    context.push(AppRoutes.newRequest(trade: trade.id));
+                  },
+                ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 class _TradeTile extends StatelessWidget {
-  const _TradeTile({required this.trade, required this.onTap});
+  const _TradeTile({super.key, required this.trade, required this.onTap});
 
   final Trade trade;
   final VoidCallback onTap;
@@ -155,7 +207,7 @@ class _TradeTile extends StatelessWidget {
               Text(
                 trade.label(AppLocalizations.of(context)),
                 textAlign: TextAlign.center,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodyMedium
                     ?.copyWith(fontWeight: FontWeight.w600),

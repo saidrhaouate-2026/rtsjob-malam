@@ -15,6 +15,9 @@ abstract class UserRepository {
 
   Future<void> updateProfile(AppUser user);
 
+  /// Photo de profil (chemin Storage) ; null pour la supprimer.
+  Future<void> setPhoto(String uid, String? path);
+
   /// Jeton de notification de l'appareil (null à la déconnexion) et langue.
   Future<void> saveDevice(String uid, {String? token, required String locale});
 
@@ -76,8 +79,13 @@ class FirestoreUserRepository implements UserRepository {
   }) => _user(uid).update({'fcmToken': token, 'locale': locale});
 
   @override
-  Future<void> updateProfile(AppUser user) =>
-      _user(user.uid).update({'name': user.name, 'district': user.district});
+  Future<void> updateProfile(AppUser user) => _user(
+    user.uid,
+  ).update({'name': user.name, 'city': user.city, 'district': user.district});
+
+  @override
+  Future<void> setPhoto(String uid, String? path) =>
+      _user(uid).update({'photoUrl': path});
 
   @override
   Future<String> diagnoseWriteFailure(
