@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/config/build_flags.dart';
 import '../../../core/router/session_redirect.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/app_logo.dart';
@@ -73,6 +74,24 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
               l10n.tagline,
               style: text.bodyLarge?.copyWith(color: colors.onSurfaceVariant),
             ),
+            if (BuildFlags.testAuth) ...[
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: colors.error.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  'Mode test : numéro 600000001, code 123456',
+                  textDirection: TextDirection.ltr,
+                  style: text.bodySmall?.copyWith(color: colors.error),
+                ),
+              ),
+            ],
             const SizedBox(height: 36),
             Text(l10n.phoneTitle, style: text.titleLarge),
             const SizedBox(height: 6),
