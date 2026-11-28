@@ -1,0 +1,70 @@
+# Publication automatique vers Firebase (projet malam-a1f50).
+# À chaque envoi sur la branche main qui touche aux règles :
+#   1. les tests des règles de sécurité tournent sur l'émulateur ;
+#   2. s'ils passent, les règles Firestore et Storage sont publiées.
+# La clé de déploiement est rangée dans les secrets GitHub
+# (FIREBASE_SERVICE_ACCOUNT) : elle n'apparaît jamais dans le code.
+name: Publication Firebase
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - firestore.rules
+      - storage.rules
+      - firebase.json
+      - firestore-tests/**
+      - functions/**
+      - .github/workflows/firebase-deploy.yml
+  workflow_dispatch:
+
+concurrency:
+  group: firebase-deploy
+  cancel-in-progress: false
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Installer les outils de test
+        working-directory: firestore-tests
+        run: npm ci
+
+      - name: Tester les règles de sécurité (émulateur)
+        working-directory: firestore-tests
+        run: npm test
+
+      - name: Vérifier la présence de la clé de déploiement
+        id: key
+        env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "Secret FIREBASE_SERVICE_ACCOUNT absent : publication ignorée."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publier les règles Firestore et Storage
+        if: steps.key.outputs.present == 'true'
+        env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$KEY" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx --prefix firestore-tests firebase deploy \
+            --only firestore:rules,storage \
+            --project malam-a1f50 --non-interactive --force
+          rm -f "$RUNNER_TEMP/sa.json"

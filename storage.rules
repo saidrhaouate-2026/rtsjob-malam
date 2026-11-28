@@ -1,0 +1,44 @@
+rules_version = '2';
+
+// Règles du stockage (photos et messages vocaux des demandes).
+// Chaque fichier est rangé sous requests/{requestId}/… et protégé d'après la
+// demande correspondante dans Firestore.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function req(requestId) {
+      return firestore.get(/databases/(default)/documents/requests/$(requestId)).data;
+    }
+
+    function approvedArtisanFor(r) {
+      return firestore.exists(/databases/(default)/documents/artisans/$(request.auth.uid))
+        && firestore.get(/databases/(default)/documents/artisans/$(request.auth.uid)).data.status == 'approved'
+        && r.trade in firestore.get(/databases/(default)/documents/artisans/$(request.auth.uid)).data.trades;
+    }
+
+    match /requests/{requestId}/{fileName} {
+      // Lecture : le client, l'artisan choisi, ou un artisan validé du bon
+      // métier tant que la demande est ouverte.
+      allow read: if request.auth != null
+        && (req(requestId).clientId == request.auth.uid
+            || req(requestId).assignedArtisanId == request.auth.uid
+            || (req(requestId).status == 'open' && approvedArtisanFor(req(requestId))));
+
+      // Envoi : seulement le client, sur sa demande encore ouverte ;
+      // images ou sons de moins de 10 Mo.
+      allow create: if request.auth != null
+        && req(requestId).clientId == request.auth.uid
+        && req(requestId).status == 'open'
+        && request.resource.size < 10 * 1024 * 1024
+        && (request.resource.contentType.matches('image/.*')
+            || request.resource.contentType.matches('audio/.*'));
+
+      allow update, delete: if false;
+    }
+
+    // Tout le reste est fermé.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
