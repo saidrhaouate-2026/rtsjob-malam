@@ -111,6 +111,16 @@ class InMemoryUserRepository implements UserRepository {
     _changes.add(null);
   }
 
+  /// Jetons de notification et langues enregistrés (uid → (jeton, langue)).
+  final devices = <String, (String?, String)>{};
+
+  @override
+  Future<void> saveDevice(
+    String uid, {
+    String? token,
+    required String locale,
+  }) async => devices[uid] = (token, locale);
+
   @override
   Future<String> diagnoseWriteFailure(
     String uid, {

@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/router/app_router.dart';
 import 'core/settings/app_settings.dart';
 import 'core/theme/app_theme.dart';
+import 'features/notifications/presentation/push_listener.dart';
 import 'l10n/generated/app_localizations.dart';
 
 class MalemApp extends ConsumerWidget {
@@ -22,6 +23,8 @@ class MalemApp extends ConsumerWidget {
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       debugShowCheckedModeBanner: false,
       routerConfig: ref.watch(routerProvider),
+      scaffoldMessengerKey: scaffoldMessengerKey,
+      builder: (context, child) => PushListener(child: child!),
       // Le thème suit le mode : clair (client) ou sombre (artisan).
       theme: AppTheme.client(),
       darkTheme: AppTheme.artisan(),

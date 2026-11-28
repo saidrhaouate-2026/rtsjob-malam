@@ -784,4 +784,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get unknownName => '(بدون اسم)';
+
+  @override
+  String get seeButton => 'عرض';
 }

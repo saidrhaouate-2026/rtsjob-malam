@@ -15,6 +15,9 @@ abstract class UserRepository {
 
   Future<void> updateProfile(AppUser user);
 
+  /// Jeton de notification de l'appareil (null à la déconnexion) et langue.
+  Future<void> saveDevice(String uid, {String? token, required String locale});
+
   /// Après un refus d'écriture : petit test pour savoir pourquoi
   /// (règles publiées ? profil déjà existant ? téléphone reconnu ?).
   Future<String> diagnoseWriteFailure(String uid, {required String phoneSent});
@@ -64,6 +67,13 @@ class FirestoreUserRepository implements UserRepository {
     }
     return batch.commit();
   }
+
+  @override
+  Future<void> saveDevice(
+    String uid, {
+    String? token,
+    required String locale,
+  }) => _user(uid).update({'fcmToken': token, 'locale': locale});
 
   @override
   Future<void> updateProfile(AppUser user) =>

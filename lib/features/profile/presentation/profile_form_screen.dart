@@ -9,6 +9,7 @@ import '../../auth/presentation/auth_providers.dart';
 import '../../trades/domain/trade.dart';
 import '../domain/app_user.dart';
 import 'profile_providers.dart';
+import '../../../core/settings/app_settings.dart';
 import '../../admin/presentation/admin_providers.dart';
 import '../../../core/router/session_redirect.dart';
 import '../../../shared/widgets/error_snackbar.dart';
@@ -249,6 +250,19 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
                   icon: const Icon(Icons.logout),
                   label: Text(l10n.signOut),
                   onPressed: () async {
+                    // Plus de notifications sur ce téléphone pour ce compte.
+                    final uid = ref.read(authRepositoryProvider).currentUid;
+                    if (uid != null) {
+                      try {
+                        await ref
+                            .read(userRepositoryProvider)
+                            .saveDevice(
+                              uid,
+                              token: null,
+                              locale: ref.read(localeProvider).languageCode,
+                            );
+                      } catch (_) {}
+                    }
                     ref.read(phoneAuthControllerProvider.notifier).reset();
                     await ref.read(authRepositoryProvider).signOut();
                   },

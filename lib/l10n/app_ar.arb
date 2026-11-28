@@ -234,5 +234,6 @@
   "suspendConfirmTitle": "إيقاف {name}؟",
   "suspendConfirmBody": "لن يتوصل بأي طلب حتى إعادة تفعيله.",
   "approveNeedsCin": "تحقق أولا من البطاقة الوطنية للحرفي.",
-  "unknownName": "(بدون اسم)"
+  "unknownName": "(بدون اسم)",
+  "seeButton": "عرض"
 }

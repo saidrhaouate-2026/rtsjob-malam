@@ -798,4 +798,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get unknownName => '(sans nom)';
+
+  @override
+  String get seeButton => 'Voir';
 }

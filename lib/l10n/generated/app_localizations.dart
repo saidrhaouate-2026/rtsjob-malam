@@ -1507,6 +1507,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'(sans nom)'**
   String get unknownName;
+
+  /// No description provided for @seeButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir'**
+  String get seeButton;
 }
 
 class _AppLocalizationsDelegate

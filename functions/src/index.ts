@@ -58,7 +58,7 @@ async function notify(uids: string[], event: Event, route: string) {
         data: { route },
         android: {
           priority: 'high' as const,
-          notification: { channelId: 'malem', sound: 'default' },
+          notification: { sound: 'default' },
         },
       };
     }),
