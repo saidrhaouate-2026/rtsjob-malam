@@ -10,6 +10,7 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../domain/service_request.dart';
 import 'request_providers.dart';
 import 'request_widgets.dart';
+import '../../../shared/widgets/error_snackbar.dart';
 
 /// Demande envoyée : récapitulatif, compte à rebours, annulation.
 /// Les offres des artisans s'afficheront ici (étape 5).
@@ -65,8 +66,8 @@ class _RequestStatusScreenState extends ConsumerState<RequestStatusScreen> {
     try {
       await ref.read(requestRepositoryProvider).cancel(widget.requestId);
       messenger.showSnackBar(SnackBar(content: Text(l10n.requestCancelled)));
-    } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.saveError)));
+    } catch (e) {
+      showErrorSnackBar(messenger, l10n.saveError, e);
     }
   }
 

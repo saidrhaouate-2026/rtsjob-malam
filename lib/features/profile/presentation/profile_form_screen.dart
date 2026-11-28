@@ -9,6 +9,7 @@ import '../../auth/presentation/auth_providers.dart';
 import '../../trades/domain/trade.dart';
 import '../domain/app_user.dart';
 import 'profile_providers.dart';
+import '../../../shared/widgets/error_snackbar.dart';
 
 /// Formulaire de profil : création (fin d'inscription) ou modification.
 class ProfileFormScreen extends ConsumerStatefulWidget {
@@ -89,8 +90,8 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
         messenger.showSnackBar(SnackBar(content: Text(l10n.saved)));
         if (mounted && context.canPop()) context.pop();
       }
-    } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.saveError)));
+    } catch (e) {
+      showErrorSnackBar(messenger, l10n.saveError, e);
     } finally {
       if (mounted) setState(() => _saving = false);
     }

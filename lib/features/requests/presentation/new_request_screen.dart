@@ -12,6 +12,7 @@ import '../data/location_service.dart';
 import '../domain/service_request.dart';
 import 'request_providers.dart';
 import 'request_widgets.dart';
+import '../../../shared/widgets/error_snackbar.dart';
 
 enum _WhenChoice { now, today, schedule }
 
@@ -157,8 +158,8 @@ class _NewRequestScreenState extends ConsumerState<NewRequestScreen> {
             clientId: ref.read(authRepositoryProvider).currentUid!,
           );
       if (mounted) context.pushReplacement(AppRoutes.clientRequest(id));
-    } catch (_) {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.requestSendError)));
+    } catch (e) {
+      showErrorSnackBar(messenger, l10n.requestSendError, e);
     } finally {
       if (mounted) setState(() => _sending = false);
     }
