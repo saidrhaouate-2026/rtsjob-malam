@@ -56,3 +56,8 @@ lib/firebase_options.dart
 *.jks
 *.keystore
 android/key.properties
+
+# Tests des règles Firestore
+firestore-tests/node_modules/
+firebase-debug.log
+firestore-debug.log
