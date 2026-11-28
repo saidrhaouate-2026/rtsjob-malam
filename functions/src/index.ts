@@ -141,6 +141,7 @@ export const widenSearch = onSchedule('every 1 minutes', async () => {
     .where('createdAt', '<=', Timestamp.fromMillis(now - 5 * 60 * 1000))
     .where('createdAt', '>=', Timestamp.fromMillis(now - 15 * 60 * 1000))
     .get();
+  logger.info(`widenSearch : ${snap.size} demande(s) entre 5 et 15 minutes`);
   for (const doc of snap.docs) {
     if (doc.get('status') !== 'open' || doc.get('widenedAt')) continue;
     const offers = await doc.ref.collection('offers').limit(1).get();
