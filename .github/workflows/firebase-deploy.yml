@@ -108,6 +108,7 @@ jobs:
         run: |
           printf '%s' "$KEY" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          (cd firestore-tests && node enable-apis.mjs)
           npx --prefix firestore-tests firebase deploy \
             --only functions \
             --project malam-a1f50 --non-interactive --force
