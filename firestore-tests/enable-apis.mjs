@@ -7,6 +7,9 @@ const APIS = [
   'cloudbilling.googleapis.com',
   'firebasestorage.googleapis.com',
   'firebasehosting.googleapis.com',
+  // Connexion par SMS sur Android : vérification de l'application.
+  'playintegrity.googleapis.com',
+  'identitytoolkit.googleapis.com',
 ];
 
 const client = await new GoogleAuth({
