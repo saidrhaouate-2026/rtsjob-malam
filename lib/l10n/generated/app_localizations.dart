@@ -1901,13 +1901,13 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeClientTitle.
   ///
   /// In fr, this message translates to:
-  /// **'A · Je suis client'**
+  /// **'Client'**
   String get welcomeClientTitle;
 
   /// No description provided for @welcomeArtisanTitle.
   ///
   /// In fr, this message translates to:
-  /// **'B · Je suis artisan'**
+  /// **'Artisan'**
   String get welcomeArtisanTitle;
 
   /// No description provided for @alreadyAccount.

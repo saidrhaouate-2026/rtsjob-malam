@@ -91,8 +91,8 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester);
-    expect(find.text('A · Je suis client'), findsOneWidget);
-    expect(find.text('B · Je suis artisan'), findsOneWidget);
+    expect(find.text('Client'), findsOneWidget);
+    expect(find.text('Artisan'), findsOneWidget);
     await openPhone(tester, start: 'artisan');
     expect(find.text('Votre numéro de téléphone'), findsOneWidget);
     expect(find.text('Inscription artisan'), findsOneWidget);
@@ -248,7 +248,7 @@ void main() {
     );
     await tester.tap(signOut);
     await tester.pumpAndSettle();
-    expect(find.text('A · Je suis client'), findsOneWidget);
+    expect(find.text('Client'), findsOneWidget);
   });
 
   testWidgets('passage en arabe : sens droite-à-gauche', (tester) async {
@@ -384,6 +384,6 @@ void main() {
     await tester.tap(find.byKey(const Key('confirm-delete-account')));
     await tester.pumpAndSettle();
     expect(users.deletionRequests, {uid});
-    expect(find.text('A · Je suis client'), findsOneWidget);
+    expect(find.text('Client'), findsOneWidget);
   });
 }

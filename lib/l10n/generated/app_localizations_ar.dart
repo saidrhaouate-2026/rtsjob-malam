@@ -1007,10 +1007,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get signUpTitle => 'التسجيل';
 
   @override
-  String get welcomeClientTitle => 'أ · أنا زبون';
+  String get welcomeClientTitle => 'زبون';
 
   @override
-  String get welcomeArtisanTitle => 'ب · أنا حرفي';
+  String get welcomeArtisanTitle => 'حرفي';
 
   @override
   String get alreadyAccount => 'لديك حساب بالفعل؟';

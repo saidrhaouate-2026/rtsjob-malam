@@ -1025,10 +1025,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get signUpTitle => 'Inscription';
 
   @override
-  String get welcomeClientTitle => 'A · Je suis client';
+  String get welcomeClientTitle => 'Client';
 
   @override
-  String get welcomeArtisanTitle => 'B · Je suis artisan';
+  String get welcomeArtisanTitle => 'Artisan';
 
   @override
   String get alreadyAccount => 'Vous avez déjà un compte ?';
