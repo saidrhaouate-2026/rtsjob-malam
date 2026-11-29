@@ -39,8 +39,14 @@ Future<void> pumpApp(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Numéro + code SMS. Le code 123456 est accepté par le faux service.
-Future<void> signIn(WidgetTester tester, {String code = '123456'}) async {
+/// Écran d'accueil (A client / B artisan / se connecter), puis numéro et
+/// code SMS. Le code 123456 est accepté par le faux service.
+Future<void> signIn(
+  WidgetTester tester, {
+  String code = '123456',
+  String start = 'client',
+}) async {
+  await openPhone(tester, start: start);
   await tester.enterText(find.byKey(const Key('phone-field')), '0600000001');
   await tester.tap(find.byKey(const Key('send-code')));
   await tester.pumpAndSettle();
@@ -48,9 +54,24 @@ Future<void> signIn(WidgetTester tester, {String code = '123456'}) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> fillProfile(WidgetTester tester) async {
-  await tester.enterText(find.byKey(const Key('name-field')), 'Sara Bennani');
+/// Depuis l'écran d'accueil : `client`, `artisan` ou `sign-in`.
+Future<void> openPhone(WidgetTester tester, {String start = 'client'}) async {
+  await tester.tap(find.byKey(Key('welcome-$start')));
+  await tester.pumpAndSettle();
+}
+
+Future<void> fillProfile(WidgetTester tester, {String? cin}) async {
+  await tester.enterText(find.byKey(const Key('first-name-field')), 'Sara');
+  await tester.enterText(find.byKey(const Key('last-name-field')), 'Bennani');
+  if (cin != null) {
+    await tester.enterText(find.byKey(const Key('cin-field')), cin);
+  }
   await tester.enterText(find.byKey(const Key('district-field')), 'Malabata');
+}
+
+Future<void> scrollToTop(WidgetTester tester) async {
+  await tester.drag(find.byType(Scrollable).first, const Offset(0, 5000));
+  await tester.pumpAndSettle();
 }
 
 Future<void> tapSave(WidgetTester tester) async {
@@ -66,13 +87,26 @@ Future<void> tapSave(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('démarre sur l’écran du numéro', (tester) async {
+  testWidgets('démarre sur l’accueil : A client, B artisan, se connecter', (
+    tester,
+  ) async {
     await pumpApp(tester);
+    expect(find.text('A · Je suis client'), findsOneWidget);
+    expect(find.text('B · Je suis artisan'), findsOneWidget);
+    await openPhone(tester, start: 'artisan');
     expect(find.text('Votre numéro de téléphone'), findsOneWidget);
+    expect(find.text('Inscription artisan'), findsOneWidget);
+  });
+
+  testWidgets('« Se connecter » sans profil → choix du rôle', (tester) async {
+    await pumpApp(tester);
+    await signIn(tester, start: 'sign-in');
+    expect(find.text('Comment voulez-vous utiliser Mâlem ?'), findsOneWidget);
   });
 
   testWidgets('refuse un numéro invalide', (tester) async {
     await pumpApp(tester);
+    await openPhone(tester);
     await tester.enterText(find.byKey(const Key('phone-field')), '0522123456');
     await tester.tap(find.byKey(const Key('send-code')));
     await tester.pumpAndSettle();
@@ -95,15 +129,12 @@ void main() {
   ) async {
     await pumpApp(tester);
     await signIn(tester);
-    expect(find.text('Comment voulez-vous utiliser Mâlem ?'), findsOneWidget);
-
-    await tester.tap(find.byKey(const Key('role-client')));
-    await tester.pumpAndSettle();
+    // Rôle choisi sur l'accueil : directement le formulaire.
     expect(find.text('Votre profil'), findsOneWidget);
 
     // Formulaire vide → erreurs affichées, rien n'est créé.
     await tapSave(tester);
-    expect(find.text('Entrez votre nom (2 à 50 caractères).'), findsOneWidget);
+    expect(find.text('Entrez 1 à 30 caractères.'), findsNWidgets(2));
     expect(users.userFor(auth.currentUid!), isNull);
 
     await fillProfile(tester);
@@ -112,6 +143,9 @@ void main() {
     final saved = users.userFor(auth.currentUid!)!;
     expect(saved.role, UserRole.client);
     expect(saved.name, 'Sara Bennani');
+    expect(saved.firstName, 'Sara');
+    expect(saved.lastName, 'Bennani');
+    expect(saved.cin, isNull); // facultative pour un client
     expect(saved.phone, '+212600000001');
     expect(find.text('Bonjour Sara'), findsOneWidget);
     expect(find.text('Plomberie'), findsOneWidget);
@@ -127,13 +161,19 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester);
-    await signIn(tester);
-    await tester.tap(find.byKey(const Key('role-artisan')));
-    await tester.pumpAndSettle();
+    await signIn(tester, start: 'artisan');
     await fillProfile(tester);
 
     await tapSave(tester);
     expect(find.text('Choisissez au moins un métier.'), findsOneWidget);
+    expect(
+      find.text('La CIN est obligatoire pour un artisan.'),
+      findsOneWidget,
+    );
+    await tester.enterText(find.byKey(const Key('cin-field')), '12AB');
+    await tapSave(tester);
+    expect(find.textContaining('CIN invalide'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('cin-field')), 'bk 123456');
 
     for (final id in ['plomberie', 'electricite']) {
       final chip = find.byKey(Key('trade-$id'));
@@ -146,6 +186,7 @@ void main() {
 
     final uid = auth.currentUid!;
     expect(users.userFor(uid)!.role, UserRole.artisan);
+    expect(users.userFor(uid)!.cin, 'BK123456');
     expect(users.artisanTrades[uid], [Trade.plumbing, Trade.electricity]);
     expect(find.text('Hors ligne'), findsOneWidget);
     // Nouvel artisan : en attente de validation par l'admin.
@@ -164,20 +205,41 @@ void main() {
   testWidgets('modifier son profil puis se déconnecter', (tester) async {
     await pumpApp(tester);
     await signIn(tester);
-    await tester.tap(find.byKey(const Key('role-client')));
-    await tester.pumpAndSettle();
     await fillProfile(tester);
     await tapSave(tester);
 
     await tester.tap(find.byKey(const Key('open-profile')));
     await tester.pumpAndSettle();
     expect(find.text('Mon profil'), findsOneWidget);
-    await tester.enterText(find.byKey(const Key('name-field')), 'Sara B.');
+    await tester.enterText(find.byKey(const Key('last-name-field')), 'B.');
+    await tester.enterText(find.byKey(const Key('cin-field')), 'K4567');
     await tapSave(tester);
     expect(users.userFor(auth.currentUid!)!.name, 'Sara B.');
+    expect(users.userFor(auth.currentUid!)!.cin, 'K4567');
 
+    // CIN enregistrée : verrouillée ensuite. Thème « Sombre » au passage.
     await tester.tap(find.byKey(const Key('open-profile')));
     await tester.pumpAndSettle();
+    final cin = tester.widget<TextField>(
+      find.descendant(
+        of: find.byKey(const Key('cin-field')),
+        matching: find.byType(TextField),
+      ),
+    );
+    expect(cin.enabled, isFalse);
+    final dark = find.text('Sombre');
+    await tester.scrollUntilVisible(
+      dark,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(dark);
+    await tester.pumpAndSettle();
+    expect(Theme.of(tester.element(dark)).brightness, Brightness.dark);
+    await tester.tap(find.text('Clair'));
+    await tester.pumpAndSettle();
+    expect(Theme.of(tester.element(dark)).brightness, Brightness.light);
+
     final signOut = find.byKey(const Key('sign-out'));
     await tester.scrollUntilVisible(
       signOut,
@@ -186,7 +248,7 @@ void main() {
     );
     await tester.tap(signOut);
     await tester.pumpAndSettle();
-    expect(find.text('Votre numéro de téléphone'), findsOneWidget);
+    expect(find.text('A · Je suis client'), findsOneWidget);
   });
 
   testWidgets('passage en arabe : sens droite-à-gauche', (tester) async {
@@ -195,9 +257,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('العربية'));
     await tester.pumpAndSettle();
-    expect(find.text('رقم هاتفك'), findsOneWidget);
+    expect(find.text('التسجيل'), findsOneWidget);
     expect(
-      Directionality.of(tester.element(find.text('رقم هاتفك'))),
+      Directionality.of(tester.element(find.text('التسجيل'))),
       TextDirection.rtl,
     );
   });
@@ -205,8 +267,6 @@ void main() {
   testWidgets('ville, photo de profil et tous les métiers', (tester) async {
     await pumpApp(tester);
     await signIn(tester);
-    await tester.tap(find.byKey(const Key('role-client')));
-    await tester.pumpAndSettle();
     await fillProfile(tester);
     // Ville choisie à l'inscription.
     await tester.tap(find.byKey(const Key('city-field')));
@@ -264,10 +324,8 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester);
-    await signIn(tester);
-    await tester.tap(find.byKey(const Key('role-artisan')));
-    await tester.pumpAndSettle();
-    await fillProfile(tester);
+    await signIn(tester, start: 'artisan');
+    await fillProfile(tester, cin: 'K123456');
     final plumbing = find.byKey(const Key('trade-plomberie'));
     await tester.ensureVisible(plumbing);
     await tester.pumpAndSettle();
@@ -301,8 +359,6 @@ void main() {
   ) async {
     await pumpApp(tester);
     await signIn(tester);
-    await tester.tap(find.byKey(const Key('role-client')));
-    await tester.pumpAndSettle();
     await fillProfile(tester);
     await tapSave(tester);
     final uid = auth.currentUid!;
@@ -328,6 +384,6 @@ void main() {
     await tester.tap(find.byKey(const Key('confirm-delete-account')));
     await tester.pumpAndSettle();
     expect(users.deletionRequests, {uid});
-    expect(find.text('Votre numéro de téléphone'), findsOneWidget);
+    expect(find.text('A · Je suis client'), findsOneWidget);
   });
 }

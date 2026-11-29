@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,7 +39,10 @@ class ProfileFormScreen extends ConsumerStatefulWidget {
 
 class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _name = TextEditingController();
+  final _firstName = TextEditingController();
+  final _lastName = TextEditingController();
+  final _cin = TextEditingController();
+  bool _cinLocked = false;
   final _district = TextEditingController();
   final Set<Trade> _trades = {};
   String _city = launchCity;
@@ -51,7 +55,10 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
     super.initState();
     if (!widget.isCreate) {
       final user = ref.read(currentUserProvider).value;
-      _name.text = user?.name ?? '';
+      _firstName.text = user?.firstName ?? '';
+      _lastName.text = user?.lastName ?? '';
+      _cin.text = user?.cin ?? '';
+      _cinLocked = user?.cin != null;
       _district.text = user?.district ?? '';
       final city = MoroccanCity.fromId(user?.city);
       if (city != null) _city = city.id;
@@ -60,6 +67,12 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
   }
 
   bool get _isArtisan => _role == UserRole.artisan;
+
+  /// CIN saisie (normalisée), ou null si le champ est vide.
+  String? get _cinValue {
+    final v = ProfileValidation.normalizeCin(_cin.text);
+    return v.isEmpty ? null : v;
+  }
 
   Future<void> _deleteAccount() async {
     final l10n = AppLocalizations.of(context);
@@ -137,7 +150,9 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
 
   @override
   void dispose() {
-    _name.dispose();
+    _firstName.dispose();
+    _lastName.dispose();
+    _cin.dispose();
     _district.dispose();
     super.dispose();
   }
@@ -163,7 +178,10 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
           AppUser(
             uid: auth.currentUid!,
             role: _role,
-            name: _name.text.trim(),
+            name: ProfileValidation.fullName(_firstName.text, _lastName.text),
+            firstName: _firstName.text.trim(),
+            lastName: _lastName.text.trim(),
+            cin: _cinValue,
             phone: auth.currentPhone ?? '',
             city: _city,
             district: _district.text.trim(),
@@ -178,7 +196,9 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
         final user = ref.read(currentUserProvider).value!;
         await repo.updateProfile(
           user.copyWith(
-            name: _name.text.trim(),
+            firstName: _firstName.text.trim(),
+            lastName: _lastName.text.trim(),
+            cin: _cinLocked ? null : _cinValue,
             city: _city,
             district: _district.text.trim(),
           ),
@@ -235,224 +255,309 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
         top: false,
         child: Form(
           key: _formKey,
-          child: ListView(
+          // Tous les champs restent construits (et donc vérifiés à
+          // l'enregistrement), même ceux qui sont hors de l'écran.
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-            children: [
-              if (me != null) ...[
-                Center(
-                  child: UserAvatar(
-                    key: const Key('profile-avatar'),
-                    name: me.name,
-                    photoPath: me.photoUrl,
-                    radius: 44,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  l10n.profilePhoto,
-                  textAlign: TextAlign.center,
-                  style: text.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  children: [
-                    TextButton.icon(
-                      key: const Key('change-photo'),
-                      onPressed: _photoBusy
-                          ? null
-                          : () => _changePhoto(remove: false),
-                      icon: _photoBusy
-                          ? const SizedBox.square(
-                              dimension: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.photo_camera_outlined),
-                      label: Text(
-                        me.photoUrl == null ? l10n.addPhoto : l10n.changePhoto,
-                      ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (me != null) ...[
+                  Center(
+                    child: UserAvatar(
+                      key: const Key('profile-avatar'),
+                      name: me.name,
+                      photoPath: me.photoUrl,
+                      radius: 44,
                     ),
-                    if (me.photoUrl != null)
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.profilePhoto,
+                    textAlign: TextAlign.center,
+                    style: text.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    children: [
                       TextButton.icon(
-                        key: const Key('remove-photo'),
+                        key: const Key('change-photo'),
                         onPressed: _photoBusy
                             ? null
-                            : () => _changePhoto(remove: true),
-                        icon: const Icon(Icons.delete_outline),
-                        label: Text(l10n.removePhoto),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-              ],
-              TextFormField(
-                key: const Key('name-field'),
-                controller: _name,
-                textCapitalization: TextCapitalization.words,
-                textInputAction: TextInputAction.next,
-                autofillHints: const [AutofillHints.name],
-                decoration: InputDecoration(labelText: l10n.nameLabel),
-                validator: (v) => ProfileValidation.isValidName(v ?? '')
-                    ? null
-                    : l10n.nameInvalid,
-              ),
-              const SizedBox(height: 14),
-              DropdownButtonFormField<String>(
-                key: const Key('city-field'),
-                initialValue: _city,
-                isExpanded: true,
-                menuMaxHeight: 420,
-                decoration: InputDecoration(labelText: l10n.cityLabel),
-                items: [
-                  for (final c in MoroccanCity.all)
-                    DropdownMenuItem(value: c.id, child: Text(c.label(lang))),
-                ],
-                onChanged: (v) => setState(() => _city = v ?? _city),
-                validator: (v) =>
-                    MoroccanCity.fromId(v) == null ? l10n.cityInvalid : null,
-              ),
-              const SizedBox(height: 14),
-              TextFormField(
-                key: const Key('district-field'),
-                controller: _district,
-                textCapitalization: TextCapitalization.words,
-                decoration: InputDecoration(
-                  labelText: l10n.districtLabel,
-                  hintText: l10n.districtHint,
-                ),
-                validator: (v) => ProfileValidation.isValidDistrict(v ?? '')
-                    ? null
-                    : l10n.districtInvalid,
-              ),
-              const SizedBox(height: 14),
-              Directionality(
-                textDirection: TextDirection.ltr,
-                child: TextFormField(
-                  initialValue: phone == null
-                      ? ''
-                      : MoroccanPhone.format(phone),
-                  enabled: false,
-                  decoration: InputDecoration(
-                    labelText: l10n.phoneReadOnlyLabel,
-                  ),
-                ),
-              ),
-              if (showTrades) ...[
-                const SizedBox(height: 24),
-                Text(
-                  widget.isCreate ? l10n.tradesLabel : l10n.myTrades,
-                  style: text.titleMedium,
-                ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final trade in Trade.values)
-                      FilterChip(
-                        key: Key('trade-${trade.id}'),
-                        avatar: Icon(trade.icon, size: 18),
-                        label: Text(trade.label(l10n)),
-                        selected: _trades.contains(trade),
-                        onSelected: (on) => setState(() {
-                          on ? _trades.add(trade) : _trades.remove(trade);
-                          _showTradesError = false;
-                        }),
-                      ),
-                  ],
-                ),
-                if (_showTradesError) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.tradesInvalid,
-                    style: text.bodySmall?.copyWith(color: colors.error),
-                  ),
-                ],
-                if (widget.isCreate) ...[
-                  const SizedBox(height: 16),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        Icons.verified_user_outlined,
-                        size: 20,
-                        color: colors.onSurfaceVariant,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          l10n.artisanPendingNote,
-                          style: text.bodySmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
+                            : () => _changePhoto(remove: false),
+                        icon: _photoBusy
+                            ? const SizedBox.square(
+                                dimension: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.photo_camera_outlined),
+                        label: Text(
+                          me.photoUrl == null
+                              ? l10n.addPhoto
+                              : l10n.changePhoto,
                         ),
                       ),
+                      if (me.photoUrl != null)
+                        TextButton.icon(
+                          key: const Key('remove-photo'),
+                          onPressed: _photoBusy
+                              ? null
+                              : () => _changePhoto(remove: true),
+                          icon: const Icon(Icons.delete_outline),
+                          label: Text(l10n.removePhoto),
+                        ),
                     ],
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                TextFormField(
+                  key: const Key('first-name-field'),
+                  controller: _firstName,
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.givenName],
+                  decoration: InputDecoration(labelText: l10n.firstNameLabel),
+                  validator: (v) => ProfileValidation.isValidNamePart(v ?? '')
+                      ? null
+                      : l10n.namePartInvalid,
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  key: const Key('last-name-field'),
+                  controller: _lastName,
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.familyName],
+                  decoration: InputDecoration(labelText: l10n.lastNameLabel),
+                  validator: (v) => ProfileValidation.isValidNamePart(v ?? '')
+                      ? null
+                      : l10n.namePartInvalid,
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  key: const Key('cin-field'),
+                  controller: _cin,
+                  enabled: !_cinLocked,
+                  textCapitalization: TextCapitalization.characters,
+                  textInputAction: TextInputAction.next,
+                  inputFormatters: [LengthLimitingTextInputFormatter(10)],
+                  decoration: InputDecoration(
+                    labelText: l10n.cinLabel,
+                    helperText: _cinLocked
+                        ? l10n.cinLocked
+                        : '${_isArtisan ? l10n.cinHintRequired : l10n.cinHintOptional}\n${l10n.cinPrivate}',
+                    helperMaxLines: 3,
+                  ),
+                  validator: (v) {
+                    if (_cinLocked) return null;
+                    final value = (v ?? '').trim();
+                    if (value.isEmpty) {
+                      return _isArtisan ? l10n.cinRequired : null;
+                    }
+                    return ProfileValidation.isValidCin(value)
+                        ? null
+                        : l10n.cinInvalid;
+                  },
+                ),
+                const SizedBox(height: 14),
+                DropdownButtonFormField<String>(
+                  key: const Key('city-field'),
+                  initialValue: _city,
+                  isExpanded: true,
+                  menuMaxHeight: 420,
+                  decoration: InputDecoration(labelText: l10n.cityLabel),
+                  items: [
+                    for (final c in MoroccanCity.all)
+                      DropdownMenuItem(value: c.id, child: Text(c.label(lang))),
+                  ],
+                  onChanged: (v) => setState(() => _city = v ?? _city),
+                  validator: (v) =>
+                      MoroccanCity.fromId(v) == null ? l10n.cityInvalid : null,
+                ),
+                const SizedBox(height: 14),
+                TextFormField(
+                  key: const Key('district-field'),
+                  controller: _district,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: InputDecoration(
+                    labelText: l10n.districtLabel,
+                    hintText: l10n.districtHint,
+                  ),
+                  validator: (v) => ProfileValidation.isValidDistrict(v ?? '')
+                      ? null
+                      : l10n.districtInvalid,
+                ),
+                const SizedBox(height: 14),
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: TextFormField(
+                    initialValue: phone == null
+                        ? ''
+                        : MoroccanPhone.format(phone),
+                    enabled: false,
+                    decoration: InputDecoration(
+                      labelText: l10n.phoneReadOnlyLabel,
+                    ),
+                  ),
+                ),
+                if (showTrades) ...[
+                  const SizedBox(height: 24),
+                  Text(
+                    widget.isCreate ? l10n.tradesLabel : l10n.myTrades,
+                    style: text.titleMedium,
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final trade in Trade.values)
+                        FilterChip(
+                          key: Key('trade-${trade.id}'),
+                          avatar: Icon(trade.icon, size: 18),
+                          label: Text(trade.label(l10n)),
+                          selected: _trades.contains(trade),
+                          onSelected: (on) => setState(() {
+                            on ? _trades.add(trade) : _trades.remove(trade);
+                            _showTradesError = false;
+                          }),
+                        ),
+                    ],
+                  ),
+                  if (_showTradesError) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.tradesInvalid,
+                      style: text.bodySmall?.copyWith(color: colors.error),
+                    ),
+                  ],
+                  if (widget.isCreate) ...[
+                    const SizedBox(height: 16),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.verified_user_outlined,
+                          size: 20,
+                          color: colors.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            l10n.artisanPendingNote,
+                            style: text.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+                if (!widget.isCreate) ...[
+                  const SizedBox(height: 24),
+                  Text(l10n.themeLabel, style: text.titleMedium),
+                  const SizedBox(height: 10),
+                  SegmentedButton<ThemeChoice>(
+                    key: const Key('theme-choice'),
+                    showSelectedIcon: false,
+                    segments: [
+                      ButtonSegment(
+                        value: ThemeChoice.auto,
+                        icon: const Icon(Icons.brightness_auto_outlined),
+                        label: Text(l10n.themeAuto),
+                      ),
+                      ButtonSegment(
+                        value: ThemeChoice.light,
+                        icon: const Icon(Icons.light_mode_outlined),
+                        label: Text(l10n.themeLight),
+                      ),
+                      ButtonSegment(
+                        value: ThemeChoice.dark,
+                        icon: const Icon(Icons.dark_mode_outlined),
+                        label: Text(l10n.themeDark),
+                      ),
+                    ],
+                    selected: {ref.watch(themeChoiceProvider)},
+                    onSelectionChanged: (s) =>
+                        ref.read(themeChoiceProvider.notifier).set(s.first),
+                  ),
+                  if (ref.watch(themeChoiceProvider) == ThemeChoice.auto) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      l10n.themeAutoHint,
+                      style: text.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ],
+                const SizedBox(height: 28),
+                FilledButton(
+                  key: const Key('save-profile'),
+                  onPressed: _saving ? null : _submit,
+                  child: _saving
+                      ? const SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(widget.isCreate ? l10n.finishSignUp : l10n.save),
+                ),
+                if (!widget.isCreate &&
+                    (ref.watch(isAdminProvider).value ?? false)) ...[
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    key: const Key('open-admin'),
+                    icon: const Icon(Icons.admin_panel_settings_outlined),
+                    label: Text(l10n.adminMode),
+                    onPressed: () => context.push(AppRoutes.admin),
+                  ),
+                ],
+                if (!widget.isCreate) ...[
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    key: const Key('sign-out'),
+                    icon: const Icon(Icons.logout),
+                    label: Text(l10n.signOut),
+                    onPressed: () async {
+                      // Plus de notifications sur ce téléphone pour ce compte.
+                      final uid = ref.read(authRepositoryProvider).currentUid;
+                      if (uid != null) {
+                        try {
+                          await ref
+                              .read(userRepositoryProvider)
+                              .saveDevice(
+                                uid,
+                                token: null,
+                                locale: ref.read(localeProvider).languageCode,
+                              );
+                        } catch (_) {}
+                      }
+                      ref.read(phoneAuthControllerProvider.notifier).reset();
+                      await ref.read(authRepositoryProvider).signOut();
+                    },
+                  ),
+                  const SizedBox(height: 4),
+                  TextButton.icon(
+                    key: const Key('privacy-policy'),
+                    icon: const Icon(Icons.privacy_tip_outlined),
+                    label: Text(l10n.privacyPolicy),
+                    onPressed: () => openExternal(context, privacyPolicyUri),
+                  ),
+                  TextButton.icon(
+                    key: const Key('delete-account'),
+                    style: TextButton.styleFrom(foregroundColor: colors.error),
+                    icon: const Icon(Icons.delete_forever_outlined),
+                    label: Text(l10n.deleteAccount),
+                    onPressed: _deleteAccount,
                   ),
                 ],
               ],
-              const SizedBox(height: 28),
-              FilledButton(
-                key: const Key('save-profile'),
-                onPressed: _saving ? null : _submit,
-                child: _saving
-                    ? const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(widget.isCreate ? l10n.finishSignUp : l10n.save),
-              ),
-              if (!widget.isCreate &&
-                  (ref.watch(isAdminProvider).value ?? false)) ...[
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  key: const Key('open-admin'),
-                  icon: const Icon(Icons.admin_panel_settings_outlined),
-                  label: Text(l10n.adminMode),
-                  onPressed: () => context.push(AppRoutes.admin),
-                ),
-              ],
-              if (!widget.isCreate) ...[
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  key: const Key('sign-out'),
-                  icon: const Icon(Icons.logout),
-                  label: Text(l10n.signOut),
-                  onPressed: () async {
-                    // Plus de notifications sur ce téléphone pour ce compte.
-                    final uid = ref.read(authRepositoryProvider).currentUid;
-                    if (uid != null) {
-                      try {
-                        await ref
-                            .read(userRepositoryProvider)
-                            .saveDevice(
-                              uid,
-                              token: null,
-                              locale: ref.read(localeProvider).languageCode,
-                            );
-                      } catch (_) {}
-                    }
-                    ref.read(phoneAuthControllerProvider.notifier).reset();
-                    await ref.read(authRepositoryProvider).signOut();
-                  },
-                ),
-                const SizedBox(height: 4),
-                TextButton.icon(
-                  key: const Key('privacy-policy'),
-                  icon: const Icon(Icons.privacy_tip_outlined),
-                  label: Text(l10n.privacyPolicy),
-                  onPressed: () => openExternal(context, privacyPolicyUri),
-                ),
-                TextButton.icon(
-                  key: const Key('delete-account'),
-                  style: TextButton.styleFrom(foregroundColor: colors.error),
-                  icon: const Icon(Icons.delete_forever_outlined),
-                  label: Text(l10n.deleteAccount),
-                  onPressed: _deleteAccount,
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),

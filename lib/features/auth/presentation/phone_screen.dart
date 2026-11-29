@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../profile/domain/app_user.dart';
+import '../../profile/presentation/profile_providers.dart';
+
 import '../../../core/config/build_flags.dart';
 import '../../../core/router/session_redirect.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -89,6 +92,26 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                   'Mode test : numéro 600000001, code 123456',
                   textDirection: TextDirection.ltr,
                   style: text.bodySmall?.copyWith(color: colors.error),
+                ),
+              ),
+            ],
+            if (ref.watch(pendingRoleProvider) case final role?) ...[
+              const SizedBox(height: 16),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Chip(
+                  key: const Key('signup-role'),
+                  avatar: Icon(
+                    role == UserRole.artisan
+                        ? Icons.construction
+                        : Icons.home_repair_service_outlined,
+                    size: 18,
+                  ),
+                  label: Text(
+                    role == UserRole.artisan
+                        ? l10n.signUpAsArtisan
+                        : l10n.signUpAsClient,
+                  ),
                 ),
               ),
             ],

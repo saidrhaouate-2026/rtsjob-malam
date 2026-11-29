@@ -32,7 +32,7 @@ class RoleScreen extends ConsumerWidget {
           children: [
             Text(l10n.welcomeQuestion, style: text.headlineMedium),
             const SizedBox(height: 20),
-            _RoleCard(
+            RoleCard(
               key: const Key('role-client'),
               icon: Icons.home_repair_service_outlined,
               title: l10n.iAmClient,
@@ -41,7 +41,7 @@ class RoleScreen extends ConsumerWidget {
               onTap: () => choose(UserRole.client),
             ),
             const SizedBox(height: 12),
-            _RoleCard(
+            RoleCard(
               key: const Key('role-artisan'),
               icon: Icons.construction,
               title: l10n.iAmArtisan,
@@ -56,8 +56,9 @@ class RoleScreen extends ConsumerWidget {
   }
 }
 
-class _RoleCard extends StatelessWidget {
-  const _RoleCard({
+/// Grande carte de choix « Je suis client » / « Je suis artisan ».
+class RoleCard extends StatelessWidget {
+  const RoleCard({
     super.key,
     required this.icon,
     required this.title,

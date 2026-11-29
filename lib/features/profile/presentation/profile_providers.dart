@@ -21,7 +21,7 @@ class PendingRoleNotifier extends Notifier<UserRole?> {
   @override
   UserRole? build() => null;
 
-  void set(UserRole role) => state = role;
+  void set(UserRole? role) => state = role;
 }
 
 final pendingRoleProvider = NotifierProvider<PendingRoleNotifier, UserRole?>(

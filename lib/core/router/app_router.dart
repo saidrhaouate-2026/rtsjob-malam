@@ -11,6 +11,7 @@ import '../../features/offers/presentation/offer_screen.dart';
 import '../../features/tracking/presentation/mission_screen.dart';
 import '../../features/auth/presentation/phone_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
+import '../../features/auth/presentation/welcome_screen.dart';
 import '../../features/client/home/presentation/client_home_screen.dart';
 import '../../features/profile/presentation/profile_form_screen.dart';
 import '../../features/profile/presentation/profile_providers.dart';
@@ -47,9 +48,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       home: ref.read(appModeProvider) == AppMode.artisan
           ? AppRoutes.artisanRequests
           : AppRoutes.clientHome,
+      hasPendingRole: ref.read(pendingRoleProvider) != null,
     ),
     routes: [
       GoRoute(path: AppRoutes.splash, builder: (_, _) => const SplashScreen()),
+      GoRoute(
+        path: AppRoutes.welcome,
+        builder: (_, _) => const WelcomeScreen(),
+      ),
       GoRoute(
         path: AppRoutes.login,
         builder: (_, _) => const PhoneScreen(),

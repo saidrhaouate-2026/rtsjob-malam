@@ -1020,4 +1020,72 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacyPolicy => 'Politique de confidentialité';
+
+  @override
+  String get signUpTitle => 'Inscription';
+
+  @override
+  String get welcomeClientTitle => 'A · Je suis client';
+
+  @override
+  String get welcomeArtisanTitle => 'B · Je suis artisan';
+
+  @override
+  String get alreadyAccount => 'Vous avez déjà un compte ?';
+
+  @override
+  String get signIn => 'Se connecter';
+
+  @override
+  String get signUpAsClient => 'Inscription client';
+
+  @override
+  String get signUpAsArtisan => 'Inscription artisan';
+
+  @override
+  String get firstNameLabel => 'Prénom';
+
+  @override
+  String get lastNameLabel => 'Nom';
+
+  @override
+  String get namePartInvalid => 'Entrez 1 à 30 caractères.';
+
+  @override
+  String get cinLabel => 'Numéro de CIN';
+
+  @override
+  String get cinHintRequired => 'Obligatoire pour les artisans (ex. BK123456)';
+
+  @override
+  String get cinHintOptional => 'Facultatif (ex. BK123456)';
+
+  @override
+  String get cinInvalid =>
+      'CIN invalide : 1 ou 2 lettres puis des chiffres (ex. BK123456).';
+
+  @override
+  String get cinRequired => 'La CIN est obligatoire pour un artisan.';
+
+  @override
+  String get cinLocked =>
+      'La CIN ne peut plus être modifiée. Contactez-nous en cas d\'erreur.';
+
+  @override
+  String get cinPrivate => 'Visible seulement par vous et l\'équipe Mâlem.';
+
+  @override
+  String get themeLabel => 'Thème';
+
+  @override
+  String get themeAuto => 'Automatique';
+
+  @override
+  String get themeLight => 'Clair';
+
+  @override
+  String get themeDark => 'Sombre';
+
+  @override
+  String get themeAutoHint => 'Clair en mode client, sombre en mode artisan.';
 }

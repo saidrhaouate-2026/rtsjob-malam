@@ -232,175 +232,182 @@ class _NewRequestScreenState extends ConsumerState<NewRequestScreen> {
         top: false,
         child: Form(
           key: _formKey,
-          child: ListView(
+          // Tous les champs restent construits pour être vérifiés.
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-            children: [
-              // ---------- Métier ----------
-              section(l10n.tradeLabel),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final t in Trade.values)
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // ---------- Métier ----------
+                section(l10n.tradeLabel),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final t in Trade.values)
+                      ChoiceChip(
+                        key: Key('pick-${t.id}'),
+                        showCheckmark: false,
+                        avatar: Icon(t.icon, size: 18),
+                        label: Text(t.label(l10n)),
+                        selected: _trade == t,
+                        onSelected: (_) => setState(() {
+                          _trade = t;
+                          _showTradeError = false;
+                        }),
+                      ),
+                  ],
+                ),
+                if (_showTradeError)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      l10n.tradesInvalid,
+                      style: text.bodySmall?.copyWith(color: colors.error),
+                    ),
+                  ),
+
+                // ---------- Description ----------
+                section(l10n.descriptionLabel),
+                TextFormField(
+                  key: const Key('description-field'),
+                  controller: _description,
+                  minLines: 3,
+                  maxLines: 6,
+                  maxLength: RequestValidation.descriptionMax,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(hintText: l10n.descriptionHint),
+                  validator: (v) =>
+                      RequestValidation.isValidDescription(v ?? '')
+                      ? null
+                      : l10n.descriptionInvalid,
+                ),
+                const SizedBox(height: 4),
+                MediaInput(
+                  value: _media,
+                  onChanged: (m) => setState(() => _media = m),
+                ),
+
+                // ---------- Adresse ----------
+                section(l10n.addressLabel),
+                TextFormField(
+                  key: const Key('address-field'),
+                  controller: _address,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(
+                    hintText: l10n.addressHint,
+                    prefixIcon: Icon(
+                      _location != null
+                          ? Icons.my_location
+                          : Icons.place_outlined,
+                      color: _location != null ? colors.primary : null,
+                    ),
+                    errorText: _addressError,
+                    errorMaxLines: 3,
+                  ),
+                  validator: (v) => RequestValidation.isValidAddress(v ?? '')
+                      ? null
+                      : l10n.addressInvalid,
+                ),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: OutlinedButton.icon(
+                    key: const Key('use-location'),
+                    onPressed: _locating ? null : _useMyLocation,
+                    icon: _locating
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.my_location),
+                    label: Text(l10n.useMyLocation),
+                  ),
+                ),
+
+                // ---------- Quand ----------
+                section(l10n.whenLabel),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
                     ChoiceChip(
-                      key: Key('pick-${t.id}'),
-                      showCheckmark: false,
-                      avatar: Icon(t.icon, size: 18),
-                      label: Text(t.label(l10n)),
-                      selected: _trade == t,
+                      label: Text(l10n.whenNow),
+                      selected: _when == _WhenChoice.now,
                       onSelected: (_) => setState(() {
-                        _trade = t;
-                        _showTradeError = false;
+                        _when = _WhenChoice.now;
+                        _scheduleError = null;
                       }),
                     ),
-                ],
-              ),
-              if (_showTradeError)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(
-                    l10n.tradesInvalid,
-                    style: text.bodySmall?.copyWith(color: colors.error),
+                    ChoiceChip(
+                      label: Text(l10n.whenToday),
+                      selected: _when == _WhenChoice.today,
+                      onSelected: (_) => setState(() {
+                        _when = _WhenChoice.today;
+                        _scheduleError = null;
+                      }),
+                    ),
+                    ChoiceChip(
+                      key: const Key('when-schedule'),
+                      avatar: const Icon(Icons.event, size: 18),
+                      label: Text(
+                        _when == _WhenChoice.schedule && _scheduledAt != null
+                            ? formatDateTime(context, _scheduledAt!)
+                            : l10n.whenSchedule,
+                      ),
+                      selected: _when == _WhenChoice.schedule,
+                      onSelected: (_) => _pickSchedule(),
+                    ),
+                  ],
+                ),
+                if (_scheduleError != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      _scheduleError!,
+                      style: text.bodySmall?.copyWith(color: colors.error),
+                    ),
+                  ),
+
+                // ---------- Prix ----------
+                section(l10n.priceLabel),
+                TextFormField(
+                  key: const Key('price-field'),
+                  controller: _price,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(6),
+                  ],
+                  decoration: InputDecoration(
+                    hintText: l10n.priceHint,
+                    suffixText: l10n.currencyDh,
+                  ),
+                  validator: (v) => RequestValidation.isValidPriceInput(v ?? '')
+                      ? null
+                      : l10n.priceInvalid,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.priceNote,
+                  style: text.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
                   ),
                 ),
-
-              // ---------- Description ----------
-              section(l10n.descriptionLabel),
-              TextFormField(
-                key: const Key('description-field'),
-                controller: _description,
-                minLines: 3,
-                maxLines: 6,
-                maxLength: RequestValidation.descriptionMax,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(hintText: l10n.descriptionHint),
-                validator: (v) => RequestValidation.isValidDescription(v ?? '')
-                    ? null
-                    : l10n.descriptionInvalid,
-              ),
-              const SizedBox(height: 4),
-              MediaInput(
-                value: _media,
-                onChanged: (m) => setState(() => _media = m),
-              ),
-
-              // ---------- Adresse ----------
-              section(l10n.addressLabel),
-              TextFormField(
-                key: const Key('address-field'),
-                controller: _address,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  hintText: l10n.addressHint,
-                  prefixIcon: Icon(
-                    _location != null
-                        ? Icons.my_location
-                        : Icons.place_outlined,
-                    color: _location != null ? colors.primary : null,
-                  ),
-                  errorText: _addressError,
-                  errorMaxLines: 3,
-                ),
-                validator: (v) => RequestValidation.isValidAddress(v ?? '')
-                    ? null
-                    : l10n.addressInvalid,
-              ),
-              const SizedBox(height: 8),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: OutlinedButton.icon(
-                  key: const Key('use-location'),
-                  onPressed: _locating ? null : _useMyLocation,
-                  icon: _locating
+                const SizedBox(height: 28),
+                FilledButton.icon(
+                  key: const Key('send-request'),
+                  onPressed: _sending ? null : _submit,
+                  icon: _sending
                       ? const SizedBox.square(
-                          dimension: 18,
+                          dimension: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(Icons.my_location),
-                  label: Text(l10n.useMyLocation),
+                      : const Icon(Icons.send),
+                  label: Text(l10n.sendRequest),
                 ),
-              ),
-
-              // ---------- Quand ----------
-              section(l10n.whenLabel),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  ChoiceChip(
-                    label: Text(l10n.whenNow),
-                    selected: _when == _WhenChoice.now,
-                    onSelected: (_) => setState(() {
-                      _when = _WhenChoice.now;
-                      _scheduleError = null;
-                    }),
-                  ),
-                  ChoiceChip(
-                    label: Text(l10n.whenToday),
-                    selected: _when == _WhenChoice.today,
-                    onSelected: (_) => setState(() {
-                      _when = _WhenChoice.today;
-                      _scheduleError = null;
-                    }),
-                  ),
-                  ChoiceChip(
-                    key: const Key('when-schedule'),
-                    avatar: const Icon(Icons.event, size: 18),
-                    label: Text(
-                      _when == _WhenChoice.schedule && _scheduledAt != null
-                          ? formatDateTime(context, _scheduledAt!)
-                          : l10n.whenSchedule,
-                    ),
-                    selected: _when == _WhenChoice.schedule,
-                    onSelected: (_) => _pickSchedule(),
-                  ),
-                ],
-              ),
-              if (_scheduleError != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(
-                    _scheduleError!,
-                    style: text.bodySmall?.copyWith(color: colors.error),
-                  ),
-                ),
-
-              // ---------- Prix ----------
-              section(l10n.priceLabel),
-              TextFormField(
-                key: const Key('price-field'),
-                controller: _price,
-                keyboardType: TextInputType.number,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(6),
-                ],
-                decoration: InputDecoration(
-                  hintText: l10n.priceHint,
-                  suffixText: l10n.currencyDh,
-                ),
-                validator: (v) => RequestValidation.isValidPriceInput(v ?? '')
-                    ? null
-                    : l10n.priceInvalid,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.priceNote,
-                style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
-              ),
-              const SizedBox(height: 28),
-              FilledButton.icon(
-                key: const Key('send-request'),
-                onPressed: _sending ? null : _submit,
-                icon: _sending
-                    ? const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.send),
-                label: Text(l10n.sendRequest),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

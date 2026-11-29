@@ -27,6 +27,7 @@ SessionStatus sessionStatus(
 /// Adresses des écrans.
 abstract final class AppRoutes {
   static const splash = '/splash';
+  static const welcome = '/welcome';
   static const login = '/login';
   static const loginCode = '/login/code';
   static const setupRole = '/setup/role';
@@ -56,7 +57,7 @@ abstract final class AppRoutes {
   static const profile = '/profile';
   static const admin = '/admin';
 
-  static const _authScreens = {login, loginCode};
+  static const _authScreens = {welcome, login, loginCode};
   static const _setupScreens = {setupRole, setupProfile};
 
   /// Règle de navigation : renvoie l'écran où aller, ou null pour rester.
@@ -64,14 +65,17 @@ abstract final class AppRoutes {
     required SessionStatus status,
     required String location,
     required String home,
+    bool hasPendingRole = false,
   }) {
     switch (status) {
       case SessionStatus.loading:
         return location == splash ? null : splash;
       case SessionStatus.signedOut:
-        return _authScreens.contains(location) ? null : login;
+        return _authScreens.contains(location) ? null : welcome;
       case SessionStatus.needsProfile:
-        return _setupScreens.contains(location) ? null : setupRole;
+        // Rôle déjà choisi sur l'écran d'accueil : directement au formulaire.
+        if (_setupScreens.contains(location)) return null;
+        return hasPendingRole ? setupProfile : setupRole;
       case SessionStatus.ready:
         final outside =
             location == splash ||

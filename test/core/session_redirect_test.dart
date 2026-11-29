@@ -44,11 +44,12 @@ void main() {
       home: AppRoutes.clientHome,
     );
 
-    test('déconnecté → écran du numéro', () {
+    test('déconnecté → écran d’accueil', () {
       expect(
         go(SessionStatus.signedOut, AppRoutes.clientHome),
-        AppRoutes.login,
+        AppRoutes.welcome,
       );
+      expect(go(SessionStatus.signedOut, AppRoutes.welcome), isNull);
       expect(go(SessionStatus.signedOut, AppRoutes.login), isNull);
       expect(go(SessionStatus.signedOut, AppRoutes.loginCode), isNull);
     });
@@ -58,6 +59,16 @@ void main() {
         AppRoutes.setupRole,
       );
       expect(go(SessionStatus.needsProfile, AppRoutes.setupProfile), isNull);
+      // Rôle choisi sur l'accueil : directement le formulaire.
+      expect(
+        AppRoutes.redirect(
+          status: SessionStatus.needsProfile,
+          location: AppRoutes.loginCode,
+          home: AppRoutes.clientHome,
+          hasPendingRole: true,
+        ),
+        AppRoutes.setupProfile,
+      );
     });
     test('prêt → accueil, sauf écrans normaux', () {
       expect(
@@ -65,6 +76,7 @@ void main() {
         AppRoutes.clientHome,
       );
       expect(go(SessionStatus.ready, AppRoutes.splash), AppRoutes.clientHome);
+      expect(go(SessionStatus.ready, AppRoutes.welcome), AppRoutes.clientHome);
       expect(go(SessionStatus.ready, AppRoutes.profile), isNull);
       expect(go(SessionStatus.ready, AppRoutes.artisanRequests), isNull);
     });

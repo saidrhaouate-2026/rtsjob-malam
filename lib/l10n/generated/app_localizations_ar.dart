@@ -1002,4 +1002,71 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get signUpTitle => 'التسجيل';
+
+  @override
+  String get welcomeClientTitle => 'أ · أنا زبون';
+
+  @override
+  String get welcomeArtisanTitle => 'ب · أنا حرفي';
+
+  @override
+  String get alreadyAccount => 'لديك حساب بالفعل؟';
+
+  @override
+  String get signIn => 'تسجيل الدخول';
+
+  @override
+  String get signUpAsClient => 'تسجيل كزبون';
+
+  @override
+  String get signUpAsArtisan => 'تسجيل كحرفي';
+
+  @override
+  String get firstNameLabel => 'الاسم الشخصي';
+
+  @override
+  String get lastNameLabel => 'الاسم العائلي';
+
+  @override
+  String get namePartInvalid => 'أدخل من 1 إلى 30 حرفا.';
+
+  @override
+  String get cinLabel => 'رقم البطاقة الوطنية';
+
+  @override
+  String get cinHintRequired => 'إجباري للحرفيين (مثال BK123456)';
+
+  @override
+  String get cinHintOptional => 'اختياري (مثال BK123456)';
+
+  @override
+  String get cinInvalid =>
+      'رقم غير صالح: حرف أو حرفان ثم أرقام (مثال BK123456).';
+
+  @override
+  String get cinRequired => 'رقم البطاقة الوطنية إجباري للحرفي.';
+
+  @override
+  String get cinLocked => 'لا يمكن تعديل رقم البطاقة. تواصل معنا في حالة خطأ.';
+
+  @override
+  String get cinPrivate => 'لا يراه إلا أنت وفريق معلّم.';
+
+  @override
+  String get themeLabel => 'المظهر';
+
+  @override
+  String get themeAuto => 'تلقائي';
+
+  @override
+  String get themeLight => 'فاتح';
+
+  @override
+  String get themeDark => 'داكن';
+
+  @override
+  String get themeAutoHint => 'فاتح في وضع الزبون، داكن في وضع الحرفي.';
 }

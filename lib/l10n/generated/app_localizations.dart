@@ -1891,6 +1891,138 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Politique de confidentialité'**
   String get privacyPolicy;
+
+  /// No description provided for @signUpTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inscription'**
+  String get signUpTitle;
+
+  /// No description provided for @welcomeClientTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'A · Je suis client'**
+  String get welcomeClientTitle;
+
+  /// No description provided for @welcomeArtisanTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'B · Je suis artisan'**
+  String get welcomeArtisanTitle;
+
+  /// No description provided for @alreadyAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez déjà un compte ?'**
+  String get alreadyAccount;
+
+  /// No description provided for @signIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Se connecter'**
+  String get signIn;
+
+  /// No description provided for @signUpAsClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inscription client'**
+  String get signUpAsClient;
+
+  /// No description provided for @signUpAsArtisan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inscription artisan'**
+  String get signUpAsArtisan;
+
+  /// No description provided for @firstNameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prénom'**
+  String get firstNameLabel;
+
+  /// No description provided for @lastNameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get lastNameLabel;
+
+  /// No description provided for @namePartInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez 1 à 30 caractères.'**
+  String get namePartInvalid;
+
+  /// No description provided for @cinLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de CIN'**
+  String get cinLabel;
+
+  /// No description provided for @cinHintRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Obligatoire pour les artisans (ex. BK123456)'**
+  String get cinHintRequired;
+
+  /// No description provided for @cinHintOptional.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultatif (ex. BK123456)'**
+  String get cinHintOptional;
+
+  /// No description provided for @cinInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'CIN invalide : 1 ou 2 lettres puis des chiffres (ex. BK123456).'**
+  String get cinInvalid;
+
+  /// No description provided for @cinRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'La CIN est obligatoire pour un artisan.'**
+  String get cinRequired;
+
+  /// No description provided for @cinLocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'La CIN ne peut plus être modifiée. Contactez-nous en cas d\'erreur.'**
+  String get cinLocked;
+
+  /// No description provided for @cinPrivate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Visible seulement par vous et l\'équipe Mâlem.'**
+  String get cinPrivate;
+
+  /// No description provided for @themeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Thème'**
+  String get themeLabel;
+
+  /// No description provided for @themeAuto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Automatique'**
+  String get themeAuto;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clair'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sombre'**
+  String get themeDark;
+
+  /// No description provided for @themeAutoHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clair en mode client, sombre en mode artisan.'**
+  String get themeAutoHint;
 }
 
 class _AppLocalizationsDelegate

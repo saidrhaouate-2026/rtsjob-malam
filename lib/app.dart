@@ -18,6 +18,15 @@ class MalemApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = ref.watch(appModeProvider);
     final locale = ref.watch(localeProvider);
+    final choice = ref.watch(themeChoiceProvider);
+    final theme = AppTheme.forMode(
+      artisan: mode == AppMode.artisan,
+      dark: switch (choice) {
+        ThemeChoice.auto => null,
+        ThemeChoice.light => false,
+        ThemeChoice.dark => true,
+      },
+    );
 
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,
@@ -25,10 +34,10 @@ class MalemApp extends ConsumerWidget {
       routerConfig: ref.watch(routerProvider),
       scaffoldMessengerKey: scaffoldMessengerKey,
       builder: (context, child) => PushListener(child: child!),
-      // Le thème suit le mode : clair (client) ou sombre (artisan).
-      theme: AppTheme.client(),
-      darkTheme: AppTheme.artisan(),
-      themeMode: mode == AppMode.artisan ? ThemeMode.dark : ThemeMode.light,
+      // Le thème suit le mode (clair client, sombre artisan) sauf si
+      // l'utilisateur a choisi « Clair » ou « Sombre » dans son profil.
+      theme: theme,
+      themeMode: ThemeMode.light,
       // Langues : l'arabe passe automatiquement l'écran de droite à gauche.
       locale: locale,
       supportedLocales: supportedLocales,

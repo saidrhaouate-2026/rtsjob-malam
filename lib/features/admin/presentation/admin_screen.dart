@@ -192,6 +192,12 @@ class _ArtisanAdminCardState extends ConsumerState<_ArtisanAdminCard> {
                 '${user.district}, ${user.city}',
                 style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
               ),
+              Text(
+                '${l10n.cinLabel} : ${user.cin ?? '—'}',
+                key: Key('admin-cin-${user.uid}'),
+                textDirection: TextDirection.ltr,
+                style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              ),
               if (user.createdAt != null)
                 Text(
                   l10n.joinedOn(

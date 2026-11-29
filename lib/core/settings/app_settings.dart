@@ -1,8 +1,64 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/profile/domain/app_user.dart';
 import '../../features/profile/presentation/profile_providers.dart';
+
+/// Réglages gardés sur le téléphone (langue, thème).
+abstract class SettingsStore {
+  String? read(String key);
+  void write(String key, String value);
+}
+
+/// En mémoire (tests, démo) : rien n'est gardé après fermeture.
+class MemorySettingsStore implements SettingsStore {
+  final _values = <String, String>{};
+  @override
+  String? read(String key) => _values[key];
+  @override
+  void write(String key, String value) => _values[key] = value;
+}
+
+/// Sur le téléphone (shared_preferences), chargé au démarrage dans main.dart.
+class PrefsSettingsStore implements SettingsStore {
+  PrefsSettingsStore(this._prefs);
+  final SharedPreferences _prefs;
+  @override
+  String? read(String key) => _prefs.getString(key);
+  @override
+  void write(String key, String value) => _prefs.setString(key, value);
+}
+
+final settingsStoreProvider = Provider<SettingsStore>(
+  (ref) => MemorySettingsStore(),
+);
+
+/// Choix du thème : automatique (clair en mode client, sombre en mode
+/// artisan), toujours clair, ou toujours sombre.
+enum ThemeChoice { auto, light, dark }
+
+class ThemeChoiceNotifier extends Notifier<ThemeChoice> {
+  static const _key = 'theme';
+
+  @override
+  ThemeChoice build() {
+    final saved = ref.read(settingsStoreProvider).read(_key);
+    return ThemeChoice.values.firstWhere(
+      (t) => t.name == saved,
+      orElse: () => ThemeChoice.auto,
+    );
+  }
+
+  void set(ThemeChoice choice) {
+    state = choice;
+    ref.read(settingsStoreProvider).write(_key, choice.name);
+  }
+}
+
+final themeChoiceProvider = NotifierProvider<ThemeChoiceNotifier, ThemeChoice>(
+  ThemeChoiceNotifier.new,
+);
 
 /// Les deux modes de l'application (CLAUDE.md §2).
 enum AppMode { client, artisan }
@@ -29,11 +85,18 @@ final appModeProvider = NotifierProvider<AppModeNotifier, AppMode>(
 
 /// Langue choisie par l'utilisateur (français par défaut).
 class LocaleNotifier extends Notifier<Locale> {
+  static const _key = 'locale';
+
   @override
-  Locale build() => const Locale('fr');
+  Locale build() {
+    final saved = ref.read(settingsStoreProvider).read(_key);
+    return saved == 'ar' ? const Locale('ar') : const Locale('fr');
+  }
 
   void set(Locale locale) {
-    if (supportedLocales.contains(locale)) state = locale;
+    if (!supportedLocales.contains(locale)) return;
+    state = locale;
+    ref.read(settingsStoreProvider).write(_key, locale.languageCode);
   }
 }
 

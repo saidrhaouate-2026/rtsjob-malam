@@ -56,7 +56,8 @@ Play Console → **Créer une application**
 ### Sécurité des données (Data safety)
 - Collecte des données : **Oui**. Chiffrées en transit : **Oui**. Suppression possible : **Oui**.
 - Données collectées (toutes « nécessaires au fonctionnement », non partagées, non vendues) :
-  - **Infos personnelles** : Nom, Numéro de téléphone, Identifiants utilisateur.
+  - **Infos personnelles** : Nom, Numéro de téléphone, Identifiants utilisateur,
+    Autres infos (numéro de CIN, pour vérifier l'identité des artisans).
   - **Position** : Position précise (fonctionnalité de l'app).
   - **Photos et vidéos** : Photos (demandes, profil, réalisations).
   - **Fichiers audio** : Enregistrements vocaux (message vocal de la demande).

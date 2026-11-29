@@ -37,6 +37,37 @@ abstract final class AppTheme {
     border: AppColors.artisanBorder,
   );
 
+  /// Mode client en thème sombre (réglage « Sombre »).
+  static ThemeData clientDark() => _build(
+    brightness: Brightness.dark,
+    background: AppColors.artisanBackground,
+    surface: AppColors.artisanCard,
+    text: AppColors.artisanText,
+    textMuted: AppColors.artisanTextMuted,
+    accent: AppColors.clientAccentOnDark,
+    onAccent: AppColors.artisanBackground,
+    border: AppColors.artisanBorder,
+  );
+
+  /// Mode artisan en thème clair (réglage « Clair »).
+  static ThemeData artisanLight() => _build(
+    brightness: Brightness.light,
+    background: AppColors.clientBackground,
+    surface: AppColors.clientSurface,
+    text: AppColors.clientText,
+    textMuted: AppColors.clientTextMuted,
+    accent: AppColors.artisanAccentOnLight,
+    onAccent: Colors.white,
+    border: AppColors.clientBorder,
+  );
+
+  /// Thème à utiliser selon le mode (client / artisan) et le réglage.
+  static ThemeData forMode({required bool artisan, required bool? dark}) {
+    final isDark = dark ?? artisan;
+    if (artisan) return isDark ? AppTheme.artisan() : artisanLight();
+    return isDark ? clientDark() : client();
+  }
+
   static ThemeData _build({
     required Brightness brightness,
     required Color background,

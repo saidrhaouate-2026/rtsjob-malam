@@ -18,6 +18,11 @@ abstract final class AppColors {
   static const artisanAccent = Color(0xFFF2A33A);
   static const artisanBorder = Color(0xFF2C3834);
 
+  // Variantes quand on force le thème (réglage « Clair » / « Sombre ») :
+  // l'accent est ajusté pour rester lisible sur le fond.
+  static const clientAccentOnDark = Color(0xFF3DBB8E);
+  static const artisanAccentOnLight = Color(0xFFA65E06);
+
   // Commun
   static const danger = Color(0xFFC2412D);
 }

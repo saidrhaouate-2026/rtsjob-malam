@@ -82,9 +82,15 @@ class FirestoreUserRepository implements UserRepository {
   }) => _user(uid).update({'fcmToken': token, 'locale': locale});
 
   @override
-  Future<void> updateProfile(AppUser user) => _user(
-    user.uid,
-  ).update({'name': user.name, 'city': user.city, 'district': user.district});
+  Future<void> updateProfile(AppUser user) => _user(user.uid).update({
+    'name': user.name,
+    'firstName': user.firstName,
+    'lastName': user.lastName,
+    'city': user.city,
+    'district': user.district,
+    // La CIN ne s'ajoute qu'une fois (les règles refusent de la changer).
+    'cin': ?user.cin,
+  });
 
   @override
   Future<void> setPhoto(String uid, String? path) =>
