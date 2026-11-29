@@ -60,12 +60,9 @@ Future<void> openPhone(WidgetTester tester, {String start = 'client'}) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> fillProfile(WidgetTester tester, {String? cin}) async {
+Future<void> fillProfile(WidgetTester tester) async {
   await tester.enterText(find.byKey(const Key('first-name-field')), 'Sara');
   await tester.enterText(find.byKey(const Key('last-name-field')), 'Bennani');
-  if (cin != null) {
-    await tester.enterText(find.byKey(const Key('cin-field')), cin);
-  }
   await tester.enterText(find.byKey(const Key('district-field')), 'Malabata');
 }
 
@@ -145,7 +142,6 @@ void main() {
     expect(saved.name, 'Sara Bennani');
     expect(saved.firstName, 'Sara');
     expect(saved.lastName, 'Bennani');
-    expect(saved.cin, isNull); // facultative pour un client
     expect(saved.phone, '+212600000001');
     expect(find.text('Bonjour Sara'), findsOneWidget);
     expect(find.text('Plomberie'), findsOneWidget);
@@ -166,14 +162,6 @@ void main() {
 
     await tapSave(tester);
     expect(find.text('Choisissez au moins un métier.'), findsOneWidget);
-    expect(
-      find.text('La CIN est obligatoire pour un artisan.'),
-      findsOneWidget,
-    );
-    await tester.enterText(find.byKey(const Key('cin-field')), '12AB');
-    await tapSave(tester);
-    expect(find.textContaining('CIN invalide'), findsOneWidget);
-    await tester.enterText(find.byKey(const Key('cin-field')), 'bk 123456');
 
     for (final id in ['plomberie', 'electricite']) {
       final chip = find.byKey(Key('trade-$id'));
@@ -186,7 +174,6 @@ void main() {
 
     final uid = auth.currentUid!;
     expect(users.userFor(uid)!.role, UserRole.artisan);
-    expect(users.userFor(uid)!.cin, 'BK123456');
     expect(users.artisanTrades[uid], [Trade.plumbing, Trade.electricity]);
     expect(find.text('Hors ligne'), findsOneWidget);
     // Nouvel artisan : en attente de validation par l'admin.
@@ -212,21 +199,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Mon profil'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('last-name-field')), 'B.');
-    await tester.enterText(find.byKey(const Key('cin-field')), 'K4567');
     await tapSave(tester);
     expect(users.userFor(auth.currentUid!)!.name, 'Sara B.');
-    expect(users.userFor(auth.currentUid!)!.cin, 'K4567');
 
-    // CIN enregistrée : verrouillée ensuite. Thème « Sombre » au passage.
+    // Thème « Sombre » puis « Clair ».
     await tester.tap(find.byKey(const Key('open-profile')));
     await tester.pumpAndSettle();
-    final cin = tester.widget<TextField>(
-      find.descendant(
-        of: find.byKey(const Key('cin-field')),
-        matching: find.byType(TextField),
-      ),
-    );
-    expect(cin.enabled, isFalse);
     final dark = find.text('Sombre');
     await tester.scrollUntilVisible(
       dark,
@@ -325,7 +303,7 @@ void main() {
   ) async {
     await pumpApp(tester);
     await signIn(tester, start: 'artisan');
-    await fillProfile(tester, cin: 'K123456');
+    await fillProfile(tester);
     final plumbing = find.byKey(const Key('trade-plomberie'));
     await tester.ensureVisible(plumbing);
     await tester.pumpAndSettle();

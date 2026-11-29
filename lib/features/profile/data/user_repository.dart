@@ -88,8 +88,6 @@ class FirestoreUserRepository implements UserRepository {
     'lastName': user.lastName,
     'city': user.city,
     'district': user.district,
-    // La CIN ne s'ajoute qu'une fois (les règles refusent de la changer).
-    'cin': ?user.cin,
   });
 
   @override

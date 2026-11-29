@@ -1034,28 +1034,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get namePartInvalid => 'أدخل من 1 إلى 30 حرفا.';
 
   @override
-  String get cinLabel => 'رقم البطاقة الوطنية';
-
-  @override
-  String get cinHintRequired => 'إجباري للحرفيين (مثال BK123456)';
-
-  @override
-  String get cinHintOptional => 'اختياري (مثال BK123456)';
-
-  @override
-  String get cinInvalid =>
-      'رقم غير صالح: حرف أو حرفان ثم أرقام (مثال BK123456).';
-
-  @override
-  String get cinRequired => 'رقم البطاقة الوطنية إجباري للحرفي.';
-
-  @override
-  String get cinLocked => 'لا يمكن تعديل رقم البطاقة. تواصل معنا في حالة خطأ.';
-
-  @override
-  String get cinPrivate => 'لا يراه إلا أنت وفريق معلّم.';
-
-  @override
   String get themeLabel => 'المظهر';
 
   @override

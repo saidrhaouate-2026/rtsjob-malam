@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,8 +40,6 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _firstName = TextEditingController();
   final _lastName = TextEditingController();
-  final _cin = TextEditingController();
-  bool _cinLocked = false;
   final _district = TextEditingController();
   final Set<Trade> _trades = {};
   String _city = launchCity;
@@ -57,8 +54,6 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
       final user = ref.read(currentUserProvider).value;
       _firstName.text = user?.firstName ?? '';
       _lastName.text = user?.lastName ?? '';
-      _cin.text = user?.cin ?? '';
-      _cinLocked = user?.cin != null;
       _district.text = user?.district ?? '';
       final city = MoroccanCity.fromId(user?.city);
       if (city != null) _city = city.id;
@@ -67,12 +62,6 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
   }
 
   bool get _isArtisan => _role == UserRole.artisan;
-
-  /// CIN saisie (normalisée), ou null si le champ est vide.
-  String? get _cinValue {
-    final v = ProfileValidation.normalizeCin(_cin.text);
-    return v.isEmpty ? null : v;
-  }
 
   Future<void> _deleteAccount() async {
     final l10n = AppLocalizations.of(context);
@@ -152,7 +141,6 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
   void dispose() {
     _firstName.dispose();
     _lastName.dispose();
-    _cin.dispose();
     _district.dispose();
     super.dispose();
   }
@@ -181,7 +169,6 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
             name: ProfileValidation.fullName(_firstName.text, _lastName.text),
             firstName: _firstName.text.trim(),
             lastName: _lastName.text.trim(),
-            cin: _cinValue,
             phone: auth.currentPhone ?? '',
             city: _city,
             district: _district.text.trim(),
@@ -198,7 +185,6 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
           user.copyWith(
             firstName: _firstName.text.trim(),
             lastName: _lastName.text.trim(),
-            cin: _cinLocked ? null : _cinValue,
             city: _city,
             district: _district.text.trim(),
           ),
@@ -336,32 +322,6 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
                   validator: (v) => ProfileValidation.isValidNamePart(v ?? '')
                       ? null
                       : l10n.namePartInvalid,
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  key: const Key('cin-field'),
-                  controller: _cin,
-                  enabled: !_cinLocked,
-                  textCapitalization: TextCapitalization.characters,
-                  textInputAction: TextInputAction.next,
-                  inputFormatters: [LengthLimitingTextInputFormatter(10)],
-                  decoration: InputDecoration(
-                    labelText: l10n.cinLabel,
-                    helperText: _cinLocked
-                        ? l10n.cinLocked
-                        : '${_isArtisan ? l10n.cinHintRequired : l10n.cinHintOptional}\n${l10n.cinPrivate}',
-                    helperMaxLines: 3,
-                  ),
-                  validator: (v) {
-                    if (_cinLocked) return null;
-                    final value = (v ?? '').trim();
-                    if (value.isEmpty) {
-                      return _isArtisan ? l10n.cinRequired : null;
-                    }
-                    return ProfileValidation.isValidCin(value)
-                        ? null
-                        : l10n.cinInvalid;
-                  },
                 ),
                 const SizedBox(height: 14),
                 DropdownButtonFormField<String>(

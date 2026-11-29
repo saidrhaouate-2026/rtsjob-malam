@@ -19,7 +19,6 @@ class AppUser {
     required this.phone,
     this.firstName = '',
     this.lastName = '',
-    this.cin,
     this.city = launchCity,
     this.district = '',
     this.photoUrl,
@@ -35,9 +34,6 @@ class AppUser {
   final String firstName;
   final String lastName;
 
-  /// Numéro de CIN (obligatoire pour un artisan, facultatif pour un client).
-  /// Visible seulement par la personne et l'administrateur.
-  final String? cin;
   final String city;
   final String district;
   final String? photoUrl;
@@ -50,7 +46,6 @@ class AppUser {
     'name': name,
     'firstName': firstName,
     'lastName': lastName,
-    'cin': ?cin,
     'phone': phone,
     'city': city,
     'district': district,
@@ -74,7 +69,6 @@ class AppUser {
       lastName:
           (map['lastName'] as String?) ??
           (parts.length > 1 ? parts.skip(1).join(' ') : ''),
-      cin: map['cin'] as String?,
       phone: (map['phone'] as String?) ?? '',
       city: (map['city'] as String?) ?? launchCity,
       district: (map['district'] as String?) ?? '',
@@ -86,7 +80,6 @@ class AppUser {
   AppUser copyWith({
     String? firstName,
     String? lastName,
-    String? cin,
     String? city,
     String? district,
     String? Function()? photoUrl,
@@ -101,7 +94,6 @@ class AppUser {
         : name,
     firstName: firstName ?? this.firstName,
     lastName: lastName ?? this.lastName,
-    cin: cin ?? this.cin,
     phone: phone,
     city: city ?? this.city,
     district: district ?? this.district,
@@ -136,12 +128,4 @@ abstract final class ProfileValidation {
 
   static String fullName(String first, String last) =>
       '${first.trim()} ${last.trim()}'.trim();
-
-  /// CIN marocaine : 1 ou 2 lettres puis 3 à 6 chiffres (ex. BK123456).
-  /// Les espaces sont retirés et les lettres mises en majuscules.
-  static String normalizeCin(String value) =>
-      value.replaceAll(RegExp(r'\s'), '').toUpperCase();
-
-  static bool isValidCin(String value) =>
-      RegExp(r'^[A-Z]{1,2}[0-9]{3,6}$').hasMatch(normalizeCin(value));
 }

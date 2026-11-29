@@ -43,7 +43,6 @@ les artisans proches répondent chacun avec leur prix et leur délai ; le client
 users/{uid}
   role: "client" | "artisan"
   name (« Prénom Nom »), firstName, lastName,
-  cin (artisan : obligatoire ; client : facultatif ; ajoutée une fois, non modifiable),
   phone, city (liste fermée, cf. moroccan_city.dart), district,
   photoUrl (chemin Storage users/{uid}/…, facultatif), createdAt, fcmToken
 

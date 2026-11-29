@@ -1052,29 +1052,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get namePartInvalid => 'Entrez 1 à 30 caractères.';
 
   @override
-  String get cinLabel => 'Numéro de CIN';
-
-  @override
-  String get cinHintRequired => 'Obligatoire pour les artisans (ex. BK123456)';
-
-  @override
-  String get cinHintOptional => 'Facultatif (ex. BK123456)';
-
-  @override
-  String get cinInvalid =>
-      'CIN invalide : 1 ou 2 lettres puis des chiffres (ex. BK123456).';
-
-  @override
-  String get cinRequired => 'La CIN est obligatoire pour un artisan.';
-
-  @override
-  String get cinLocked =>
-      'La CIN ne peut plus être modifiée. Contactez-nous en cas d\'erreur.';
-
-  @override
-  String get cinPrivate => 'Visible seulement par vous et l\'équipe Mâlem.';
-
-  @override
   String get themeLabel => 'Thème';
 
   @override

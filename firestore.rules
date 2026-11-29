@@ -50,12 +50,6 @@ service cloud.firestore {
         && data.get('lastName', 'x').size() <= 30;
     }
 
-    // CIN marocaine : absente, ou 1-2 lettres majuscules puis 3 à 6 chiffres.
-    function validCin(data) {
-      return data.get('cin', null) == null
-        || (data.cin is string && data.cin.matches('^[A-Z]{1,2}[0-9]{3,6}$'));
-    }
-
     // Photo de profil : absente, ou un fichier du dossier users/{uid}/.
     function validPhoto(data, uid) {
       return data.get('photoUrl', null) == null
@@ -96,7 +90,7 @@ service cloud.firestore {
 
       allow create: if isSelf(uid)
         && request.resource.data.keys().hasOnly(
-             ['role', 'name', 'firstName', 'lastName', 'cin', 'phone', 'city',
+             ['role', 'name', 'firstName', 'lastName', 'phone', 'city',
               'district', 'photoUrl', 'createdAt'])
         && request.resource.data.role in ['client', 'artisan']
         && request.resource.data.name is string
@@ -105,10 +99,6 @@ service cloud.firestore {
         && request.resource.data.get('city', 'Tanger') in cityIds()
         && validPhoto(request.resource.data, uid)
         && validNameParts(request.resource.data)
-        && validCin(request.resource.data)
-        // CIN obligatoire pour un artisan.
-        && (request.resource.data.role != 'artisan'
-            || request.resource.data.get('cin', null) != null)
         // Le téléphone enregistré doit être celui vérifié par SMS.
         && request.resource.data.phone == request.auth.token.phone_number
         && request.resource.data.createdAt == request.time;
@@ -117,12 +107,8 @@ service cloud.firestore {
       // et langue (pour recevoir les notifications en français ou en arabe).
       allow update: if isSelf(uid)
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['name', 'firstName', 'lastName', 'cin', 'city', 'district',
+             .hasOnly(['name', 'firstName', 'lastName', 'city', 'district',
                        'photoUrl', 'fcmToken', 'locale'])
-        // La CIN s'ajoute une seule fois, jamais modifiée ensuite.
-        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['cin'])
-            || resource.data.get('cin', null) == null)
-        && validCin(request.resource.data)
         && validNameParts(request.resource.data)
         && request.resource.data.get('locale', 'fr') in ['fr', 'ar']
         && request.resource.data.get('city', 'Tanger') in cityIds()

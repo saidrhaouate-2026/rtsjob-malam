@@ -42,7 +42,7 @@ test('un artisan crée profil + fiche artisan en une fois (comme l’application
   const db = said();
   const b = writeBatch(db);
   b.set(doc(db, 'users/said'), { ...profile('artisan'), firstName: 'Said',
-    lastName: 'Rhaouate', cin: 'K123456' });
+    lastName: 'Rhaouate' });
   b.set(doc(db, 'artisans/said'), artisan);
   await assertSucceeds(b.commit());
 });
@@ -517,28 +517,13 @@ test('suppression de compte : seulement le sien', async () => {
   await assertFails(getDoc(doc(said(), 'deletionRequests/said')));
 });
 
-// ---------------- Prénom, nom, CIN ----------------
-test('artisan : CIN obligatoire et au bon format', async () => {
+// ---------------- Prénom et nom ----------------
+test('prénom et nom : 1 à 30 caractères ; pas de champ CIN', async () => {
   const base = { ...profile('artisan'), firstName: 'Youssef', lastName: 'Alami', createdAt: serverTimestamp() };
-  await assertFails(setDoc(doc(said(), 'users/said'), base));
-  await assertFails(setDoc(doc(said(), 'users/said'), { ...base, cin: '12345' }));
-  await assertFails(setDoc(doc(said(), 'users/said'), { ...base, cin: 'bk123456' }));
-  await assertSucceeds(setDoc(doc(said(), 'users/said'), { ...base, cin: 'BK123456' }));
-});
-
-test('client : CIN facultative, ajoutée une fois, jamais modifiée', async () => {
-  await assertSucceeds(setDoc(doc(said(), 'users/said'), { ...profile('client'),
-    firstName: 'Sara', lastName: 'Bennani', createdAt: serverTimestamp() }));
+  await assertFails(setDoc(doc(said(), 'users/said'), { ...base, cin: 'BK123456' }));
+  await assertFails(setDoc(doc(said(), 'users/said'), { ...base, lastName: '' }));
+  await assertSucceeds(setDoc(doc(said(), 'users/said'), base));
   const me = doc(said(), 'users/said');
-  await assertSucceeds(updateDoc(me, { cin: 'K4567' }));
-  await assertFails(updateDoc(me, { cin: 'K9999' }));
-  await assertSucceeds(updateDoc(me, { firstName: 'Sarah', name: 'Sarah Bennani' }));
-  await assertFails(updateDoc(me, { lastName: '' }));
-});
-
-test('la CIN d’un utilisateur n’est pas lisible par les autres', async () => {
-  await env.withSecurityRulesDisabled(async (ctx) => {
-    await setDoc(doc(ctx.firestore(), 'users/said'), { ...profile('artisan'), cin: 'BK123456', createdAt: Timestamp.now() });
-  });
-  await assertFails(getDoc(doc(other(), 'users/said')));
+  await assertSucceeds(updateDoc(me, { firstName: 'Youssef', lastName: 'El Alami', name: 'Youssef El Alami' }));
+  await assertFails(updateDoc(me, { cin: 'K4567' }));
 });
