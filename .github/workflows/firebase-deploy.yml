@@ -106,6 +106,16 @@ jobs:
             --project malam-a1f50 --non-interactive --force
           rm -f "$RUNNER_TEMP/sa.json"
 
+      - name: Activer la connexion par mot de passe
+        if: steps.key.outputs.present == 'true'
+        env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$KEY" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          (cd firestore-tests && node enable-email-auth.mjs)
+          rm -f "$RUNNER_TEMP/sa.json"
+
       - name: Publier les Cloud Functions
         if: steps.key.outputs.present == 'true'
         env:

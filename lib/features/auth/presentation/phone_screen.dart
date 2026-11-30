@@ -95,7 +95,14 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                 ),
               ),
             ],
-            if (ref.watch(pendingRoleProvider) case final role?) ...[
+            if (ref.watch(passwordResetProvider)) ...[
+              const SizedBox(height: 16),
+              Text(
+                l10n.resetPasswordHint,
+                key: const Key('reset-hint'),
+                style: text.bodyMedium?.copyWith(color: colors.primary),
+              ),
+            ] else if (ref.watch(pendingRoleProvider) case final role?) ...[
               const SizedBox(height: 16),
               Align(
                 alignment: AlignmentDirectional.centerStart,

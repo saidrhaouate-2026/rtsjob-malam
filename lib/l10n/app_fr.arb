@@ -535,5 +535,22 @@
   "themeAuto": "Automatique",
   "themeLight": "Clair",
   "themeDark": "Sombre",
-  "themeAutoHint": "Clair en mode client, sombre en mode artisan."
+  "themeAutoHint": "Clair en mode client, sombre en mode artisan.",
+  "signInSubtitle": "Entrez votre numéro et votre mot de passe.",
+  "passwordLabel": "Mot de passe",
+  "passwordConfirmLabel": "Confirmer le mot de passe",
+  "passwordTooShort": "Au moins 8 caractères.",
+  "passwordMismatch": "Les deux mots de passe ne sont pas identiques.",
+  "showPassword": "Afficher le mot de passe",
+  "hidePassword": "Masquer le mot de passe",
+  "forgotPassword": "Mot de passe oublié ?",
+  "createPasswordTitle": "Créez votre mot de passe",
+  "newPasswordTitle": "Nouveau mot de passe",
+  "passwordExplain": "Vous vous connecterez ensuite avec votre numéro et ce mot de passe, sans code SMS.",
+  "passwordSaved": "Mot de passe enregistré.",
+  "changePassword": "Changer le mot de passe",
+  "errorWrongPassword": "Numéro ou mot de passe incorrect.",
+  "errorWeakPassword": "Mot de passe trop simple. Choisissez-en un plus long.",
+  "errorRecentLogin": "Pour votre sécurité, déconnectez-vous puis utilisez « Mot de passe oublié ».",
+  "resetPasswordHint": "Nous allons vérifier votre numéro par SMS, puis vous choisirez un nouveau mot de passe."
 }

@@ -8,6 +8,9 @@ extension AuthFailureText on AuthFailure {
     AuthFailure.sessionExpired => l10n.errorSessionExpired,
     AuthFailure.tooManyRequests => l10n.errorTooManyRequests,
     AuthFailure.network => l10n.errorNetwork,
+    AuthFailure.wrongPassword => l10n.errorWrongPassword,
+    AuthFailure.weakPassword => l10n.errorWeakPassword,
+    AuthFailure.requiresRecentLogin => l10n.errorRecentLogin,
     AuthFailure.unknown => l10n.errorUnknown,
   };
 }

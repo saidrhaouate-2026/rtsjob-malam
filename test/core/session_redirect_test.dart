@@ -29,6 +29,32 @@ void main() {
         SessionStatus.needsProfile,
       );
     });
+    test('compte sans mot de passe, ou mot de passe oublié', () {
+      expect(
+        sessionStatus(
+          const AsyncData('u'),
+          const AsyncData(_user),
+          hasPassword: const AsyncData(false),
+        ),
+        SessionStatus.needsPassword,
+      );
+      expect(
+        sessionStatus(
+          const AsyncData('u'),
+          const AsyncData(_user),
+          resetPassword: true,
+        ),
+        SessionStatus.needsPassword,
+      );
+      expect(
+        AppRoutes.redirect(
+          status: SessionStatus.needsPassword,
+          location: AppRoutes.clientHome,
+          home: AppRoutes.clientHome,
+        ),
+        AppRoutes.setupPassword,
+      );
+    });
     test('prêt', () {
       expect(
         sessionStatus(const AsyncData('u'), const AsyncData(_user)),

@@ -64,7 +64,34 @@ Future<void> fillProfile(WidgetTester tester) async {
   await tester.enterText(find.byKey(const Key('first-name-field')), 'Sara');
   await tester.enterText(find.byKey(const Key('last-name-field')), 'Bennani');
   await tester.enterText(find.byKey(const Key('district-field')), 'Malabata');
+  // Inscription : mot de passe (et confirmation).
+  final password = find.descendant(
+    of: find.byKey(const Key('password-field')),
+    matching: find.byType(EditableText),
+  );
+  if (password.evaluate().isNotEmpty) {
+    await tester.enterText(password, 'motdepasse1');
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('password-confirm-field')),
+        matching: find.byType(EditableText),
+      ),
+      'motdepasse1',
+    );
+  }
+  // Le clavier se ferme (sinon l'écran défile vers le champ actif).
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pumpAndSettle();
 }
+
+Future<void> typeIn(WidgetTester tester, String key, String value) =>
+    tester.enterText(
+      find.descendant(
+        of: find.byKey(Key(key)),
+        matching: find.byType(EditableText),
+      ),
+      value,
+    );
 
 Future<void> scrollToTop(WidgetTester tester) async {
   await tester.drag(find.byType(Scrollable).first, const Offset(0, 5000));
@@ -93,12 +120,6 @@ void main() {
     await openPhone(tester, start: 'artisan');
     expect(find.text('Votre numéro de téléphone'), findsOneWidget);
     expect(find.text('Inscription artisan'), findsOneWidget);
-  });
-
-  testWidgets('« Se connecter » sans profil → choix du rôle', (tester) async {
-    await pumpApp(tester);
-    await signIn(tester, start: 'sign-in');
-    expect(find.text('Comment voulez-vous utiliser Mâlem ?'), findsOneWidget);
   });
 
   testWidgets('refuse un numéro invalide', (tester) async {
@@ -363,5 +384,91 @@ void main() {
     await tester.pumpAndSettle();
     expect(users.deletionRequests, {uid});
     expect(find.text('Client'), findsOneWidget);
+  });
+
+  testWidgets('mot de passe : créé à l’inscription, puis connexion sans SMS', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await signIn(tester);
+    await fillProfile(tester);
+    // Mots de passe différents → refusé.
+    await typeIn(tester, 'password-confirm-field', 'autrechose');
+    await tapSave(tester);
+    expect(
+      find.text('Les deux mots de passe ne sont pas identiques.'),
+      findsOneWidget,
+    );
+    await typeIn(tester, 'password-confirm-field', 'motdepasse1');
+    await tapSave(tester);
+    expect(auth.passwords['+212600000001'], 'motdepasse1');
+    expect(find.text('Bonjour Sara'), findsOneWidget);
+
+    // Déconnexion, puis « Se connecter » : numéro + mot de passe.
+    await auth.signOut();
+    await tester.pumpAndSettle();
+    await openPhone(tester, start: 'sign-in');
+    expect(find.byKey(const Key('login-password-field')), findsOneWidget);
+    await typeIn(tester, 'login-phone-field', '0600000001');
+    await typeIn(tester, 'login-password-field', 'mauvais123');
+    await tester.tap(find.byKey(const Key('login-submit')));
+    await tester.pumpAndSettle();
+    expect(find.text('Numéro ou mot de passe incorrect.'), findsOneWidget);
+    await typeIn(tester, 'login-password-field', 'motdepasse1');
+    await tester.tap(find.byKey(const Key('login-submit')));
+    await tester.pumpAndSettle();
+    expect(find.text('Bonjour Sara'), findsOneWidget);
+  });
+
+  testWidgets('mot de passe oublié : SMS puis nouveau mot de passe', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await signIn(tester);
+    await fillProfile(tester);
+    await tapSave(tester);
+    await auth.signOut();
+    await tester.pumpAndSettle();
+
+    await openPhone(tester, start: 'sign-in');
+    await tester.tap(find.byKey(const Key('forgot-password')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('reset-hint')), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('phone-field')), '0600000001');
+    await tester.tap(find.byKey(const Key('send-code')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('code-field')), '123456');
+    await tester.pumpAndSettle();
+    expect(find.text('Nouveau mot de passe'), findsOneWidget);
+    await typeIn(tester, 'new-password-field', 'nouveau2026');
+    await typeIn(tester, 'confirm-password-field', 'nouveau2026');
+    await tester.tap(find.byKey(const Key('save-password')));
+    await tester.pumpAndSettle();
+    expect(auth.passwords['+212600000001'], 'nouveau2026');
+    expect(find.text('Bonjour Sara'), findsOneWidget);
+  });
+
+  testWidgets('ancien compte sans mot de passe : on le crée d’abord', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await signIn(tester);
+    await fillProfile(tester);
+    await tapSave(tester);
+    // Simule un compte créé avant les mots de passe.
+    auth.passwords.clear();
+    await auth.signOut();
+    await tester.pumpAndSettle();
+    await signIn(tester);
+    expect(find.text('Créez votre mot de passe'), findsOneWidget);
+    await typeIn(tester, 'new-password-field', 'court');
+    await tester.tap(find.byKey(const Key('save-password')));
+    await tester.pumpAndSettle();
+    expect(find.text('Au moins 8 caractères.'), findsWidgets);
+    await typeIn(tester, 'new-password-field', 'motdepasse1');
+    await typeIn(tester, 'confirm-password-field', 'motdepasse1');
+    await tester.tap(find.byKey(const Key('save-password')));
+    await tester.pumpAndSettle();
+    expect(find.text('Bonjour Sara'), findsOneWidget);
   });
 }

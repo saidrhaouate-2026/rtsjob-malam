@@ -19,16 +19,25 @@ import '../../features/trades/domain/trade.dart';
 /// Fausse authentification, sans Firebase : le code est toujours [validCode].
 /// Utilisée par les tests et par la version de démonstration (main_preview).
 class FakeAuthRepository implements AuthRepository {
-  FakeAuthRepository({this.validCode = '123456', String? signedInUid})
-    : _uid = signedInUid {
+  FakeAuthRepository({
+    this.validCode = '123456',
+    String? signedInUid,
+    this.signedInHasPassword = true,
+  }) : _uid = signedInUid {
     _controller.add(_uid);
   }
 
   final String validCode;
+
+  /// Compte déjà connecté au démarrage (tests) : a-t-il un mot de passe ?
+  final bool signedInHasPassword;
   final _controller = StreamController<String?>.broadcast();
   String? _uid;
   String? _phone;
   String? _pendingPhone;
+
+  /// Mots de passe par numéro (comme les comptes Firebase).
+  final passwords = <String, String>{};
 
   @override
   Stream<String?> authStateChanges() async* {
@@ -66,6 +75,36 @@ class FakeAuthRepository implements AuthRepository {
     _uid = null;
     _phone = null;
     _controller.add(null);
+  }
+
+  bool get _hasPassword => _phone == null
+      ? _uid != null && signedInHasPassword
+      : passwords.containsKey(_phone);
+
+  @override
+  Stream<bool> hasPasswordChanges() async* {
+    yield _hasPassword;
+    await for (final _ in _controller.stream) {
+      yield _hasPassword;
+    }
+  }
+
+  @override
+  Future<void> signInWithPassword(String phoneE164, String password) async {
+    if (passwords[phoneE164] != password) {
+      throw const AuthException(AuthFailure.wrongPassword);
+    }
+    _phone = phoneE164;
+    _uid = 'uid-$phoneE164';
+    _controller.add(_uid);
+  }
+
+  @override
+  Future<void> setPassword(String password) async {
+    final phone = _phone;
+    if (phone == null) throw const AuthException(AuthFailure.unknown);
+    passwords[phone] = password;
+    _controller.add(_uid);
   }
 }
 

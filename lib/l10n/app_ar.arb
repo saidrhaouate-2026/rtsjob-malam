@@ -313,5 +313,22 @@
   "themeAuto": "تلقائي",
   "themeLight": "فاتح",
   "themeDark": "داكن",
-  "themeAutoHint": "فاتح في وضع الزبون، داكن في وضع الحرفي."
+  "themeAutoHint": "فاتح في وضع الزبون، داكن في وضع الحرفي.",
+  "signInSubtitle": "أدخل رقم هاتفك وكلمة المرور.",
+  "passwordLabel": "كلمة المرور",
+  "passwordConfirmLabel": "تأكيد كلمة المرور",
+  "passwordTooShort": "8 أحرف على الأقل.",
+  "passwordMismatch": "كلمتا المرور غير متطابقتين.",
+  "showPassword": "إظهار كلمة المرور",
+  "hidePassword": "إخفاء كلمة المرور",
+  "forgotPassword": "نسيت كلمة المرور؟",
+  "createPasswordTitle": "أنشئ كلمة المرور",
+  "newPasswordTitle": "كلمة مرور جديدة",
+  "passwordExplain": "ستدخل بعد ذلك برقمك وكلمة المرور هذه، دون رمز SMS.",
+  "passwordSaved": "تم حفظ كلمة المرور.",
+  "changePassword": "تغيير كلمة المرور",
+  "errorWrongPassword": "الرقم أو كلمة المرور غير صحيحة.",
+  "errorWeakPassword": "كلمة المرور بسيطة جداً. اختر كلمة أطول.",
+  "errorRecentLogin": "لأمانك، سجّل الخروج ثم استعمل «نسيت كلمة المرور».",
+  "resetPasswordHint": "سنتحقق من رقمك عبر SMS، ثم تختار كلمة مرور جديدة."
 }

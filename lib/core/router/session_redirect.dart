@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/profile/domain/app_user.dart';
 
 /// Où en est l'utilisateur dans l'inscription.
-enum SessionStatus { loading, signedOut, needsProfile, ready }
+enum SessionStatus { loading, signedOut, needsProfile, needsPassword, ready }
 
 SessionStatus sessionStatus(
   AsyncValue<String?> auth,
-  AsyncValue<AppUser?> profile,
-) {
+  AsyncValue<AppUser?> profile, {
+  AsyncValue<bool> hasPassword = const AsyncData(true),
+  bool resetPassword = false,
+}) {
   if (!auth.hasValue) {
     // En cas d'erreur de connexion, on renvoie vers l'écran du numéro.
     return auth.hasError ? SessionStatus.signedOut : SessionStatus.loading;
@@ -19,9 +21,12 @@ SessionStatus sessionStatus(
         ? SessionStatus.needsProfile
         : SessionStatus.loading;
   }
-  return profile.value == null
-      ? SessionStatus.needsProfile
-      : SessionStatus.ready;
+  if (profile.value == null) return SessionStatus.needsProfile;
+  // Compte sans mot de passe (créé avant cette fonction) ou « mot de passe
+  // oublié » : on choisit un mot de passe avant d'aller plus loin.
+  if (resetPassword) return SessionStatus.needsPassword;
+  if (!hasPassword.hasValue) return SessionStatus.loading;
+  return hasPassword.value! ? SessionStatus.ready : SessionStatus.needsPassword;
 }
 
 /// Adresses des écrans.
@@ -30,6 +35,9 @@ abstract final class AppRoutes {
   static const welcome = '/welcome';
   static const login = '/login';
   static const loginCode = '/login/code';
+  static const loginPassword = '/login/password';
+  static const setupPassword = '/setup/password';
+  static const changePassword = '/profile/password';
   static const setupRole = '/setup/role';
   static const setupProfile = '/setup/profile';
   static const clientHome = '/client';
@@ -57,7 +65,7 @@ abstract final class AppRoutes {
   static const profile = '/profile';
   static const admin = '/admin';
 
-  static const _authScreens = {welcome, login, loginCode};
+  static const _authScreens = {welcome, login, loginCode, loginPassword};
   static const _setupScreens = {setupRole, setupProfile};
 
   /// Règle de navigation : renvoie l'écran où aller, ou null pour rester.
@@ -76,11 +84,14 @@ abstract final class AppRoutes {
         // Rôle déjà choisi sur l'écran d'accueil : directement au formulaire.
         if (_setupScreens.contains(location)) return null;
         return hasPendingRole ? setupProfile : setupRole;
+      case SessionStatus.needsPassword:
+        return location == setupPassword ? null : setupPassword;
       case SessionStatus.ready:
         final outside =
             location == splash ||
             _authScreens.contains(location) ||
-            _setupScreens.contains(location);
+            _setupScreens.contains(location) ||
+            location == setupPassword;
         return outside ? home : null;
     }
   }

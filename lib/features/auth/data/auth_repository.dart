@@ -9,7 +9,24 @@ enum AuthFailure {
   sessionExpired,
   tooManyRequests,
   network,
+  wrongPassword,
+  weakPassword,
+  requiresRecentLogin,
   unknown,
+}
+
+/// Mot de passe lié au numéro de téléphone. Firebase range un mot de passe
+/// avec une adresse e-mail : on utilise une adresse technique tirée du numéro
+/// (jamais montrée, aucun e-mail n'est envoyé).
+abstract final class PhonePassword {
+  static const minLength = 8;
+  static const maxLength = 64;
+
+  static String emailFor(String phoneE164) =>
+      '${phoneE164.replaceAll(RegExp(r'[^0-9]'), '')}@tel.malem.app';
+
+  static bool isValid(String value) =>
+      value.length >= minLength && value.length <= maxLength;
 }
 
 class AuthException implements Exception {
@@ -52,6 +69,15 @@ abstract class AuthRepository {
   Future<PhoneVerification> sendCode(String phoneE164, {int? resendToken});
   Future<void> confirmCode(String verificationId, String smsCode);
   Future<void> signOut();
+
+  /// true si le compte connecté a déjà un mot de passe.
+  Stream<bool> hasPasswordChanges();
+
+  /// Connexion avec le numéro et le mot de passe (sans SMS).
+  Future<void> signInWithPassword(String phoneE164, String password);
+
+  /// Crée ou change le mot de passe du compte connecté.
+  Future<void> setPassword(String password);
 }
 
 class FirebaseAuthRepository implements AuthRepository {
@@ -117,6 +143,48 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   Future<void> signOut() => _auth.signOut();
 
+  static bool _hasPassword(User? u) =>
+      u?.providerData.any((p) => p.providerId == 'password') ?? false;
+
+  @override
+  Stream<bool> hasPasswordChanges() => _auth.userChanges().map(_hasPassword);
+
+  @override
+  Future<void> signInWithPassword(String phoneE164, String password) async {
+    try {
+      await _auth.signInWithEmailAndPassword(
+        email: PhonePassword.emailFor(phoneE164),
+        password: password,
+      );
+    } on FirebaseAuthException catch (e) {
+      throw _map(e);
+    }
+  }
+
+  @override
+  Future<void> setPassword(String password) async {
+    final user = _auth.currentUser;
+    final phone = user?.phoneNumber;
+    if (user == null || phone == null) {
+      throw const AuthException(AuthFailure.unknown, 'no-phone-user');
+    }
+    try {
+      if (_hasPassword(user)) {
+        await user.updatePassword(password);
+      } else {
+        await user.linkWithCredential(
+          EmailAuthProvider.credential(
+            email: PhonePassword.emailFor(phone),
+            password: password,
+          ),
+        );
+      }
+      await user.reload();
+    } on FirebaseAuthException catch (e) {
+      throw _map(e);
+    }
+  }
+
   static AuthException _map(FirebaseAuthException e) {
     final failure = switch (e.code) {
       'invalid-phone-number' ||
@@ -126,6 +194,13 @@ class FirebaseAuthRepository implements AuthRepository {
       'session-expired' || 'code-expired' => AuthFailure.sessionExpired,
       'too-many-requests' || 'quota-exceeded' => AuthFailure.tooManyRequests,
       'network-request-failed' => AuthFailure.network,
+      'wrong-password' ||
+      'invalid-credential' ||
+      'invalid-login-credentials' ||
+      'user-not-found' ||
+      'invalid-email' => AuthFailure.wrongPassword,
+      'weak-password' => AuthFailure.weakPassword,
+      'requires-recent-login' => AuthFailure.requiresRecentLogin,
       _ => AuthFailure.unknown,
     };
     return AuthException(failure, '${e.code}: ${e.message}');

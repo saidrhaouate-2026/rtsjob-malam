@@ -1981,6 +1981,108 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Clair en mode client, sombre en mode artisan.'**
   String get themeAutoHint;
+
+  /// No description provided for @signInSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez votre numéro et votre mot de passe.'**
+  String get signInSubtitle;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe'**
+  String get passwordLabel;
+
+  /// No description provided for @passwordConfirmLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer le mot de passe'**
+  String get passwordConfirmLabel;
+
+  /// No description provided for @passwordTooShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au moins 8 caractères.'**
+  String get passwordTooShort;
+
+  /// No description provided for @passwordMismatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les deux mots de passe ne sont pas identiques.'**
+  String get passwordMismatch;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher le mot de passe'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer le mot de passe'**
+  String get hidePassword;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe oublié ?'**
+  String get forgotPassword;
+
+  /// No description provided for @createPasswordTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créez votre mot de passe'**
+  String get createPasswordTitle;
+
+  /// No description provided for @newPasswordTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau mot de passe'**
+  String get newPasswordTitle;
+
+  /// No description provided for @passwordExplain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous vous connecterez ensuite avec votre numéro et ce mot de passe, sans code SMS.'**
+  String get passwordExplain;
+
+  /// No description provided for @passwordSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe enregistré.'**
+  String get passwordSaved;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer le mot de passe'**
+  String get changePassword;
+
+  /// No description provided for @errorWrongPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro ou mot de passe incorrect.'**
+  String get errorWrongPassword;
+
+  /// No description provided for @errorWeakPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe trop simple. Choisissez-en un plus long.'**
+  String get errorWeakPassword;
+
+  /// No description provided for @errorRecentLogin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour votre sécurité, déconnectez-vous puis utilisez « Mot de passe oublié ».'**
+  String get errorRecentLogin;
+
+  /// No description provided for @resetPasswordHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous allons vérifier votre numéro par SMS, puis vous choisirez un nouveau mot de passe.'**
+  String get resetPasswordHint;
 }
 
 class _AppLocalizationsDelegate

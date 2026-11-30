@@ -19,6 +19,7 @@ import '../../admin/presentation/admin_providers.dart';
 import '../../../core/router/session_redirect.dart';
 import '../../../shared/widgets/error_snackbar.dart';
 import '../../tracking/presentation/tracking_widgets.dart' show openExternal;
+import '../../auth/presentation/password_screens.dart';
 
 /// Politique de confidentialité (hébergée sur Firebase Hosting).
 final privacyPolicyUri = Uri.parse(
@@ -40,6 +41,8 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _firstName = TextEditingController();
   final _lastName = TextEditingController();
+  final _password = TextEditingController();
+  final _passwordConfirm = TextEditingController();
   final _district = TextEditingController();
   final Set<Trade> _trades = {};
   String _city = launchCity;
@@ -141,6 +144,8 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
   void dispose() {
     _firstName.dispose();
     _lastName.dispose();
+    _password.dispose();
+    _passwordConfirm.dispose();
     _district.dispose();
     super.dispose();
   }
@@ -162,6 +167,9 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
     try {
       if (widget.isCreate) {
         final auth = ref.read(authRepositoryProvider);
+        // Le mot de passe d'abord : les prochaines connexions se feront
+        // avec le numéro et ce mot de passe, sans SMS.
+        await auth.setPassword(_password.text);
         await repo.createProfile(
           AppUser(
             uid: auth.currentUid!,
@@ -178,6 +186,7 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
               if (_trades.contains(t)) t,
           ],
         );
+        ref.read(passwordResetProvider.notifier).set(false);
         // La navigation vers l'accueil se fait automatiquement.
       } else {
         final user = ref.read(currentUserProvider).value!;
@@ -418,6 +427,32 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
                     ),
                   ],
                 ],
+                if (widget.isCreate) ...[
+                  const SizedBox(height: 24),
+                  Text(l10n.passwordLabel, style: text.titleMedium),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.passwordExplain,
+                    style: text.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  PasswordField(
+                    key: const Key('password-field'),
+                    controller: _password,
+                    label: l10n.passwordLabel,
+                    validator: (v) => validatePassword(l10n, v),
+                  ),
+                  const SizedBox(height: 14),
+                  PasswordField(
+                    key: const Key('password-confirm-field'),
+                    controller: _passwordConfirm,
+                    label: l10n.passwordConfirmLabel,
+                    validator: (v) =>
+                        v == _password.text ? null : l10n.passwordMismatch,
+                  ),
+                ],
                 if (!widget.isCreate) ...[
                   const SizedBox(height: 24),
                   Text(l10n.themeLabel, style: text.titleMedium),
@@ -502,6 +537,12 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
                     },
                   ),
                   const SizedBox(height: 4),
+                  TextButton.icon(
+                    key: const Key('change-password'),
+                    icon: const Icon(Icons.lock_outline),
+                    label: Text(l10n.changePassword),
+                    onPressed: () => context.push(AppRoutes.changePassword),
+                  ),
                   TextButton.icon(
                     key: const Key('privacy-policy'),
                     icon: const Icon(Icons.privacy_tip_outlined),

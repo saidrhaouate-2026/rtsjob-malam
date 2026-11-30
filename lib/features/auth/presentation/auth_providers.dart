@@ -12,6 +12,23 @@ final authStateProvider = StreamProvider<String?>(
   (ref) => ref.watch(authRepositoryProvider).authStateChanges(),
 );
 
+/// Le compte connecté a-t-il déjà un mot de passe ?
+final hasPasswordProvider = StreamProvider<bool>(
+  (ref) => ref.watch(authRepositoryProvider).hasPasswordChanges(),
+);
+
+/// « Mot de passe oublié » : après le code SMS, choisir un nouveau mot de passe.
+class PasswordResetNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool value) => state = value;
+}
+
+final passwordResetProvider = NotifierProvider<PasswordResetNotifier, bool>(
+  PasswordResetNotifier.new,
+);
+
 /// État de l'inscription par téléphone (numéro saisi, SMS envoyé…).
 class PhoneAuthState {
   const PhoneAuthState({

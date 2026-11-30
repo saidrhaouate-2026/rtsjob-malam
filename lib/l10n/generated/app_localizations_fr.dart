@@ -1065,4 +1065,60 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get themeAutoHint => 'Clair en mode client, sombre en mode artisan.';
+
+  @override
+  String get signInSubtitle => 'Entrez votre numéro et votre mot de passe.';
+
+  @override
+  String get passwordLabel => 'Mot de passe';
+
+  @override
+  String get passwordConfirmLabel => 'Confirmer le mot de passe';
+
+  @override
+  String get passwordTooShort => 'Au moins 8 caractères.';
+
+  @override
+  String get passwordMismatch =>
+      'Les deux mots de passe ne sont pas identiques.';
+
+  @override
+  String get showPassword => 'Afficher le mot de passe';
+
+  @override
+  String get hidePassword => 'Masquer le mot de passe';
+
+  @override
+  String get forgotPassword => 'Mot de passe oublié ?';
+
+  @override
+  String get createPasswordTitle => 'Créez votre mot de passe';
+
+  @override
+  String get newPasswordTitle => 'Nouveau mot de passe';
+
+  @override
+  String get passwordExplain =>
+      'Vous vous connecterez ensuite avec votre numéro et ce mot de passe, sans code SMS.';
+
+  @override
+  String get passwordSaved => 'Mot de passe enregistré.';
+
+  @override
+  String get changePassword => 'Changer le mot de passe';
+
+  @override
+  String get errorWrongPassword => 'Numéro ou mot de passe incorrect.';
+
+  @override
+  String get errorWeakPassword =>
+      'Mot de passe trop simple. Choisissez-en un plus long.';
+
+  @override
+  String get errorRecentLogin =>
+      'Pour votre sécurité, déconnectez-vous puis utilisez « Mot de passe oublié ».';
+
+  @override
+  String get resetPasswordHint =>
+      'Nous allons vérifier votre numéro par SMS, puis vous choisirez un nouveau mot de passe.';
 }

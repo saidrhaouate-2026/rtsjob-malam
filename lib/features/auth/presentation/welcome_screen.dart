@@ -10,6 +10,7 @@ import '../../../shared/widgets/language_sheet.dart';
 import '../../profile/domain/app_user.dart';
 import '../../profile/presentation/profile_providers.dart';
 import '../../profile/presentation/role_screen.dart';
+import 'auth_providers.dart';
 
 /// Premier écran : s'inscrire comme client (A) ou artisan (B), ou se connecter.
 class WelcomeScreen extends ConsumerWidget {
@@ -22,8 +23,11 @@ class WelcomeScreen extends ConsumerWidget {
     final colors = Theme.of(context).colorScheme;
 
     void start(UserRole? role) {
+      ref.read(passwordResetProvider.notifier).set(false);
       ref.read(pendingRoleProvider.notifier).set(role);
-      context.push(AppRoutes.login);
+      // Inscription : vérification du numéro par SMS (une seule fois).
+      // Connexion : numéro + mot de passe.
+      context.push(role == null ? AppRoutes.loginPassword : AppRoutes.login);
     }
 
     return Scaffold(

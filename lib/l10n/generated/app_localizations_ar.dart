@@ -1047,4 +1047,58 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get themeAutoHint => 'فاتح في وضع الزبون، داكن في وضع الحرفي.';
+
+  @override
+  String get signInSubtitle => 'أدخل رقم هاتفك وكلمة المرور.';
+
+  @override
+  String get passwordLabel => 'كلمة المرور';
+
+  @override
+  String get passwordConfirmLabel => 'تأكيد كلمة المرور';
+
+  @override
+  String get passwordTooShort => '8 أحرف على الأقل.';
+
+  @override
+  String get passwordMismatch => 'كلمتا المرور غير متطابقتين.';
+
+  @override
+  String get showPassword => 'إظهار كلمة المرور';
+
+  @override
+  String get hidePassword => 'إخفاء كلمة المرور';
+
+  @override
+  String get forgotPassword => 'نسيت كلمة المرور؟';
+
+  @override
+  String get createPasswordTitle => 'أنشئ كلمة المرور';
+
+  @override
+  String get newPasswordTitle => 'كلمة مرور جديدة';
+
+  @override
+  String get passwordExplain =>
+      'ستدخل بعد ذلك برقمك وكلمة المرور هذه، دون رمز SMS.';
+
+  @override
+  String get passwordSaved => 'تم حفظ كلمة المرور.';
+
+  @override
+  String get changePassword => 'تغيير كلمة المرور';
+
+  @override
+  String get errorWrongPassword => 'الرقم أو كلمة المرور غير صحيحة.';
+
+  @override
+  String get errorWeakPassword => 'كلمة المرور بسيطة جداً. اختر كلمة أطول.';
+
+  @override
+  String get errorRecentLogin =>
+      'لأمانك، سجّل الخروج ثم استعمل «نسيت كلمة المرور».';
+
+  @override
+  String get resetPasswordHint =>
+      'سنتحقق من رقمك عبر SMS، ثم تختار كلمة مرور جديدة.';
 }

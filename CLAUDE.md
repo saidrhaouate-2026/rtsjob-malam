@@ -14,7 +14,9 @@ les artisans proches répondent chacun avec leur prix et leur délai ; le client
 - **Application mobile** : Flutter (Dart), une seule base de code Android + iOS.
   Android en priorité.
 - **Backend** : Firebase
-  - Authentification par numéro de téléphone (code SMS), format +212.
+  - Authentification par numéro de téléphone, format +212 : code SMS une seule fois à
+    l'inscription (et pour « mot de passe oublié »), puis connexion numéro + mot de passe
+    (fournisseur e-mail/mot de passe de Firebase, adresse technique tirée du numéro).
   - Cloud Firestore (base de données temps réel).
   - Firebase Storage (photos, messages vocaux).
   - Firebase Cloud Messaging (notifications push).

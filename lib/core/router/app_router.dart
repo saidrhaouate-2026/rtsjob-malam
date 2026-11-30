@@ -12,6 +12,7 @@ import '../../features/tracking/presentation/mission_screen.dart';
 import '../../features/auth/presentation/phone_screen.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/auth/presentation/welcome_screen.dart';
+import '../../features/auth/presentation/password_screens.dart';
 import '../../features/client/home/presentation/client_home_screen.dart';
 import '../../features/profile/presentation/profile_form_screen.dart';
 import '../../features/profile/presentation/profile_providers.dart';
@@ -29,6 +30,8 @@ final sessionStatusProvider = Provider<SessionStatus>(
   (ref) => sessionStatus(
     ref.watch(authStateProvider),
     ref.watch(currentUserProvider),
+    hasPassword: ref.watch(hasPasswordProvider),
+    resetPassword: ref.watch(passwordResetProvider),
   ),
 );
 
@@ -59,9 +62,19 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.login,
         builder: (_, _) => const PhoneScreen(),
-        routes: [GoRoute(path: 'code', builder: (_, _) => const OtpScreen())],
+        routes: [
+          GoRoute(path: 'code', builder: (_, _) => const OtpScreen()),
+          GoRoute(
+            path: 'password',
+            builder: (_, _) => const PasswordLoginScreen(),
+          ),
+        ],
       ),
       GoRoute(path: AppRoutes.setupRole, builder: (_, _) => const RoleScreen()),
+      GoRoute(
+        path: AppRoutes.setupPassword,
+        builder: (_, _) => const SetPasswordScreen(),
+      ),
       GoRoute(
         path: AppRoutes.setupProfile,
         builder: (_, _) => const ProfileFormScreen.create(),
@@ -112,6 +125,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.profile,
         builder: (_, _) => const ProfileFormScreen.edit(),
+        routes: [
+          GoRoute(
+            path: 'password',
+            builder: (_, _) => const SetPasswordScreen(change: true),
+          ),
+        ],
       ),
     ],
   );
