@@ -142,6 +142,13 @@ class ClientHomeScreen extends ConsumerWidget {
           _UrgentCard(
             onTap: () => context.push(AppRoutes.newRequest(urgent: true)),
           ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            key: const Key('open-map'),
+            onPressed: () => context.push(AppRoutes.clientMap),
+            icon: const Icon(Icons.map_outlined),
+            label: Text(l10n.mapOpen),
+          ),
           const SizedBox(height: 24),
           Text(l10n.lastRequest, style: text.titleMedium),
           const SizedBox(height: 10),

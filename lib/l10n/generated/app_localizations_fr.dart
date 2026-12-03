@@ -1177,4 +1177,28 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get requestRelaunched =>
       'Demande relancée : les artisans proches sont prévenus.';
+
+  @override
+  String get mapTitle => 'Artisans autour de moi';
+
+  @override
+  String get mapOpen => 'Voir les artisans autour de moi';
+
+  @override
+  String get mapApprox =>
+      'Positions approximatives (± 500 m) des artisans disponibles maintenant, à moins de 10 km.';
+
+  @override
+  String get mapFallbackCenter =>
+      'Position du téléphone non disponible : carte centrée sur Tanger.';
+
+  @override
+  String get mapAllTrades => 'Tous';
+
+  @override
+  String get mapEmpty =>
+      'Aucun artisan disponible près de vous pour le moment. Publiez votre demande : les artisans qui se connectent seront prévenus.';
+
+  @override
+  String get mapRequest => 'Demander';
 }

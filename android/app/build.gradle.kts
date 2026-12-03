@@ -15,6 +15,13 @@ val keyProps = Properties().apply {
 }
 val hasUploadKey = keyProps.getProperty("storeFile") != null
 
+// Clé Google Maps : android/secrets.properties (MAPS_API_KEY=...), jamais
+// sur GitHub. Sans elle, la carte reste grise mais l'application marche.
+val secretProps = Properties().apply {
+    val f = rootProject.file("secrets.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
 android {
     namespace = "ma.rtsjob.malem"
     compileSdk = flutter.compileSdkVersion
@@ -38,6 +45,8 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["MAPS_API_KEY"] =
+            secretProps.getProperty("MAPS_API_KEY") ?: ""
     }
 
     signingConfigs {

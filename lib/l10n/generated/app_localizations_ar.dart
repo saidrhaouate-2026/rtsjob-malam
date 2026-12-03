@@ -1156,4 +1156,28 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get requestRelaunched =>
       'تم إعادة نشر الطلب: تم إخبار الحرفيين القريبين.';
+
+  @override
+  String get mapTitle => 'الحرفيون بالقرب مني';
+
+  @override
+  String get mapOpen => 'عرض الحرفيين بالقرب مني';
+
+  @override
+  String get mapApprox =>
+      'مواقع تقريبية (± 500 م) للحرفيين المتاحين الآن، على بعد أقل من 10 كم.';
+
+  @override
+  String get mapFallbackCenter =>
+      'موقع الهاتف غير متوفر: الخريطة متمركزة على طنجة.';
+
+  @override
+  String get mapAllTrades => 'الكل';
+
+  @override
+  String get mapEmpty =>
+      'لا يوجد حرفي متاح بالقرب منك حالياً. انشر طلبك وسيتم إخبار الحرفيين عند اتصالهم.';
+
+  @override
+  String get mapRequest => 'اطلب';
 }

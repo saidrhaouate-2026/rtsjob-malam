@@ -573,3 +573,13 @@ test('relance : seulement après 30 minutes, 3 fois au plus, par le client', asy
   await age(3);
   await assertFails(relaunch(4));
 });
+
+// ---------------- Carte des artisans ----------------
+test('carte : fiches publiques lisibles par les connectés, jamais écrites par l’app', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'publicArtisans/youssef'), { firstName: 'Youssef', cell: 'evmn' });
+  });
+  await assertSucceeds(getDoc(doc(said(), 'publicArtisans/youssef')));
+  await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'publicArtisans/youssef')));
+  await assertFails(setDoc(doc(youssef(), 'publicArtisans/youssef'), { firstName: 'X' }));
+});

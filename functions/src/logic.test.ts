@@ -1,6 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { distanceKm, message, retentionCutoff, selectArtisans, statusEvent } from './logic';
+import {
+  approxPoint,
+  distanceKm,
+  message,
+  publicArtisan,
+  retentionCutoff,
+  selectArtisans,
+  statusEvent,
+} from './logic';
 
 const malabata = { lat: 35.778, lng: -5.787 };
 
@@ -48,4 +56,20 @@ test('conservation : 24 mois, fins de mois gérées', () => {
     retentionCutoff(new Date('2028-02-29T03:00:00Z')).toISOString(),
     '2026-02-28T03:00:00.000Z',
   );
+});
+
+test('carte : position arrondie, seulement artisans validés et disponibles', () => {
+  assert.deepEqual(approxPoint({ lat: 35.77812, lng: -5.78699 }), { lat: 35.78, lng: -5.785 });
+  const a = {
+    status: 'approved', online: true, trades: ['plomberie'], ratingSum: 9, ratingCount: 2,
+    jobsCount: 3, verified: { cin: true },
+    location: { lat: 35.77812, lng: -5.78699, geohash: 'evmn4abcd' },
+  };
+  const p = publicArtisan(a, { firstName: 'Youssef', lastName: 'Alami', phone: '+212600' })!;
+  assert.equal(p.firstName, 'Youssef');
+  assert.equal(p.cell, 'evmn');
+  assert.deepEqual(p.location, { lat: 35.78, lng: -5.785 });
+  assert.equal((p as any).phone, undefined);
+  assert.equal(publicArtisan({ ...a, online: false }, {}), null);
+  assert.equal(publicArtisan({ ...a, status: 'pending' }, {}), null);
 });

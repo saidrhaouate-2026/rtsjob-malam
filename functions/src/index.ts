@@ -9,6 +9,7 @@ import { setGlobalOptions } from 'firebase-functions/v2';
 import {
   onDocumentCreated,
   onDocumentUpdated,
+  onDocumentWritten,
 } from 'firebase-functions/v2/firestore';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { logger } from 'firebase-functions';
@@ -20,6 +21,7 @@ import {
   RADIUS_KM,
   langOf,
   message,
+  publicArtisan,
   retentionCutoff,
   selectArtisans,
   statusEvent,
@@ -335,5 +337,27 @@ export const purgeOldData = onSchedule(
     }
     if (reviews > 0) await batch.commit();
     logger.info(`purgeOldData : ${requests} demande(s), ${reviews} avis effacés`);
+  },
+);
+
+/**
+ * Carte des clients : chaque changement de fiche artisan met à jour (ou
+ * retire) sa fiche publique, avec une position arrondie à environ 500 m.
+ */
+export const onArtisanWritten = onDocumentWritten(
+  'artisans/{uid}',
+  async (event) => {
+    const uid = event.params.uid;
+    const ref = db.collection('publicArtisans').doc(uid);
+    const artisan = event.data?.after.data();
+    const user = artisan
+      ? (await db.collection('users').doc(uid).get()).data()
+      : undefined;
+    const pub = publicArtisan(artisan, user);
+    if (pub) {
+      await ref.set({ ...pub, updatedAt: FieldValue.serverTimestamp() });
+    } else {
+      await ref.delete();
+    }
   },
 );

@@ -57,6 +57,14 @@ service cloud.firestore {
             && data.photoUrl.matches('users/' + uid + '/[^/]+'));
     }
 
+    // ---------- publicArtisans/{uid} : carte des artisans disponibles ----------
+    // Écrite seulement par une Cloud Function (position arrondie ≈ 500 m,
+    // prénom, métiers, note). Lisible par les utilisateurs connectés.
+    match /publicArtisans/{uid} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
     // ---------- deletionRequests/{uid} : demande de suppression de compte ----------
     // Créée par l'utilisateur lui-même ; traitée par une Cloud Function.
     match /deletionRequests/{uid} {

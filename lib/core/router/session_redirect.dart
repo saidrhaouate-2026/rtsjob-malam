@@ -60,6 +60,7 @@ abstract final class AppRoutes {
   ).toString();
 
   static String clientRequest(String id) => '/client/request/$id';
+  static const clientMap = '/client/map';
   static const artisanRequests = '/artisan';
 
   static const artisanProfile = '/artisan/profile';

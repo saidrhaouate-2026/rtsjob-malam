@@ -1,6 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'features/map/data/nearby_repository.dart';
+import 'features/map/domain/nearby_artisan.dart';
+import 'features/map/presentation/map_placeholder.dart';
+import 'features/map/presentation/map_providers.dart';
+
 import 'app.dart';
 import 'core/dev/fake_repositories.dart';
 import 'features/admin/presentation/admin_providers.dart';
@@ -181,6 +186,37 @@ void main() {
         reviewRepositoryProvider.overrideWithValue(
           InMemoryReviewRepository(artisans: artisans),
         ),
+        nearbyArtisanRepositoryProvider.overrideWithValue(
+          InMemoryNearbyArtisanRepository(const [
+            NearbyArtisan(
+              uid: 'demo-1',
+              firstName: 'Youssef',
+              trades: [Trade.plumbing],
+              location: GeoLocation(lat: 35.782, lng: -5.79),
+              ratingSum: 14,
+              ratingCount: 3,
+              jobsCount: 12,
+              verified: true,
+            ),
+            NearbyArtisan(
+              uid: 'demo-2',
+              firstName: 'Karim',
+              trades: [Trade.electricity, Trade.airConditioning],
+              location: GeoLocation(lat: 35.77, lng: -5.8),
+              jobsCount: 4,
+            ),
+            NearbyArtisan(
+              uid: 'demo-3',
+              firstName: 'Hassan',
+              trades: [Trade.painting, Trade.plaster],
+              location: GeoLocation(lat: 35.765, lng: -5.775),
+              ratingSum: 9,
+              ratingCount: 2,
+              jobsCount: 7,
+            ),
+          ]),
+        ),
+        artisanMapBuilderProvider.overrideWithValue(placeholderArtisanMap),
       ],
       child: const MalemApp(),
     ),

@@ -14,6 +14,7 @@ import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/auth/presentation/welcome_screen.dart';
 import '../../features/auth/presentation/password_screens.dart';
 import '../../features/client/home/presentation/client_home_screen.dart';
+import '../../features/map/presentation/artisans_map_screen.dart';
 import '../../features/profile/presentation/profile_form_screen.dart';
 import '../../features/profile/presentation/profile_providers.dart';
 import '../../features/profile/presentation/role_screen.dart';
@@ -95,6 +96,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               urgent: state.uri.queryParameters['urgent'] == '1',
             ),
           ),
+          GoRoute(path: 'map', builder: (_, _) => const ArtisansMapScreen()),
           GoRoute(
             path: 'request/:id',
             builder: (_, state) =>

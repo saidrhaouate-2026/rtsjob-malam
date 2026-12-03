@@ -10,6 +10,8 @@ const APIS = [
   // Connexion par SMS sur Android : vérification de l'application.
   'playintegrity.googleapis.com',
   'identitytoolkit.googleapis.com',
+  // Carte des artisans dans l'application Android.
+  'maps-android-backend.googleapis.com',
 ];
 
 const client = await new GoogleAuth({

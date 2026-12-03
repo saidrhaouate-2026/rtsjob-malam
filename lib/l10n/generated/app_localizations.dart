@@ -2167,6 +2167,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Demande relancée : les artisans proches sont prévenus.'**
   String get requestRelaunched;
+
+  /// No description provided for @mapTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Artisans autour de moi'**
+  String get mapTitle;
+
+  /// No description provided for @mapOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les artisans autour de moi'**
+  String get mapOpen;
+
+  /// No description provided for @mapApprox.
+  ///
+  /// In fr, this message translates to:
+  /// **'Positions approximatives (± 500 m) des artisans disponibles maintenant, à moins de 10 km.'**
+  String get mapApprox;
+
+  /// No description provided for @mapFallbackCenter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position du téléphone non disponible : carte centrée sur Tanger.'**
+  String get mapFallbackCenter;
+
+  /// No description provided for @mapAllTrades.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get mapAllTrades;
+
+  /// No description provided for @mapEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun artisan disponible près de vous pour le moment. Publiez votre demande : les artisans qui se connectent seront prévenus.'**
+  String get mapEmpty;
+
+  /// No description provided for @mapRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demander'**
+  String get mapRequest;
 }
 
 class _AppLocalizationsDelegate

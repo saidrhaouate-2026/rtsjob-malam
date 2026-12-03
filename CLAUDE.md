@@ -33,7 +33,7 @@ les artisans proches répondent chacun avec leur prix et leur délai ; le client
 
 ## 3. Identité visuelle (reprendre la maquette)
 
-- Client (thème clair) : fond `#F6F4EF`, texte `#17211E`, accent vert `#0F6E55`,
+- Client (thème clair) : fond `#F6F4EF`, texte `#17211E`, accent vert `#16A34A`,
   surfaces blanches, bordures `#E6E1D6`.
 - Artisan (thème sombre) : fond `#121A18`, cartes `#1D2724`, accent orange `#F2A33A`.
 - Polices : Space Grotesk (titres), Inter (texte). Coins arrondis 14–18 px.
@@ -44,7 +44,7 @@ les artisans proches répondent chacun avec leur prix et leur délai ; le client
 ```
 users/{uid}
   role: "client" | "artisan"
-  name (« Prénom Nom »), firstName, lastName,
+  name (« Prénom Nom »), firstName, lastName, termsVersion, termsAcceptedAt,
   phone, city (liste fermée, cf. moroccan_city.dart), district,
   photoUrl (chemin Storage users/{uid}/…, facultatif), createdAt, fcmToken
 
@@ -68,6 +68,7 @@ requests/{requestId}
   clientPrice: number | null          // en DH
   status: "open" | "assigned" | "on_the_way" | "on_site" | "done" | "cancelled"
   assignedArtisanId, acceptedOfferId, agreedPrice (prix de l'offre acceptée), doneAt
+  relaunchCount   // relances par le client après 30 min (3 max)
   // contact/client { phone } : lisible par le client et l'artisan choisi
   // startCode (4 chiffres) : rangé à part dans requests/{id}/private/start,
   // lisible par le client seulement (l'artisan le reçoit du client sur place)
@@ -81,6 +82,11 @@ requests/{requestId}/offers/{artisanId}   // id = uid de l'artisan : 1 offre max
   // copie de la fiche artisan, vérifiée par les règles (le client ne lit pas artisans/)
   status: "pending" | "accepted" | "declined" | "withdrawn"
   createdAt
+
+publicArtisans/{uid}   // carte des clients : écrit par une Cloud Function seulement
+  firstName, trades, ratingSum, ratingCount, jobsCount, verified,
+  location (arrondie ≈ 500 m), cell (geohash 4), updatedAt
+  // présent seulement si l'artisan est approuvé, en ligne et localisé
 
 reviews/{requestId}_{fromUid}   // un avis par personne et par intervention
   requestId, fromUid, toUid, stars (1–5), comment, createdAt

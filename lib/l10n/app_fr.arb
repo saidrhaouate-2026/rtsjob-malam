@@ -573,5 +573,12 @@
         "type": "int"
       }
     }
-  }
+  },
+  "mapTitle": "Artisans autour de moi",
+  "mapOpen": "Voir les artisans autour de moi",
+  "mapApprox": "Positions approximatives (± 500 m) des artisans disponibles maintenant, à moins de 10 km.",
+  "mapFallbackCenter": "Position du téléphone non disponible : carte centrée sur Tanger.",
+  "mapAllTrades": "Tous",
+  "mapEmpty": "Aucun artisan disponible près de vous pour le moment. Publiez votre demande : les artisans qui se connectent seront prévenus.",
+  "mapRequest": "Demander"
 }

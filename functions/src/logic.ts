@@ -163,3 +163,46 @@ export function retentionCutoff(now: Date): Date {
   d.setUTCDate(Math.min(day, last));
   return d;
 }
+
+/** Position arrondie (≈ 500 m) : on montre le quartier, pas la maison. */
+export function approxPoint(p: GeoPoint, step = 0.005): GeoPoint {
+  const r = (v: number) => Math.round(v / step) * step;
+  return { lat: Number(r(p.lat).toFixed(4)), lng: Number(r(p.lng).toFixed(4)) };
+}
+
+/**
+ * Fiche publique d'un artisan pour la carte des clients, ou null s'il ne
+ * doit pas apparaître (pas validé, hors ligne, sans position).
+ */
+export function publicArtisan(
+  artisan: Record<string, any> | undefined,
+  user: Record<string, any> | undefined,
+): Record<string, unknown> | null {
+  const loc = artisan?.location;
+  if (
+    !artisan ||
+    artisan.status !== 'approved' ||
+    artisan.online !== true ||
+    !loc ||
+    typeof loc.lat !== 'number' ||
+    typeof loc.lng !== 'number' ||
+    typeof loc.geohash !== 'string'
+  ) {
+    return null;
+  }
+  const first =
+    (typeof user?.firstName === 'string' && user.firstName) ||
+    (typeof user?.name === 'string' ? user.name.trim().split(/\s+/)[0] : '') ||
+    '';
+  return {
+    firstName: first,
+    trades: Array.isArray(artisan.trades) ? artisan.trades : [],
+    ratingSum: artisan.ratingSum ?? 0,
+    ratingCount: artisan.ratingCount ?? 0,
+    jobsCount: artisan.jobsCount ?? 0,
+    verified: artisan.verified?.cin === true,
+    location: approxPoint({ lat: loc.lat, lng: loc.lng }),
+    // Zone d'environ 20 × 40 km, pour chercher « autour de moi ».
+    cell: loc.geohash.slice(0, 4),
+  };
+}
