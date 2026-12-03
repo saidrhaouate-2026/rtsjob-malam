@@ -6,6 +6,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../core/time/server_clock.dart';
 import '../../offers/domain/offer.dart';
 import '../../trades/domain/trade.dart';
+import '../../tracking/domain/tracked_position.dart';
 import '../domain/service_request.dart';
 
 abstract class RequestRepository {
@@ -60,6 +61,12 @@ abstract class RequestRepository {
   Stream<List<ServiceRequest>> watchAssignedTo(String artisanId);
 
   Future<void> cancel(String requestId);
+
+  /// L'artisan en route partage sa position avec le client.
+  Future<void> shareArtisanPosition(String requestId, GeoLocation at);
+
+  /// Dernière position partagée par l'artisan (null si aucune).
+  Stream<TrackedPosition?> watchArtisanPosition(String requestId);
 
   /// Relance une demande dont le délai est passé : 30 nouvelles minutes et
   /// nouvelle notification aux artisans proches.
@@ -309,6 +316,30 @@ class FirestoreRequestRepository implements RequestRepository {
   @override
   Future<void> cancel(String requestId) =>
       _requests.doc(requestId).update({'status': RequestStatus.cancelled.id});
+
+  @override
+  Future<void> shareArtisanPosition(String requestId, GeoLocation at) =>
+      _requests.doc(requestId).collection('tracking').doc('artisan').set({
+        'lat': at.lat,
+        'lng': at.lng,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+  @override
+  Stream<TrackedPosition?> watchArtisanPosition(String requestId) => _requests
+      .doc(requestId)
+      .collection('tracking')
+      .doc('artisan')
+      .snapshots()
+      .map((s) {
+        final d = s.data();
+        final loc = GeoLocation.fromMap(d);
+        if (loc == null) return null;
+        return TrackedPosition(
+          location: loc,
+          updatedAt: _date(d!['updatedAt']),
+        );
+      });
 
   @override
   Future<void> relaunch(ServiceRequest request) =>

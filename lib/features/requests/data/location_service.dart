@@ -22,6 +22,9 @@ abstract class LocationService {
   /// Position d'une adresse tapée à la main, cherchée dans la ville du
   /// client si l'adresse ne la précise pas.
   Future<GeoLocation?> locate(String address, {String city = 'Tanger'});
+
+  /// Positions successives pendant un déplacement (tous les ~30 m).
+  Stream<GeoLocation> positionStream();
 }
 
 class DeviceLocationService implements LocationService {
@@ -52,6 +55,14 @@ class DeviceLocationService implements LocationService {
       throw const LocationException(LocationFailure.unavailable);
     }
   }
+
+  @override
+  Stream<GeoLocation> positionStream() => Geolocator.getPositionStream(
+    locationSettings: const LocationSettings(
+      accuracy: LocationAccuracy.high,
+      distanceFilter: 30,
+    ),
+  ).map((p) => GeoLocation(lat: p.latitude, lng: p.longitude));
 
   @override
   Future<String?> addressFor(GeoLocation location) async {

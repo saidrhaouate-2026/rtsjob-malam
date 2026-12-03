@@ -1283,4 +1283,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reviewAuthor => 'صاحب التقييم';
+
+  @override
+  String get sharingPosition =>
+      'يتم مشاركة موقعك مع الزبون أثناء الطريق (والشاشة مفتوحة).';
+
+  @override
+  String get waitingArtisanPosition => 'في انتظار موقع الحرفي…';
+
+  @override
+  String artisanDistance(String km) {
+    return 'الحرفي على بعد $km كم';
+  }
+
+  @override
+  String positionUpdated(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'تم التحديث قبل $minutes دقائق',
+      one: 'تم التحديث قبل دقيقة',
+      zero: 'تم التحديث الآن',
+    );
+    return '$_temp0';
+  }
 }

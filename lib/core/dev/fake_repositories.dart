@@ -15,6 +15,7 @@ import '../../features/reviews/data/review_repository.dart';
 import '../../features/reviews/domain/review.dart';
 import '../../features/profile/domain/app_user.dart';
 import '../../features/trades/domain/trade.dart';
+import '../../features/tracking/domain/tracked_position.dart';
 
 /// Fausse authentification, sans Firebase : le code est toujours [validCode].
 /// Utilisée par les tests et par la version de démonstration (main_preview).
@@ -429,6 +430,22 @@ class InMemoryRequestRepository implements RequestRepository {
     _changes.add(null);
   }
 
+  final positions = <String, TrackedPosition>{};
+
+  @override
+  Future<void> shareArtisanPosition(String requestId, GeoLocation at) async {
+    positions[requestId] = TrackedPosition(location: at, updatedAt: _clock());
+    _changes.add(null);
+  }
+
+  @override
+  Stream<TrackedPosition?> watchArtisanPosition(String requestId) async* {
+    yield positions[requestId];
+    await for (final _ in _changes.stream) {
+      yield positions[requestId];
+    }
+  }
+
   @override
   Future<void> relaunch(ServiceRequest request) async {
     final r = requests[request.id];
@@ -452,6 +469,15 @@ class FakeLocationService implements LocationService {
   bool knownAddresses;
 
   static const malabata = GeoLocation(lat: 35.7780, lng: -5.7870);
+
+  /// Déplacements simulés (tests) : chaque valeur ajoutée est émise.
+  final moves = StreamController<GeoLocation>.broadcast();
+
+  @override
+  Stream<GeoLocation> positionStream() async* {
+    yield malabata;
+    yield* moves.stream;
+  }
 
   @override
   Future<GeoLocation> currentPosition() async {

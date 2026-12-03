@@ -383,5 +383,9 @@
   "markResolved": "تمت المعالجة",
   "reportedBy": "أبلغ عنه {uid}",
   "clientOfRequest": "زبون ({trade})",
-  "reviewAuthor": "صاحب التقييم"
+  "reviewAuthor": "صاحب التقييم",
+  "sharingPosition": "يتم مشاركة موقعك مع الزبون أثناء الطريق (والشاشة مفتوحة).",
+  "waitingArtisanPosition": "في انتظار موقع الحرفي…",
+  "artisanDistance": "الحرفي على بعد {km} كم",
+  "positionUpdated": "{minutes, plural, =0{تم التحديث الآن} =1{تم التحديث قبل دقيقة} other{تم التحديث قبل {minutes} دقائق}}"
 }

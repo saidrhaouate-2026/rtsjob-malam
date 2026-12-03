@@ -14,6 +14,7 @@ import '../../profile/presentation/profile_providers.dart';
 import '../../requests/domain/geo_distance.dart';
 import '../../requests/domain/service_request.dart';
 import '../../requests/presentation/request_providers.dart';
+import '../../tracking/presentation/tracking_providers.dart';
 import '../../tracking/presentation/tracking_widgets.dart';
 import '../domain/offer.dart';
 
@@ -368,6 +369,10 @@ class AssignedSection extends ConsumerWidget {
                 ],
                 const SizedBox(height: 16),
                 TrackingStepper(status: status),
+                if (status == RequestStatus.onTheWay) ...[
+                  const SizedBox(height: 12),
+                  _LiveTracking(request: request),
+                ],
                 if (chosen != null && showCode) ...[
                   const SizedBox(height: 12),
                   Text(
@@ -420,6 +425,62 @@ class AssignedSection extends ConsumerWidget {
             artisanRated: true,
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// Pendant « En route » : carte avec la position de l'artisan, distance et
+/// heure de la dernière mise à jour.
+class _LiveTracking extends ConsumerWidget {
+  const _LiveTracking({required this.request});
+
+  final ServiceRequest request;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+    final pos = ref.watch(artisanPositionProvider(request.id)).value;
+    if (pos == null) {
+      return Text(
+        l10n.waitingArtisanPosition,
+        key: const Key('waiting-position'),
+        style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+      );
+    }
+    final now = ref.watch(clockProvider)();
+    final minutes = pos.updatedAt == null
+        ? 0
+        : now.difference(pos.updatedAt!).inMinutes.clamp(0, 999);
+    final km = request.location == null
+        ? null
+        : distanceKm(request.location!, pos.location);
+    final locale = Localizations.localeOf(context).toString();
+    return Column(
+      key: const Key('live-tracking'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
+          child: SizedBox(
+            height: 200,
+            child: ref.watch(trackingMapBuilderProvider)(
+              request.location,
+              pos.location,
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          [
+            if (km != null)
+              l10n.artisanDistance(NumberFormat('0.0', locale).format(km)),
+            l10n.positionUpdated(minutes),
+          ].join(' · '),
+          style: text.bodySmall,
+        ),
       ],
     );
   }

@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../moderation/domain/moderation.dart';
+import '../domain/tracked_position.dart';
 import '../../moderation/presentation/moderation_widgets.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
@@ -29,6 +32,50 @@ class MissionScreen extends ConsumerStatefulWidget {
 
 class _MissionScreenState extends ConsumerState<MissionScreen> {
   bool _busy = false;
+
+  /// Partage de la position pendant « En route » (écran ouvert).
+  StreamSubscription<GeoLocation>? _sharing;
+  DateTime? _lastSent;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual(
+      requestProvider(widget.requestId),
+      (_, next) => _syncSharing(next.value),
+      fireImmediately: true,
+    );
+  }
+
+  void _syncSharing(ServiceRequest? r) {
+    final onTheWay = r?.status == RequestStatus.onTheWay;
+    if (onTheWay && _sharing == null) {
+      _sharing = ref.read(locationServiceProvider).positionStream().listen((
+        at,
+      ) {
+        final now = DateTime.now();
+        final last = _lastSent;
+        if (last != null &&
+            now.difference(last) < TrackedPosition.minInterval) {
+          return;
+        }
+        _lastSent = now;
+        ref
+            .read(requestRepositoryProvider)
+            .shareArtisanPosition(widget.requestId, at)
+            .ignore();
+      }, onError: (_) {});
+    } else if (!onTheWay && _sharing != null) {
+      _sharing?.cancel();
+      _sharing = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    _sharing?.cancel();
+    super.dispose();
+  }
 
   Future<void> _run(Future<void> Function() action) async {
     final l10n = AppLocalizations.of(context);
@@ -226,6 +273,26 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
               ),
             ),
           ),
+          if (status == RequestStatus.onTheWay) ...[
+            const SizedBox(height: 12),
+            Row(
+              key: const Key('sharing-position'),
+              children: [
+                Icon(
+                  Icons.share_location,
+                  size: 18,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l10n.sharingPosition,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+              ],
+            ),
+          ],
           if (action != null) ...[const SizedBox(height: 16), action],
           if (status == RequestStatus.done) ...[
             const SizedBox(height: 12),

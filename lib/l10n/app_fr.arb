@@ -633,5 +633,23 @@
         "type": "String"
       }
     }
+  },
+  "sharingPosition": "Votre position est partagée avec le client pendant le trajet (écran ouvert).",
+  "waitingArtisanPosition": "En attente de la position de l'artisan…",
+  "artisanDistance": "L'artisan est à {km} km",
+  "positionUpdated": "{minutes, plural, =0{mis à jour à l'instant} =1{mis à jour il y a 1 min} other{mis à jour il y a {minutes} min}}",
+  "@artisanDistance": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "@positionUpdated": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
   }
 }

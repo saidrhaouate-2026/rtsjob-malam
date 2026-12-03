@@ -12,6 +12,7 @@ import 'package:malem/features/requests/domain/service_request.dart';
 import 'package:malem/features/requests/presentation/request_providers.dart';
 import 'package:malem/features/reviews/domain/review.dart';
 import 'package:malem/features/trades/domain/trade.dart';
+import 'package:malem/features/tracking/presentation/tracking_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 late InMemoryArtisanRepository artisans;
@@ -103,6 +104,7 @@ Future<void> pumpAs(WidgetTester tester, String uid) async {
         reviewRepositoryProvider.overrideWithValue(reviews),
         locationServiceProvider.overrideWithValue(FakeLocationService()),
         clockProvider.overrideWithValue(() => now),
+        trackingMapBuilderProvider.overrideWithValue(placeholderTrackingMap),
       ],
       child: const MalemApp(),
     ),
@@ -136,6 +138,9 @@ void main() {
 
     await tap(tester, find.byKey(const Key('on-the-way')));
     expect(requests.requests['r1']!.status, RequestStatus.onTheWay);
+    // En route : la position est partagée avec le client.
+    expect(find.byKey(const Key('sharing-position')), findsOneWidget);
+    expect(requests.positions['r1']!.location, FakeLocationService.malabata);
 
     // Mauvais code : refusé.
     await tap(tester, find.byKey(const Key('arrived')));
@@ -187,6 +192,17 @@ void main() {
       await settle(tester);
       expect(find.text('Youssef est en route'), findsOneWidget);
       expect(find.byKey(const Key('step-1-on')), findsOneWidget);
+      expect(find.byKey(const Key('waiting-position')), findsOneWidget);
+
+      // L'artisan partage sa position : carte, distance, mise à jour.
+      await requests.shareArtisanPosition(
+        'r1',
+        const GeoLocation(lat: 35.79, lng: -5.787),
+      );
+      await settle(tester);
+      expect(find.byKey(const Key('live-tracking')), findsOneWidget);
+      expect(find.byKey(const Key('tracking-map-placeholder')), findsOneWidget);
+      expect(find.textContaining("L'artisan est à"), findsOneWidget);
 
       await requests.arriveWithCode('r1', code);
       await settle(tester);

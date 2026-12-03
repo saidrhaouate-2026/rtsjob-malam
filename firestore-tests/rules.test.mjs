@@ -613,3 +613,19 @@ test('blocage : seulement le sien ; un artisan bloqué ne peut plus faire d’of
   await assertSucceeds(deleteDoc(doc(said(), 'blocks/said_youssef')));
   await assertSucceeds(setDoc(doc(youssef(), 'requests/r1/offers/youssef'), offer()));
 });
+
+// ---------------- Position de l'artisan en route ----------------
+test('position en direct : l’artisan choisi en route écrit, le client lit', async () => {
+  await assigned();
+  const pos = { lat: 35.78, lng: -5.79, updatedAt: serverTimestamp() };
+  const t = (db) => doc(db, 'requests/r1/tracking/artisan');
+  await assertFails(setDoc(t(youssef()), pos)); // pas encore « en route »
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await updateDoc(doc(ctx.firestore(), 'requests/r1'), { status: 'on_the_way' });
+  });
+  await assertSucceeds(setDoc(t(youssef()), pos));
+  await assertFails(setDoc(t(said()), pos));
+  await assertSucceeds(getDoc(t(said())));
+  await assertFails(getDoc(t(other())));
+  await assertFails(setDoc(t(youssef()), { ...pos, extra: 1 }));
+});

@@ -379,6 +379,27 @@ service cloud.firestore {
 
       allow delete: if false;
 
+      // ---------- requests/{requestId}/tracking/artisan ----------
+      // Position de l'artisan pendant « En route » : écrite par l'artisan
+      // choisi, lue par le client et par cet artisan.
+      match /tracking/{docId} {
+        function treq() {
+          return get(/databases/$(database)/documents/requests/$(requestId)).data;
+        }
+        allow read: if signedIn()
+          && (treq().clientId == request.auth.uid
+              || treq().assignedArtisanId == request.auth.uid);
+        allow create, update: if signedIn()
+          && docId == 'artisan'
+          && treq().assignedArtisanId == request.auth.uid
+          && treq().status == 'on_the_way'
+          && request.resource.data.keys().hasOnly(['lat', 'lng', 'updatedAt'])
+          && request.resource.data.lat is number
+          && request.resource.data.lng is number
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if false;
+      }
+
       // ---------- requests/{requestId}/offers/{artisanId} ----------
       // Une seule offre par artisan et par demande : l'identifiant du
       // document est celui de l'artisan.

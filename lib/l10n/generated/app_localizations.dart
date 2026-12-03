@@ -2401,6 +2401,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Auteur de l\'avis'**
   String get reviewAuthor;
+
+  /// No description provided for @sharingPosition.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre position est partagée avec le client pendant le trajet (écran ouvert).'**
+  String get sharingPosition;
+
+  /// No description provided for @waitingArtisanPosition.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de la position de l\'artisan…'**
+  String get waitingArtisanPosition;
+
+  /// No description provided for @artisanDistance.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'artisan est à {km} km'**
+  String artisanDistance(String km);
+
+  /// No description provided for @positionUpdated.
+  ///
+  /// In fr, this message translates to:
+  /// **'{minutes, plural, =0{mis à jour à l\'instant} =1{mis à jour il y a 1 min} other{mis à jour il y a {minutes} min}}'**
+  String positionUpdated(int minutes);
 }
 
 class _AppLocalizationsDelegate

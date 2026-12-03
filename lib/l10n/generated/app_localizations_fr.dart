@@ -1307,4 +1307,29 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get reviewAuthor => 'Auteur de l\'avis';
+
+  @override
+  String get sharingPosition =>
+      'Votre position est partagée avec le client pendant le trajet (écran ouvert).';
+
+  @override
+  String get waitingArtisanPosition =>
+      'En attente de la position de l\'artisan…';
+
+  @override
+  String artisanDistance(String km) {
+    return 'L\'artisan est à $km km';
+  }
+
+  @override
+  String positionUpdated(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'mis à jour il y a $minutes min',
+      one: 'mis à jour il y a 1 min',
+      zero: 'mis à jour à l\'instant',
+    );
+    return '$_temp0';
+  }
 }
