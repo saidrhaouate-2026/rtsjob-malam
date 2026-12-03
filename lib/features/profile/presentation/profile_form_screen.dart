@@ -554,6 +554,12 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
                   ),
                   const SizedBox(height: 4),
                   TextButton.icon(
+                    key: const Key('open-blocked'),
+                    icon: const Icon(Icons.block),
+                    label: Text(l10n.blockedUsersTitle),
+                    onPressed: () => context.push(AppRoutes.blockedUsers),
+                  ),
+                  TextButton.icon(
                     key: const Key('change-password'),
                     icon: const Icon(Icons.lock_outline),
                     label: Text(l10n.changePassword),

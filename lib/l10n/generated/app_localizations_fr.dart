@@ -1224,4 +1224,87 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get seeAll => 'Tout voir';
+
+  @override
+  String get moreOptions => 'Plus d\'options';
+
+  @override
+  String get report => 'Signaler';
+
+  @override
+  String get block => 'Bloquer';
+
+  @override
+  String get unblock => 'Débloquer';
+
+  @override
+  String blockTitle(String name) {
+    return 'Bloquer $name ?';
+  }
+
+  @override
+  String get blockBody =>
+      'Vous ne verrez plus ses offres ou ses demandes, et il ne pourra plus vous faire d\'offre. Vous pourrez le débloquer depuis votre profil.';
+
+  @override
+  String get blockedDone => 'Personne bloquée.';
+
+  @override
+  String get reportTitle => 'Pourquoi signalez-vous ?';
+
+  @override
+  String get reportComment => 'Précisions (facultatif)';
+
+  @override
+  String get reportSend => 'Envoyer le signalement';
+
+  @override
+  String get reportSent =>
+      'Merci. L\'équipe Mâlem va examiner votre signalement.';
+
+  @override
+  String get reasonBehavior => 'Comportement inapproprié';
+
+  @override
+  String get reasonFraud => 'Fraude ou arnaque';
+
+  @override
+  String get reasonOffensive => 'Contenu offensant (photo, texte, avis)';
+
+  @override
+  String get reasonFake => 'Faux profil';
+
+  @override
+  String get reasonNoShow => 'Ne s\'est pas présenté';
+
+  @override
+  String get reasonOther => 'Autre';
+
+  @override
+  String get blockedUsersTitle => 'Personnes bloquées';
+
+  @override
+  String get blockedUsersEmpty => 'Vous n\'avez bloqué personne.';
+
+  @override
+  String get tabReports => 'Signalements';
+
+  @override
+  String get reportsEmpty => 'Aucun signalement à traiter.';
+
+  @override
+  String get markResolved => 'Traité';
+
+  @override
+  String reportedBy(String uid) {
+    return 'Signalé par $uid';
+  }
+
+  @override
+  String clientOfRequest(String trade) {
+    return 'Client ($trade)';
+  }
+
+  @override
+  String get reviewAuthor => 'Auteur de l\'avis';
 }

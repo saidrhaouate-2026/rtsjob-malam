@@ -5,6 +5,8 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/error_snackbar.dart';
 import '../../artisan/domain/artisan_profile.dart';
 import '../../auth/domain/phone_number.dart';
+import '../../moderation/presentation/moderation_providers.dart';
+import '../../moderation/presentation/moderation_widgets.dart';
 import '../../requests/domain/service_request.dart';
 import '../../requests/presentation/request_widgets.dart';
 import '../../tracking/domain/mission_flow.dart';
@@ -27,7 +29,7 @@ class AdminScreen extends ConsumerWidget {
       );
     }
     return DefaultTabController(
-      length: 2,
+      length: 3,
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.adminTitle),
@@ -35,10 +37,13 @@ class AdminScreen extends ConsumerWidget {
             tabs: [
               Tab(key: const Key('tab-artisans'), text: l10n.tabArtisans),
               Tab(key: const Key('tab-requests'), text: l10n.tabRequests),
+              Tab(key: const Key('tab-reports'), text: l10n.tabReports),
             ],
           ),
         ),
-        body: const TabBarView(children: [_ArtisansTab(), _RequestsTab()]),
+        body: const TabBarView(
+          children: [_ArtisansTab(), _RequestsTab(), _ReportsTab()],
+        ),
       ),
     );
   }
@@ -324,6 +329,88 @@ class _RequestsTab extends ConsumerWidget {
                 isThreeLine: MissionFlow.isActive(r.status),
               ),
             ),
+      ],
+    );
+  }
+}
+
+/// Signalements envoyés par les utilisateurs, à traiter.
+class _ReportsTab extends ConsumerWidget {
+  const _ReportsTab();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+    final reports = ref.watch(openReportsProvider).value;
+    if (reports == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (reports.isEmpty) {
+      return Center(child: Text(l10n.reportsEmpty));
+    }
+    final dates = MaterialLocalizations.of(context);
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        for (final r in reports)
+          Card(
+            key: Key('report-${r.id}'),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.flag, color: colors.error),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          r.reason.label(l10n),
+                          style: text.titleMedium,
+                        ),
+                      ),
+                      if (r.createdAt != null)
+                        Text(
+                          dates.formatShortDate(r.createdAt!),
+                          style: text.bodySmall,
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${r.targetName} · ${r.kind.id}',
+                    style: text.bodyMedium,
+                  ),
+                  SelectableText(
+                    'uid : ${r.targetUid}${r.refId == null ? '' : '\nréf. : ${r.refId}'}',
+                    style: text.bodySmall,
+                  ),
+                  if (r.comment.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text('« ${r.comment} »', style: text.bodyMedium),
+                  ],
+                  Text(
+                    l10n.reportedBy(r.fromUid),
+                    style: text.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: FilledButton.tonal(
+                      key: Key('resolve-${r.id}'),
+                      onPressed: () =>
+                          ref.read(moderationRepositoryProvider).resolve(r.id),
+                      child: Text(l10n.markResolved),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
       ],
     );
   }

@@ -5,6 +5,7 @@ import '../../auth/presentation/auth_providers.dart';
 import '../../offers/data/offer_repository.dart';
 import '../../offers/domain/offer.dart';
 import '../../requests/domain/service_request.dart';
+import '../../moderation/presentation/moderation_providers.dart';
 import '../../requests/presentation/request_providers.dart';
 import '../data/artisan_repository.dart';
 import '../domain/artisan_profile.dart';
@@ -33,7 +34,17 @@ final openRequestsForArtisanProvider = StreamProvider<List<ServiceRequest>>((
   if (artisan == null || !artisan.isApproved || !artisan.online) {
     return Stream.value(const []);
   }
-  return ref.watch(requestRepositoryProvider).watchOpen(artisan.trades);
+  // Les clients que l'artisan a bloqués n'apparaissent plus.
+  final blocked = ref.watch(blockedIdsProvider);
+  return ref
+      .watch(requestRepositoryProvider)
+      .watchOpen(artisan.trades)
+      .map(
+        (l) => [
+          for (final r in l)
+            if (!blocked.contains(r.clientId)) r,
+        ],
+      );
 });
 
 /// L'offre de l'artisan connecté sur une demande.

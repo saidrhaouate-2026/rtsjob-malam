@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/router/session_redirect.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../moderation/presentation/moderation_providers.dart';
 import '../../requests/domain/service_request.dart';
 import '../../requests/presentation/request_providers.dart';
 import '../../trades/domain/trade.dart';
@@ -61,9 +62,13 @@ class _ArtisansMapScreenState extends ConsumerState<ArtisansMapScreen> {
           ? const Center(child: CircularProgressIndicator())
           : Builder(
               builder: (context) {
-                final all =
-                    ref.watch(nearbyArtisansProvider(center)).value ??
-                    const <NearbyArtisan>[];
+                final blocked = ref.watch(blockedIdsProvider);
+                final all = [
+                  for (final a
+                      in ref.watch(nearbyArtisansProvider(center)).value ??
+                          const <NearbyArtisan>[])
+                    if (!blocked.contains(a.uid)) a,
+                ];
                 final found = NearbySearch.around(center, all, trade: _trade);
                 final present = {for (final a in all) ...a.trades};
                 return ListView(

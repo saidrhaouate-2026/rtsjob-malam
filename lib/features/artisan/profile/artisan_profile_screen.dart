@@ -10,6 +10,8 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/error_snackbar.dart';
 import '../../media/presentation/media_providers.dart';
 import '../../media/presentation/user_avatar.dart';
+import '../../moderation/domain/moderation.dart';
+import '../../moderation/presentation/moderation_widgets.dart';
 import '../../profile/domain/app_user.dart';
 import '../../profile/domain/moroccan_city.dart';
 import '../../profile/presentation/profile_providers.dart';
@@ -617,6 +619,12 @@ class _ReviewsCard extends StatelessWidget {
                           color: colors.onSurfaceVariant,
                         ),
                       ),
+                    ModerationMenu(
+                      targetUid: r.fromUid,
+                      targetName: l10n.reviewAuthor,
+                      kind: ReportKind.review,
+                      refId: r.id,
+                    ),
                   ],
                 ),
                 if (r.comment.isNotEmpty)

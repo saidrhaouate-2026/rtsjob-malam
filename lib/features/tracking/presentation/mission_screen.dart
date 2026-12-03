@@ -2,6 +2,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../moderation/domain/moderation.dart';
+import '../../moderation/presentation/moderation_widgets.dart';
+
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/error_snackbar.dart';
 import '../../artisan/presentation/artisan_providers.dart';
@@ -139,7 +142,17 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
     };
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.missionTitle)),
+      appBar: AppBar(
+        title: Text(l10n.missionTitle),
+        actions: [
+          ModerationMenu(
+            targetUid: request.clientId,
+            targetName: l10n.clientOfRequest(request.trade.label(l10n)),
+            kind: ReportKind.request,
+            refId: request.id,
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [

@@ -587,5 +587,51 @@
   "myRequestsEmpty": "Vous n'avez encore publié aucune demande.",
   "myJobsTitle": "Mes interventions",
   "myJobsEmpty": "Aucune intervention pour l'instant. Acceptez une demande pour commencer.",
-  "seeAll": "Tout voir"
+  "seeAll": "Tout voir",
+  "moreOptions": "Plus d'options",
+  "report": "Signaler",
+  "block": "Bloquer",
+  "unblock": "Débloquer",
+  "blockTitle": "Bloquer {name} ?",
+  "blockBody": "Vous ne verrez plus ses offres ou ses demandes, et il ne pourra plus vous faire d'offre. Vous pourrez le débloquer depuis votre profil.",
+  "blockedDone": "Personne bloquée.",
+  "reportTitle": "Pourquoi signalez-vous ?",
+  "reportComment": "Précisions (facultatif)",
+  "reportSend": "Envoyer le signalement",
+  "reportSent": "Merci. L'équipe Mâlem va examiner votre signalement.",
+  "reasonBehavior": "Comportement inapproprié",
+  "reasonFraud": "Fraude ou arnaque",
+  "reasonOffensive": "Contenu offensant (photo, texte, avis)",
+  "reasonFake": "Faux profil",
+  "reasonNoShow": "Ne s'est pas présenté",
+  "reasonOther": "Autre",
+  "blockedUsersTitle": "Personnes bloquées",
+  "blockedUsersEmpty": "Vous n'avez bloqué personne.",
+  "tabReports": "Signalements",
+  "reportsEmpty": "Aucun signalement à traiter.",
+  "markResolved": "Traité",
+  "reportedBy": "Signalé par {uid}",
+  "@blockTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@reportedBy": {
+    "placeholders": {
+      "uid": {
+        "type": "String"
+      }
+    }
+  },
+  "clientOfRequest": "Client ({trade})",
+  "reviewAuthor": "Auteur de l'avis",
+  "@clientOfRequest": {
+    "placeholders": {
+      "trade": {
+        "type": "String"
+      }
+    }
+  }
 }

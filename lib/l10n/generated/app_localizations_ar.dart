@@ -1201,4 +1201,86 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get seeAll => 'عرض الكل';
+
+  @override
+  String get moreOptions => 'خيارات أخرى';
+
+  @override
+  String get report => 'إبلاغ';
+
+  @override
+  String get block => 'حظر';
+
+  @override
+  String get unblock => 'إلغاء الحظر';
+
+  @override
+  String blockTitle(String name) {
+    return 'حظر $name؟';
+  }
+
+  @override
+  String get blockBody =>
+      'لن ترى عروضه أو طلباته بعد الآن، ولن يستطيع تقديم عروض لك. يمكنك إلغاء الحظر من ملفك الشخصي.';
+
+  @override
+  String get blockedDone => 'تم الحظر.';
+
+  @override
+  String get reportTitle => 'لماذا تبلغ؟';
+
+  @override
+  String get reportComment => 'تفاصيل (اختياري)';
+
+  @override
+  String get reportSend => 'إرسال البلاغ';
+
+  @override
+  String get reportSent => 'شكراً. سيراجع فريق معلّم بلاغك.';
+
+  @override
+  String get reasonBehavior => 'سلوك غير لائق';
+
+  @override
+  String get reasonFraud => 'احتيال أو نصب';
+
+  @override
+  String get reasonOffensive => 'محتوى مسيء (صورة، نص، تقييم)';
+
+  @override
+  String get reasonFake => 'حساب مزيف';
+
+  @override
+  String get reasonNoShow => 'لم يحضر';
+
+  @override
+  String get reasonOther => 'آخر';
+
+  @override
+  String get blockedUsersTitle => 'الأشخاص المحظورون';
+
+  @override
+  String get blockedUsersEmpty => 'لم تحظر أي شخص.';
+
+  @override
+  String get tabReports => 'البلاغات';
+
+  @override
+  String get reportsEmpty => 'لا توجد بلاغات للمعالجة.';
+
+  @override
+  String get markResolved => 'تمت المعالجة';
+
+  @override
+  String reportedBy(String uid) {
+    return 'أبلغ عنه $uid';
+  }
+
+  @override
+  String clientOfRequest(String trade) {
+    return 'زبون ($trade)';
+  }
+
+  @override
+  String get reviewAuthor => 'صاحب التقييم';
 }

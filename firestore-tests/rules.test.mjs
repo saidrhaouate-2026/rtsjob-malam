@@ -5,7 +5,7 @@ import {
   initializeTestEnvironment, assertSucceeds, assertFails,
 } from '@firebase/rules-unit-testing';
 import {
-  doc, setDoc, updateDoc, getDoc, getDocs, writeBatch, serverTimestamp, Timestamp,
+  doc, setDoc, updateDoc, getDoc, getDocs, deleteDoc, writeBatch, serverTimestamp, Timestamp,
   collection, query, where, runTransaction,
 } from 'firebase/firestore';
 
@@ -582,4 +582,34 @@ test('carte : fiches publiques lisibles par les connectés, jamais écrites par 
   await assertSucceeds(getDoc(doc(said(), 'publicArtisans/youssef')));
   await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'publicArtisans/youssef')));
   await assertFails(setDoc(doc(youssef(), 'publicArtisans/youssef'), { firstName: 'X' }));
+});
+
+// ---------------- Signaler / Bloquer ----------------
+const reportDoc = (o = {}) => ({
+  fromUid: 'said', targetUid: 'youssef', targetName: 'Youssef', kind: 'user',
+  reason: 'fraud', refId: 'r1', comment: 'Prix changé sur place', status: 'open',
+  createdAt: serverTimestamp(), ...o,
+});
+
+test('signalement : créé par soi, lu seulement par l’admin', async () => {
+  await seedAdmin();
+  await assertSucceeds(setDoc(doc(said(), 'reports/a'), reportDoc()));
+  await assertFails(setDoc(doc(said(), 'reports/b'), reportDoc({ fromUid: 'other' })));
+  await assertFails(setDoc(doc(said(), 'reports/c'), reportDoc({ targetUid: 'said' })));
+  await assertFails(setDoc(doc(said(), 'reports/d'), reportDoc({ reason: 'n’importe quoi' })));
+  await assertFails(getDoc(doc(said(), 'reports/a')));
+  await assertSucceeds(getDoc(doc(admin(), 'reports/a')));
+  await assertSucceeds(updateDoc(doc(admin(), 'reports/a'), { status: 'resolved' }));
+  await assertFails(updateDoc(doc(said(), 'reports/a'), { status: 'resolved' }));
+});
+
+test('blocage : seulement le sien ; un artisan bloqué ne peut plus faire d’offre', async () => {
+  await seed();
+  const block = { blockerUid: 'said', blockedUid: 'youssef', blockedName: 'Youssef', createdAt: serverTimestamp() };
+  await assertFails(setDoc(doc(said(), 'blocks/other_youssef'), block));
+  await assertSucceeds(setDoc(doc(said(), 'blocks/said_youssef'), block));
+  await assertFails(getDoc(doc(youssef(), 'blocks/said_youssef')));
+  await assertFails(setDoc(doc(youssef(), 'requests/r1/offers/youssef'), offer()));
+  await assertSucceeds(deleteDoc(doc(said(), 'blocks/said_youssef')));
+  await assertSucceeds(setDoc(doc(youssef(), 'requests/r1/offers/youssef'), offer()));
 });

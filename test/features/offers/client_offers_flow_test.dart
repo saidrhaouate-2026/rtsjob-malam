@@ -4,6 +4,9 @@ import 'package:malem/app.dart';
 import 'package:malem/core/dev/fake_repositories.dart';
 import 'package:malem/features/artisan/presentation/artisan_providers.dart';
 import 'package:malem/features/auth/presentation/auth_providers.dart';
+import 'package:malem/features/moderation/data/moderation_repository.dart';
+import 'package:malem/features/moderation/domain/moderation.dart';
+import 'package:malem/features/moderation/presentation/moderation_providers.dart';
 import 'package:malem/features/offers/domain/offer.dart';
 import 'package:malem/features/profile/domain/app_user.dart';
 import 'package:malem/features/profile/presentation/profile_providers.dart';
@@ -14,6 +17,7 @@ import 'package:material_ui/material_ui.dart';
 
 late InMemoryRequestRepository requests;
 late InMemoryOfferRepository offers;
+late InMemoryModerationRepository moderation;
 late DateTime now;
 
 Offer offerFrom(
@@ -74,6 +78,7 @@ Future<void> pumpClient(WidgetTester tester) async {
       expiresAt: now.add(ServiceRequest.openDuration),
     ),
   );
+  moderation = InMemoryModerationRepository();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -88,6 +93,7 @@ Future<void> pumpClient(WidgetTester tester) async {
         ),
         locationServiceProvider.overrideWithValue(FakeLocationService()),
         clockProvider.overrideWithValue(() => now),
+        moderationRepositoryProvider.overrideWithValue(moderation),
       ],
       child: const MalemApp(),
     ),
@@ -198,5 +204,35 @@ void main() {
     }
     expect(StartCode.isValid('12a4'), isFalse);
     expect(StartCode.isValid('123'), isFalse);
+  });
+
+  testWidgets('signaler puis bloquer un artisan depuis son offre', (
+    tester,
+  ) async {
+    await pumpClient(tester);
+    offers.put(offerFrom('karim', 'Karim', 220));
+    await settle(tester);
+
+    // Signaler : motif obligatoire, commentaire facultatif.
+    await tap(tester, find.byKey(const Key('moderation-karim')));
+    await tap(tester, find.byKey(const Key('menu-report')));
+    expect(find.text('Pourquoi signalez-vous ?'), findsOneWidget);
+    await tap(tester, find.byKey(const Key('reason-fraud')));
+    await tester.enterText(
+      find.byKey(const Key('report-comment')),
+      'Prix différent au téléphone',
+    );
+    await tap(tester, find.byKey(const Key('send-report')));
+    final r = moderation.reports.single;
+    expect(r.targetUid, 'karim');
+    expect(r.reason, ReportReason.fraud);
+    expect(r.refId, 'r1');
+
+    // Bloquer : l'offre disparaît.
+    await tap(tester, find.byKey(const Key('moderation-karim')));
+    await tap(tester, find.byKey(const Key('menu-block')));
+    await tap(tester, find.byKey(const Key('confirm-block')));
+    expect(moderation.blocks['sara']!.single.uid, 'karim');
+    expect(find.byKey(const Key('offer-karim')), findsNothing);
   });
 }

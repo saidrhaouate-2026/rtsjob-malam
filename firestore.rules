@@ -65,6 +65,52 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ---------- reports/{id} : signalements (traités par l'admin) ----------
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+             'fromUid', 'targetUid', 'targetName', 'kind', 'reason', 'refId',
+             'comment', 'status', 'createdAt'])
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.targetUid is string
+        && request.resource.data.targetUid != request.auth.uid
+        && request.resource.data.targetName is string
+        && request.resource.data.targetName.size() <= 60
+        && request.resource.data.kind in ['user', 'review', 'request']
+        && request.resource.data.reason in
+             ['behavior', 'fraud', 'offensive', 'fake', 'noShow', 'other']
+        && (request.resource.data.refId == null
+            || (request.resource.data.refId is string
+                && request.resource.data.refId.size() <= 200))
+        && request.resource.data.comment is string
+        && request.resource.data.comment.size() <= 300
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdAt == request.time;
+      allow read: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['open', 'resolved'];
+      allow delete: if false;
+    }
+
+    // ---------- blocks/{bloqueur}_{bloqué} : personnes bloquées ----------
+    // Chacun gère et voit seulement ses propres blocages.
+    match /blocks/{blockId} {
+      allow read: if signedIn() && resource.data.blockerUid == request.auth.uid;
+      allow create: if signedIn()
+        && blockId == request.auth.uid + '_' + request.resource.data.blockedUid
+        && request.resource.data.keys().hasOnly(
+             ['blockerUid', 'blockedUid', 'blockedName', 'createdAt'])
+        && request.resource.data.blockerUid == request.auth.uid
+        && request.resource.data.blockedUid is string
+        && request.resource.data.blockedUid != request.auth.uid
+        && request.resource.data.blockedName is string
+        && request.resource.data.blockedName.size() <= 60
+        && request.resource.data.createdAt == request.time;
+      allow delete: if signedIn() && resource.data.blockerUid == request.auth.uid;
+      allow update: if false;
+    }
+
     // ---------- deletionRequests/{uid} : demande de suppression de compte ----------
     // Créée par l'utilisateur lui-même ; traitée par une Cloud Function.
     match /deletionRequests/{uid} {
@@ -349,7 +395,9 @@ service cloud.firestore {
             && parent().status == 'open'
             && parent().clientId != request.auth.uid
             && parent().trade in myArtisan().trades
-            && request.time < parent().createdAt + duration.value(30, 'm');
+            && request.time < parent().createdAt + duration.value(30, 'm')
+            // Le client n'a pas bloqué cet artisan.
+            && !exists(/databases/$(database)/documents/blocks/$(parent().clientId + '_' + artisanId));
         }
 
         // Photo de profil de l'artisan connecté (null s'il n'en a pas).

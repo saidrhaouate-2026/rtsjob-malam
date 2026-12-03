@@ -16,6 +16,7 @@ import '../../features/auth/presentation/password_screens.dart';
 import '../../features/client/home/presentation/client_home_screen.dart';
 import '../../features/map/presentation/artisans_map_screen.dart';
 import '../../features/history/presentation/history_screens.dart';
+import '../../features/moderation/presentation/moderation_widgets.dart';
 import '../../features/profile/presentation/profile_form_screen.dart';
 import '../../features/profile/presentation/profile_providers.dart';
 import '../../features/profile/presentation/role_screen.dart';
@@ -140,6 +141,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'password',
             builder: (_, _) => const SetPasswordScreen(change: true),
+          ),
+          GoRoute(
+            path: 'blocked',
+            builder: (_, _) => const BlockedUsersScreen(),
           ),
         ],
       ),

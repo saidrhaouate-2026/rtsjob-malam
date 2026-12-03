@@ -3,6 +3,8 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../media/presentation/user_avatar.dart';
+import '../../moderation/presentation/moderation_providers.dart';
+import '../../moderation/presentation/moderation_widgets.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -27,9 +29,11 @@ class OffersSection extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
     final all = ref.watch(offersForRequestProvider(request.id)).value ?? [];
+    final blocked = ref.watch(blockedIdsProvider);
     final pending = [
       for (final o in all)
-        if (o.status == OfferStatus.pending) o,
+        if (o.status == OfferStatus.pending && !blocked.contains(o.artisanId))
+          o,
     ];
 
     if (pending.isEmpty) {
@@ -234,6 +238,11 @@ class _OfferCardState extends ConsumerState<OfferCard> {
                   key: Key('offer-price-${o.artisanId}'),
                   style: text.headlineSmall?.copyWith(color: colors.primary),
                 ),
+                ModerationMenu(
+                  targetUid: o.artisanId,
+                  targetName: o.artisanName,
+                  refId: o.requestId,
+                ),
               ],
             ),
             const SizedBox(height: 10),
@@ -336,10 +345,22 @@ class AssignedSection extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  title,
-                  key: const Key('tracking-title'),
-                  style: text.titleMedium,
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        key: const Key('tracking-title'),
+                        style: text.titleMedium,
+                      ),
+                    ),
+                    if (request.assignedArtisanId != null)
+                      ModerationMenu(
+                        targetUid: request.assignedArtisanId!,
+                        targetName: name,
+                        refId: request.id,
+                      ),
+                  ],
                 ),
                 if (status == RequestStatus.assigned && chosen != null) ...[
                   const SizedBox(height: 6),

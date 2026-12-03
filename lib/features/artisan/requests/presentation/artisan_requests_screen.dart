@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../moderation/domain/moderation.dart';
+import '../../../moderation/presentation/moderation_widgets.dart';
+
 import '../../../../core/router/app_router.dart';
 import '../../../../core/settings/app_settings.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -372,6 +375,12 @@ class _RequestCard extends ConsumerWidget {
                     ).format(km),
                   ),
                   style: text.titleMedium?.copyWith(color: colors.primary),
+                ),
+                ModerationMenu(
+                  targetUid: request.clientId,
+                  targetName: l10n.clientOfRequest(request.trade.label(l10n)),
+                  kind: ReportKind.request,
+                  refId: request.id,
                 ),
               ],
             ),

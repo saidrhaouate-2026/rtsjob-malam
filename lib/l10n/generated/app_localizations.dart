@@ -2251,6 +2251,156 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Tout voir'**
   String get seeAll;
+
+  /// No description provided for @moreOptions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus d\'options'**
+  String get moreOptions;
+
+  /// No description provided for @report.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler'**
+  String get report;
+
+  /// No description provided for @block.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bloquer'**
+  String get block;
+
+  /// No description provided for @unblock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Débloquer'**
+  String get unblock;
+
+  /// No description provided for @blockTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bloquer {name} ?'**
+  String blockTitle(String name);
+
+  /// No description provided for @blockBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous ne verrez plus ses offres ou ses demandes, et il ne pourra plus vous faire d\'offre. Vous pourrez le débloquer depuis votre profil.'**
+  String get blockBody;
+
+  /// No description provided for @blockedDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personne bloquée.'**
+  String get blockedDone;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourquoi signalez-vous ?'**
+  String get reportTitle;
+
+  /// No description provided for @reportComment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Précisions (facultatif)'**
+  String get reportComment;
+
+  /// No description provided for @reportSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer le signalement'**
+  String get reportSend;
+
+  /// No description provided for @reportSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci. L\'équipe Mâlem va examiner votre signalement.'**
+  String get reportSent;
+
+  /// No description provided for @reasonBehavior.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comportement inapproprié'**
+  String get reasonBehavior;
+
+  /// No description provided for @reasonFraud.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fraude ou arnaque'**
+  String get reasonFraud;
+
+  /// No description provided for @reasonOffensive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenu offensant (photo, texte, avis)'**
+  String get reasonOffensive;
+
+  /// No description provided for @reasonFake.
+  ///
+  /// In fr, this message translates to:
+  /// **'Faux profil'**
+  String get reasonFake;
+
+  /// No description provided for @reasonNoShow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ne s\'est pas présenté'**
+  String get reasonNoShow;
+
+  /// No description provided for @reasonOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get reasonOther;
+
+  /// No description provided for @blockedUsersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personnes bloquées'**
+  String get blockedUsersTitle;
+
+  /// No description provided for @blockedUsersEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous n\'avez bloqué personne.'**
+  String get blockedUsersEmpty;
+
+  /// No description provided for @tabReports.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signalements'**
+  String get tabReports;
+
+  /// No description provided for @reportsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun signalement à traiter.'**
+  String get reportsEmpty;
+
+  /// No description provided for @markResolved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Traité'**
+  String get markResolved;
+
+  /// No description provided for @reportedBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signalé par {uid}'**
+  String reportedBy(String uid);
+
+  /// No description provided for @clientOfRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client ({trade})'**
+  String clientOfRequest(String trade);
+
+  /// No description provided for @reviewAuthor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Auteur de l\'avis'**
+  String get reviewAuthor;
 }
 
 class _AppLocalizationsDelegate
