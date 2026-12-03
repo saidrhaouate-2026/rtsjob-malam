@@ -82,6 +82,14 @@ Future<void> fillProfile(WidgetTester tester) async {
   // Le clavier se ferme (sinon l'écran défile vers le champ actif).
   FocusManager.instance.primaryFocus?.unfocus();
   await tester.pumpAndSettle();
+  // Conditions d'utilisation acceptées (case obligatoire à l'inscription).
+  final terms = find.byKey(const Key('terms-checkbox'));
+  if (terms.evaluate().isNotEmpty) {
+    await tester.ensureVisible(terms);
+    await tester.pumpAndSettle();
+    await tester.tap(terms);
+    await tester.pumpAndSettle();
+  }
 }
 
 Future<void> typeIn(WidgetTester tester, String key, String value) =>
@@ -470,5 +478,73 @@ void main() {
     await tester.tap(find.byKey(const Key('save-password')));
     await tester.pumpAndSettle();
     expect(find.text('Bonjour Sara'), findsOneWidget);
+  });
+
+  testWidgets(
+    'inscription : conditions obligatoires ; ancien compte : à accepter',
+    (tester) async {
+      await pumpApp(tester);
+      await signIn(tester);
+      await fillProfile(tester);
+      // Décocher la case : l'inscription est refusée.
+      final terms = find.byKey(const Key('terms-checkbox'));
+      await tester.ensureVisible(terms);
+      await tester.tap(terms);
+      await tester.pumpAndSettle();
+      await tapSave(tester);
+      expect(
+        find.text('Vous devez accepter les conditions pour continuer.'),
+        findsOneWidget,
+      );
+      final uid = auth.currentUid!;
+      expect(users.userFor(uid), isNull);
+      await tester.ensureVisible(terms);
+      await tester.tap(terms);
+      await tester.pumpAndSettle();
+      await tapSave(tester);
+      expect(users.userFor(uid)!.termsVersion, Terms.version);
+
+      // Ancien compte (conditions jamais acceptées) : écran d'acceptation.
+      final old = users.userFor(uid)!;
+      await users.updateProfile(
+        AppUser(
+          uid: old.uid,
+          role: old.role,
+          name: old.name,
+          phone: old.phone,
+          firstName: old.firstName,
+          lastName: old.lastName,
+          district: old.district,
+          termsVersion: 0,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('accept-terms')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('accept-terms')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Vous devez accepter les conditions pour continuer.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('terms-checkbox')));
+      await tester.tap(find.byKey(const Key('accept-terms')));
+      await tester.pumpAndSettle();
+      expect(find.text('Bonjour Sara'), findsOneWidget);
+    },
+  );
+
+  testWidgets('compte client qui touche « Artisan » : reste client', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await signIn(tester);
+    await fillProfile(tester);
+    await tapSave(tester);
+    await auth.signOut();
+    await tester.pumpAndSettle();
+    await signIn(tester, start: 'artisan');
+    expect(find.text('Bonjour Sara'), findsOneWidget);
+    expect(find.byKey(const Key('client-only-notice')), findsOneWidget);
+    expect(find.byKey(const Key('switch-to-artisan')), findsNothing);
   });
 }

@@ -136,7 +136,7 @@
   "waitingOffers": "En attente des offres des artisans…",
   "offersOpenFor": "Offres possibles encore {time}",
   "requestExpired": "Délai terminé",
-  "requestExpiredHint": "Le délai de 15 minutes pour recevoir des offres est terminé.",
+  "requestExpiredHint": "Le délai de 30 minutes pour recevoir des offres est terminé.",
   "offersAppearHere": "Les offres des artisans s'afficheront ici.",
   "cancelRequest": "Annuler la demande",
   "cancelConfirm": "Annuler cette demande ?",
@@ -552,5 +552,15 @@
   "errorWrongPassword": "Numéro ou mot de passe incorrect.",
   "errorWeakPassword": "Mot de passe trop simple. Choisissez-en un plus long.",
   "errorRecentLogin": "Pour votre sécurité, déconnectez-vous puis utilisez « Mot de passe oublié ».",
-  "resetPasswordHint": "Nous allons vérifier votre numéro par SMS, puis vous choisirez un nouveau mot de passe."
+  "resetPasswordHint": "Nous allons vérifier votre numéro par SMS, puis vous choisirez un nouveau mot de passe.",
+  "clientOnlyNotice": "Ce numéro est déjà inscrit comme client : il ne peut pas devenir artisan. Pour proposer vos services, inscrivez-vous comme artisan avec un autre numéro.",
+  "termsAcceptPrefix": "J'ai lu et j'accepte les ",
+  "termsConditions": "Conditions d'utilisation",
+  "termsAnd": " et la ",
+  "termsPrivacy": "Politique de confidentialité",
+  "termsDataConsent": ", y compris la conservation de mes données personnelles pour le fonctionnement du service.",
+  "termsRequired": "Vous devez accepter les conditions pour continuer.",
+  "termsTitle": "Conditions d'utilisation",
+  "termsIntro": "Pour continuer à utiliser Mâlem, merci de lire et d'accepter nos Conditions d'utilisation et notre Politique de confidentialité.",
+  "termsAcceptButton": "Accepter et continuer"
 }

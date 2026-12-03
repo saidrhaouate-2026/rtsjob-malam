@@ -58,6 +58,24 @@ class ClientHomeScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [
+          // Compte client qui a touché « Artisan » : un compte créé comme
+          // client reste client.
+          if (user?.role == UserRole.client &&
+              ref.watch(pendingRoleProvider) == UserRole.artisan)
+            Card(
+              key: const Key('client-only-notice'),
+              color: colors.primary.withValues(alpha: 0.10),
+              child: ListTile(
+                leading: Icon(Icons.info_outline, color: colors.primary),
+                title: Text(l10n.clientOnlyNotice),
+                trailing: IconButton(
+                  tooltip: MaterialLocalizations.of(context).closeButtonLabel,
+                  icon: const Icon(Icons.close),
+                  onPressed: () =>
+                      ref.read(pendingRoleProvider.notifier).set(null),
+                ),
+              ),
+            ),
           Text(
             firstName.isEmpty ? l10n.hello : l10n.helloName(firstName),
             style: text.bodyLarge?.copyWith(color: colors.onSurfaceVariant),

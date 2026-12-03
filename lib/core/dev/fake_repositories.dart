@@ -176,6 +176,25 @@ class InMemoryUserRepository implements UserRepository {
   final deletionRequests = <String>{};
 
   @override
+  Future<void> acceptTerms(String uid) async {
+    final u = _users[uid];
+    if (u == null) return;
+    _users[uid] = AppUser(
+      uid: u.uid,
+      role: u.role,
+      name: u.name,
+      phone: u.phone,
+      firstName: u.firstName,
+      lastName: u.lastName,
+      city: u.city,
+      district: u.district,
+      photoUrl: u.photoUrl,
+      createdAt: u.createdAt,
+    );
+    _changes.add(null);
+  }
+
+  @override
   Future<void> requestDeletion(String uid) async {
     deletionRequests.add(uid);
   }

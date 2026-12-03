@@ -18,6 +18,9 @@ abstract class UserRepository {
   /// Photo de profil (chemin Storage) ; null pour la supprimer.
   Future<void> setPhoto(String uid, String? path);
 
+  /// Accepte la version actuelle des conditions (anciens comptes).
+  Future<void> acceptTerms(String uid);
+
   /// Demande la suppression définitive du compte (traitée par le serveur).
   Future<void> requestDeletion(String uid);
 
@@ -55,6 +58,9 @@ class FirestoreUserRepository implements UserRepository {
     batch.set(_user(user.uid), {
       ...user.toMap(),
       'createdAt': FieldValue.serverTimestamp(),
+      // Conditions acceptées à l'inscription (case cochée).
+      'termsVersion': Terms.version,
+      'termsAcceptedAt': FieldValue.serverTimestamp(),
     });
     if (user.role == UserRole.artisan) {
       batch.set(_db.collection('artisans').doc(user.uid), {
@@ -93,6 +99,12 @@ class FirestoreUserRepository implements UserRepository {
   @override
   Future<void> setPhoto(String uid, String? path) =>
       _user(uid).update({'photoUrl': path});
+
+  @override
+  Future<void> acceptTerms(String uid) => _user(uid).update({
+    'termsVersion': Terms.version,
+    'termsAcceptedAt': FieldValue.serverTimestamp(),
+  });
 
   @override
   Future<void> requestDeletion(String uid) => _db

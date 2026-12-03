@@ -17,6 +17,7 @@ import '../../features/client/home/presentation/client_home_screen.dart';
 import '../../features/profile/presentation/profile_form_screen.dart';
 import '../../features/profile/presentation/profile_providers.dart';
 import '../../features/profile/presentation/role_screen.dart';
+import '../../features/profile/presentation/terms_widgets.dart';
 import '../../features/requests/presentation/new_request_screen.dart';
 import '../../features/requests/presentation/request_status_screen.dart';
 import '../../features/trades/domain/trade.dart';
@@ -71,6 +72,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(path: AppRoutes.setupRole, builder: (_, _) => const RoleScreen()),
+      GoRoute(
+        path: AppRoutes.setupTerms,
+        builder: (_, _) => const TermsScreen(),
+      ),
       GoRoute(
         path: AppRoutes.setupPassword,
         builder: (_, _) => const SetPasswordScreen(),

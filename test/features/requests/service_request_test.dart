@@ -71,7 +71,7 @@ void main() {
     expect(
       map.containsKey('expiresAt'),
       isFalse,
-    ); // calculé : createdAt + 15 min
+    ); // calculé : createdAt + 30 min
     final location = map['location']! as Map;
     expect(location['geohash'], hasLength(9));
     expect(location['lat'], 33.585);
@@ -95,7 +95,7 @@ void main() {
     expect(RequestStatus.fromId('???'), RequestStatus.open);
   });
 
-  test('expiration après 15 minutes', () {
+  test('expiration après 30 minutes', () {
     final r = ServiceRequest(
       id: 'r',
       clientId: 'u',
@@ -108,7 +108,7 @@ void main() {
       status: RequestStatus.open,
       expiresAt: now.add(ServiceRequest.openDuration),
     );
-    expect(r.acceptsOffers(now.add(const Duration(minutes: 14))), isTrue);
-    expect(r.acceptsOffers(now.add(const Duration(minutes: 15))), isFalse);
+    expect(r.acceptsOffers(now.add(const Duration(minutes: 29))), isTrue);
+    expect(r.acceptsOffers(now.add(const Duration(minutes: 30))), isFalse);
   });
 }

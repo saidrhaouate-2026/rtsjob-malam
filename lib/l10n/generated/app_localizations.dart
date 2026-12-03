@@ -749,7 +749,7 @@ abstract class AppLocalizations {
   /// No description provided for @requestExpiredHint.
   ///
   /// In fr, this message translates to:
-  /// **'Le délai de 15 minutes pour recevoir des offres est terminé.'**
+  /// **'Le délai de 30 minutes pour recevoir des offres est terminé.'**
   String get requestExpiredHint;
 
   /// No description provided for @offersAppearHere.
@@ -2083,6 +2083,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Nous allons vérifier votre numéro par SMS, puis vous choisirez un nouveau mot de passe.'**
   String get resetPasswordHint;
+
+  /// No description provided for @clientOnlyNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce numéro est déjà inscrit comme client : il ne peut pas devenir artisan. Pour proposer vos services, inscrivez-vous comme artisan avec un autre numéro.'**
+  String get clientOnlyNotice;
+
+  /// No description provided for @termsAcceptPrefix.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai lu et j\'accepte les '**
+  String get termsAcceptPrefix;
+
+  /// No description provided for @termsConditions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conditions d\'utilisation'**
+  String get termsConditions;
+
+  /// No description provided for @termsAnd.
+  ///
+  /// In fr, this message translates to:
+  /// **' et la '**
+  String get termsAnd;
+
+  /// No description provided for @termsPrivacy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Politique de confidentialité'**
+  String get termsPrivacy;
+
+  /// No description provided for @termsDataConsent.
+  ///
+  /// In fr, this message translates to:
+  /// **', y compris la conservation de mes données personnelles pour le fonctionnement du service.'**
+  String get termsDataConsent;
+
+  /// No description provided for @termsRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous devez accepter les conditions pour continuer.'**
+  String get termsRequired;
+
+  /// No description provided for @termsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conditions d\'utilisation'**
+  String get termsTitle;
+
+  /// No description provided for @termsIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour continuer à utiliser Mâlem, merci de lire et d\'accepter nos Conditions d\'utilisation et notre Politique de confidentialité.'**
+  String get termsIntro;
+
+  /// No description provided for @termsAcceptButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter et continuer'**
+  String get termsAcceptButton;
 }
 
 class _AppLocalizationsDelegate

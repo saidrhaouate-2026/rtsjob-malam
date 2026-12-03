@@ -361,7 +361,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get requestExpiredHint =>
-      'Le délai de 15 minutes pour recevoir des offres est terminé.';
+      'Le délai de 30 minutes pour recevoir des offres est terminé.';
 
   @override
   String get offersAppearHere => 'Les offres des artisans s\'afficheront ici.';
@@ -1121,4 +1121,38 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get resetPasswordHint =>
       'Nous allons vérifier votre numéro par SMS, puis vous choisirez un nouveau mot de passe.';
+
+  @override
+  String get clientOnlyNotice =>
+      'Ce numéro est déjà inscrit comme client : il ne peut pas devenir artisan. Pour proposer vos services, inscrivez-vous comme artisan avec un autre numéro.';
+
+  @override
+  String get termsAcceptPrefix => 'J\'ai lu et j\'accepte les ';
+
+  @override
+  String get termsConditions => 'Conditions d\'utilisation';
+
+  @override
+  String get termsAnd => ' et la ';
+
+  @override
+  String get termsPrivacy => 'Politique de confidentialité';
+
+  @override
+  String get termsDataConsent =>
+      ', y compris la conservation de mes données personnelles pour le fonctionnement du service.';
+
+  @override
+  String get termsRequired =>
+      'Vous devez accepter les conditions pour continuer.';
+
+  @override
+  String get termsTitle => 'Conditions d\'utilisation';
+
+  @override
+  String get termsIntro =>
+      'Pour continuer à utiliser Mâlem, merci de lire et d\'accepter nos Conditions d\'utilisation et notre Politique de confidentialité.';
+
+  @override
+  String get termsAcceptButton => 'Accepter et continuer';
 }

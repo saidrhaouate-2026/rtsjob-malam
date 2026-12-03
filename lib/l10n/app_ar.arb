@@ -108,7 +108,7 @@
   "waitingOffers": "في انتظار عروض الحرفيين…",
   "offersOpenFor": "العروض ممكنة لمدة {time}",
   "requestExpired": "انتهت المدة",
-  "requestExpiredHint": "انتهت مدة 15 دقيقة لتلقي العروض.",
+  "requestExpiredHint": "انتهت مدة 30 دقيقة لتلقي العروض.",
   "offersAppearHere": "ستظهر عروض الحرفيين هنا.",
   "cancelRequest": "إلغاء الطلب",
   "cancelConfirm": "إلغاء هذا الطلب؟",
@@ -330,5 +330,15 @@
   "errorWrongPassword": "الرقم أو كلمة المرور غير صحيحة.",
   "errorWeakPassword": "كلمة المرور بسيطة جداً. اختر كلمة أطول.",
   "errorRecentLogin": "لأمانك، سجّل الخروج ثم استعمل «نسيت كلمة المرور».",
-  "resetPasswordHint": "سنتحقق من رقمك عبر SMS، ثم تختار كلمة مرور جديدة."
+  "resetPasswordHint": "سنتحقق من رقمك عبر SMS، ثم تختار كلمة مرور جديدة.",
+  "clientOnlyNotice": "هذا الرقم مسجل كزبون ولا يمكنه أن يصبح حرفياً. لتقديم خدماتك، سجّل كحرفي برقم آخر.",
+  "termsAcceptPrefix": "قرأت وأوافق على ",
+  "termsConditions": "شروط الاستخدام",
+  "termsAnd": " و",
+  "termsPrivacy": "سياسة الخصوصية",
+  "termsDataConsent": "، بما في ذلك الاحتفاظ بمعطياتي الشخصية لتشغيل الخدمة.",
+  "termsRequired": "يجب الموافقة على الشروط للمتابعة.",
+  "termsTitle": "شروط الاستخدام",
+  "termsIntro": "لمواصلة استعمال معلّم، يرجى قراءة شروط الاستخدام وسياسة الخصوصية والموافقة عليها.",
+  "termsAcceptButton": "موافقة ومتابعة"
 }

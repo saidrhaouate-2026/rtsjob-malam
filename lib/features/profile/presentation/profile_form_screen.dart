@@ -20,6 +20,7 @@ import '../../../core/router/session_redirect.dart';
 import '../../../shared/widgets/error_snackbar.dart';
 import '../../tracking/presentation/tracking_widgets.dart' show openExternal;
 import '../../auth/presentation/password_screens.dart';
+import 'terms_widgets.dart';
 
 /// Politique de confidentialité (hébergée sur Firebase Hosting).
 final privacyPolicyUri = Uri.parse(
@@ -43,6 +44,8 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
   final _lastName = TextEditingController();
   final _password = TextEditingController();
   final _passwordConfirm = TextEditingController();
+  bool _termsAccepted = false;
+  bool _showTermsError = false;
   final _district = TextEditingController();
   final Set<Trade> _trades = {};
   String _city = launchCity;
@@ -159,8 +162,12 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final formOk = _formKey.currentState!.validate();
     final needsTrades = _isArtisan && _trades.isEmpty;
-    setState(() => _showTradesError = needsTrades);
-    if (!formOk || needsTrades) return;
+    final needsTerms = widget.isCreate && !_termsAccepted;
+    setState(() {
+      _showTradesError = needsTrades;
+      _showTermsError = needsTerms;
+    });
+    if (!formOk || needsTrades || needsTerms) return;
 
     setState(() => _saving = true);
     final repo = ref.read(userRepositoryProvider);
@@ -451,6 +458,15 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
                     label: l10n.passwordConfirmLabel,
                     validator: (v) =>
                         v == _password.text ? null : l10n.passwordMismatch,
+                  ),
+                  const SizedBox(height: 16),
+                  TermsCheckbox(
+                    value: _termsAccepted,
+                    showError: _showTermsError,
+                    onChanged: (v) => setState(() {
+                      _termsAccepted = v;
+                      _showTermsError = false;
+                    }),
                   ),
                 ],
                 if (!widget.isCreate) ...[

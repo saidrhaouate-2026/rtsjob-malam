@@ -351,7 +351,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get requestExpired => 'انتهت المدة';
 
   @override
-  String get requestExpiredHint => 'انتهت مدة 15 دقيقة لتلقي العروض.';
+  String get requestExpiredHint => 'انتهت مدة 30 دقيقة لتلقي العروض.';
 
   @override
   String get offersAppearHere => 'ستظهر عروض الحرفيين هنا.';
@@ -1101,4 +1101,37 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get resetPasswordHint =>
       'سنتحقق من رقمك عبر SMS، ثم تختار كلمة مرور جديدة.';
+
+  @override
+  String get clientOnlyNotice =>
+      'هذا الرقم مسجل كزبون ولا يمكنه أن يصبح حرفياً. لتقديم خدماتك، سجّل كحرفي برقم آخر.';
+
+  @override
+  String get termsAcceptPrefix => 'قرأت وأوافق على ';
+
+  @override
+  String get termsConditions => 'شروط الاستخدام';
+
+  @override
+  String get termsAnd => ' و';
+
+  @override
+  String get termsPrivacy => 'سياسة الخصوصية';
+
+  @override
+  String get termsDataConsent =>
+      '، بما في ذلك الاحتفاظ بمعطياتي الشخصية لتشغيل الخدمة.';
+
+  @override
+  String get termsRequired => 'يجب الموافقة على الشروط للمتابعة.';
+
+  @override
+  String get termsTitle => 'شروط الاستخدام';
+
+  @override
+  String get termsIntro =>
+      'لمواصلة استعمال معلّم، يرجى قراءة شروط الاستخدام وسياسة الخصوصية والموافقة عليها.';
+
+  @override
+  String get termsAcceptButton => 'موافقة ومتابعة';
 }

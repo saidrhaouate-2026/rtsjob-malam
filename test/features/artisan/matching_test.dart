@@ -70,8 +70,9 @@ void main() {
         isTrue,
       );
     });
-    test('plus de 15 minutes : expirée, invisible', () {
-      expect(visible(req(age: const Duration(minutes: 15))), isFalse);
+    test('plus de 30 minutes : expirée, invisible', () {
+      expect(visible(req(age: const Duration(minutes: 30))), isFalse);
+      expect(visible(req(age: const Duration(minutes: 20))), isTrue);
     });
     test('annulée : invisible', () {
       expect(visible(req(status: RequestStatus.cancelled)), isFalse);

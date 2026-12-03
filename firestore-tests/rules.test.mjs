@@ -27,6 +27,7 @@ const other = () => env.authenticatedContext('other', { phone_number: '+21261111
 const profile = (role) => ({
   role, name: 'Said Rhaouate', phone: PHONE, city: 'Tanger',
   district: 'Beni Makada', photoUrl: null, createdAt: serverTimestamp(),
+  termsVersion: 1, termsAcceptedAt: serverTimestamp(),
 });
 const artisan = {
   trades: ['peinture'], bio: '', yearsExperience: 0,
@@ -184,11 +185,11 @@ test('artisan en attente : ne peut pas faire d’offre', async () => {
   await assertFails(setDoc(doc(youssef(), 'requests/r1/offers/youssef'), offer()));
 });
 
-test('demande de plus de 15 minutes : plus d’offre possible', async () => {
+test('demande de plus de 30 minutes : plus d’offre possible', async () => {
   await seed();
   await env.withSecurityRulesDisabled(async (ctx) => {
     await updateDoc(doc(ctx.firestore(), 'requests/r1'),
-      { createdAt: Timestamp.fromMillis(Date.now() - 16 * 60 * 1000) });
+      { createdAt: Timestamp.fromMillis(Date.now() - 31 * 60 * 1000) });
   });
   await assertFails(setDoc(doc(youssef(), 'requests/r1/offers/youssef'), offer()));
 });
@@ -526,4 +527,31 @@ test('prénom et nom : 1 à 30 caractères ; pas de champ CIN', async () => {
   const me = doc(said(), 'users/said');
   await assertSucceeds(updateDoc(me, { firstName: 'Youssef', lastName: 'El Alami', name: 'Youssef El Alami' }));
   await assertFails(updateDoc(me, { cin: 'K4567' }));
+});
+
+// ---------------- Un compte client reste client ----------------
+test('un compte client ne peut pas se créer une fiche artisan', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'users/said'), { ...profile('client'), createdAt: Timestamp.now() });
+  });
+  await assertFails(setDoc(doc(said(), 'artisans/said'), artisan));
+  await assertFails(updateDoc(doc(said(), 'users/said'), { role: 'artisan' }));
+});
+
+// ---------------- Conditions d'utilisation ----------------
+test('inscription : conditions acceptées obligatoires', async () => {
+  const { termsVersion, termsAcceptedAt, ...sans } = profile('client');
+  await assertFails(setDoc(doc(said(), 'users/said'), sans));
+  await assertSucceeds(setDoc(doc(said(), 'users/said'), profile('client')));
+});
+
+test('ancien compte : accepte les conditions (version supérieure seulement)', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const { termsVersion, termsAcceptedAt, ...old } = profile('client');
+    await setDoc(doc(ctx.firestore(), 'users/said'), { ...old, createdAt: Timestamp.now() });
+  });
+  const me = doc(said(), 'users/said');
+  await assertFails(updateDoc(me, { termsVersion: 1, termsAcceptedAt: Timestamp.fromMillis(0) }));
+  await assertSucceeds(updateDoc(me, { termsVersion: 1, termsAcceptedAt: serverTimestamp() }));
+  await assertFails(updateDoc(me, { termsVersion: 1, termsAcceptedAt: serverTimestamp() }));
 });

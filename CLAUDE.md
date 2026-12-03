@@ -71,7 +71,7 @@ requests/{requestId}
   // contact/client { phone } : lisible par le client et l'artisan choisi
   // startCode (4 chiffres) : rangé à part dans requests/{id}/private/start,
   // lisible par le client seulement (l'artisan le reçoit du client sur place)
-  createdAt, expiresAt   // expiresAt = createdAt + 15 min, calculé (pas stocké) :
+  createdAt, expiresAt   // expiresAt = createdAt + 30 min, calculé (pas stocké) :
                          // l'heure du téléphone n'est jamais utilisée
 
 requests/{requestId}/offers/{artisanId}   // id = uid de l'artisan : 1 offre max
@@ -126,7 +126,7 @@ valider / suspendre un artisan, voir les demandes.
 - Quand une demande est créée, une Cloud Function notifie les artisans **approuvés,
   en ligne, du bon métier, dans un rayon de 5 km** (élargir à 10 km si aucune offre
   après 5 min).
-- Une demande reste ouverte 15 min par défaut ; ensuite `expiresAt` → plus d'offres.
+- Une demande reste ouverte 30 min par défaut ; ensuite `expiresAt` → plus d'offres.
 - Un artisan ne peut faire qu'une offre par demande (modifiable tant qu'elle est `pending`).
 - Accepter une offre : passe la demande en `assigned`, l'offre en `accepted`, les autres
   en `declined`, génère le `startCode`, notifie tout le monde (transaction).

@@ -140,14 +140,14 @@ void main() {
     // Écran de suivi
     expect(find.text('Votre demande'), findsOneWidget);
     expect(find.text('En attente des offres des artisans…'), findsOneWidget);
-    expect(find.text('Offres possibles encore 15:00'), findsOneWidget);
+    expect(find.text('Offres possibles encore 30:00'), findsOneWidget);
     expect(find.text('Prix proposé : 150 DH'), findsOneWidget);
 
     // Le temps passe : le compte à rebours diminue puis se termine.
     now = now.add(const Duration(minutes: 4, seconds: 30));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Offres possibles encore 10:30'), findsOneWidget);
-    now = now.add(const Duration(minutes: 11));
+    expect(find.text('Offres possibles encore 25:30'), findsOneWidget);
+    now = now.add(const Duration(minutes: 26));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Délai terminé'), findsOneWidget);
 

@@ -73,7 +73,12 @@ class AppModeNotifier extends Notifier<AppMode> {
   @override
   AppMode build() {
     final role = ref.watch(currentUserProvider.select((u) => u.value?.role));
-    return role == UserRole.artisan ? AppMode.artisan : AppMode.client;
+    // Un artisan qui s'est connecté par la carte « Client » arrive en mode client.
+    final chosen = ref.read(pendingRoleProvider);
+    if (role == UserRole.artisan && chosen != UserRole.client) {
+      return AppMode.artisan;
+    }
+    return AppMode.client;
   }
 
   void set(AppMode mode) => state = mode;

@@ -3,7 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/profile/domain/app_user.dart';
 
 /// Où en est l'utilisateur dans l'inscription.
-enum SessionStatus { loading, signedOut, needsProfile, needsPassword, ready }
+enum SessionStatus {
+  loading,
+  signedOut,
+  needsProfile,
+  needsTerms,
+  needsPassword,
+  ready,
+}
 
 SessionStatus sessionStatus(
   AsyncValue<String?> auth,
@@ -22,6 +29,8 @@ SessionStatus sessionStatus(
         : SessionStatus.loading;
   }
   if (profile.value == null) return SessionStatus.needsProfile;
+  // Conditions d'utilisation pas encore acceptées (ou nouvelle version).
+  if (profile.value!.needsTerms) return SessionStatus.needsTerms;
   // Compte sans mot de passe (créé avant cette fonction) ou « mot de passe
   // oublié » : on choisit un mot de passe avant d'aller plus loin.
   if (resetPassword) return SessionStatus.needsPassword;
@@ -37,6 +46,7 @@ abstract final class AppRoutes {
   static const loginCode = '/login/code';
   static const loginPassword = '/login/password';
   static const setupPassword = '/setup/password';
+  static const setupTerms = '/setup/terms';
   static const changePassword = '/profile/password';
   static const setupRole = '/setup/role';
   static const setupProfile = '/setup/profile';
@@ -84,6 +94,8 @@ abstract final class AppRoutes {
         // Rôle déjà choisi sur l'écran d'accueil : directement au formulaire.
         if (_setupScreens.contains(location)) return null;
         return hasPendingRole ? setupProfile : setupRole;
+      case SessionStatus.needsTerms:
+        return location == setupTerms ? null : setupTerms;
       case SessionStatus.needsPassword:
         return location == setupPassword ? null : setupPassword;
       case SessionStatus.ready:
@@ -91,7 +103,8 @@ abstract final class AppRoutes {
             location == splash ||
             _authScreens.contains(location) ||
             _setupScreens.contains(location) ||
-            location == setupPassword;
+            location == setupPassword ||
+            location == setupTerms;
         return outside ? home : null;
     }
   }

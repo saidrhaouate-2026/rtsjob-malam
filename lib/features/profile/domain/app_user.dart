@@ -7,6 +7,18 @@ enum UserRole {
       value == 'artisan' ? UserRole.artisan : UserRole.client;
 }
 
+/// Version des Conditions d'utilisation et de la Politique de confidentialité.
+/// À augmenter quand les textes changent : chacun devra les accepter à nouveau.
+abstract final class Terms {
+  static const version = 1;
+  static final conditionsUri = Uri.parse(
+    'https://malam-a1f50.web.app/conditions',
+  );
+  static final privacyUri = Uri.parse(
+    'https://malam-a1f50.web.app/confidentialite',
+  );
+}
+
 /// Ville par défaut (ville de lancement).
 const launchCity = 'Tanger';
 
@@ -23,6 +35,7 @@ class AppUser {
     this.district = '',
     this.photoUrl,
     this.createdAt,
+    this.termsVersion = Terms.version,
   });
 
   final String uid;
@@ -39,6 +52,11 @@ class AppUser {
   final String? photoUrl;
   final DateTime? createdAt;
 
+  /// Version des conditions acceptées (0 = jamais acceptées).
+  final int termsVersion;
+
+  bool get needsTerms => termsVersion < Terms.version;
+
   /// Champs modifiables par l'utilisateur lui-même.
   /// `createdAt` est ajouté par le serveur au moment de la création.
   Map<String, Object?> toMap() => {
@@ -50,6 +68,7 @@ class AppUser {
     'city': city,
     'district': district,
     'photoUrl': photoUrl,
+    'termsVersion': termsVersion,
   };
 
   factory AppUser.fromMap(
@@ -74,6 +93,7 @@ class AppUser {
       district: (map['district'] as String?) ?? '',
       photoUrl: map['photoUrl'] as String?,
       createdAt: createdAt,
+      termsVersion: (map['termsVersion'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -99,6 +119,7 @@ class AppUser {
     district: district ?? this.district,
     photoUrl: photoUrl == null ? this.photoUrl : photoUrl(),
     createdAt: createdAt,
+    termsVersion: termsVersion,
   );
 }
 

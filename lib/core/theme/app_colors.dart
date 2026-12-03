@@ -6,7 +6,7 @@ abstract final class AppColors {
   static const clientBackground = Color(0xFFF6F4EF);
   static const clientText = Color(0xFF17211E);
   static const clientTextMuted = Color(0xFF5E6A66);
-  static const clientAccent = Color(0xFF0F6E55);
+  static const clientAccent = Color(0xFF16A34A);
   static const clientSurface = Color(0xFFFFFFFF);
   static const clientBorder = Color(0xFFE6E1D6);
 
@@ -20,7 +20,7 @@ abstract final class AppColors {
 
   // Variantes quand on force le thème (réglage « Clair » / « Sombre ») :
   // l'accent est ajusté pour rester lisible sur le fond.
-  static const clientAccentOnDark = Color(0xFF3DBB8E);
+  static const clientAccentOnDark = Color(0xFF4ADE80);
   static const artisanAccentOnLight = Color(0xFFA65E06);
 
   // Commun

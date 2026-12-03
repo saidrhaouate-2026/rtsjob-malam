@@ -91,7 +91,11 @@ service cloud.firestore {
       allow create: if isSelf(uid)
         && request.resource.data.keys().hasOnly(
              ['role', 'name', 'firstName', 'lastName', 'phone', 'city',
-              'district', 'photoUrl', 'createdAt'])
+              'district', 'photoUrl', 'createdAt', 'termsVersion', 'termsAcceptedAt'])
+        // Conditions d'utilisation et politique de confidentialité acceptées.
+        && request.resource.data.termsVersion is int
+        && request.resource.data.termsVersion >= 1
+        && request.resource.data.termsAcceptedAt == request.time
         && request.resource.data.role in ['client', 'artisan']
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2
@@ -108,7 +112,15 @@ service cloud.firestore {
       allow update: if isSelf(uid)
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['name', 'firstName', 'lastName', 'city', 'district',
-                       'photoUrl', 'fcmToken', 'locale'])
+                       'photoUrl', 'fcmToken', 'locale', 'termsVersion',
+                       'termsAcceptedAt'])
+        // Acceptation des conditions : version qui augmente, heure du serveur.
+        && (!request.resource.data.diff(resource.data).affectedKeys()
+              .hasAny(['termsVersion', 'termsAcceptedAt'])
+            || (request.resource.data.termsVersion is int
+                && request.resource.data.termsVersion
+                     > resource.data.get('termsVersion', 0)
+                && request.resource.data.termsAcceptedAt == request.time))
         && validNameParts(request.resource.data)
         && request.resource.data.get('locale', 'fr') in ['fr', 'ar']
         && request.resource.data.get('city', 'Tanger') in cityIds()
@@ -136,6 +148,9 @@ service cloud.firestore {
       // Création par l'artisan lui-même, obligatoirement « en attente »
       // et non vérifié : seul l'admin pourra changer `status` et `verified`.
       allow create: if isSelf(uid)
+        // Seul un compte créé comme artisan a une fiche artisan (un compte
+        // client reste client).
+        && getAfter(/databases/$(database)/documents/users/$(uid)).data.role == 'artisan'
         && request.resource.data.status == 'pending'
         && request.resource.data.verified.cin == false
         && request.resource.data.online == false
@@ -238,7 +253,7 @@ service cloud.firestore {
         && request.resource.data.startCode == null
         && request.resource.data.photos.size() == 0
         // Heure fixée par le serveur. Les offres sont possibles jusqu'à
-        // createdAt + 15 min (jamais l'heure du téléphone, souvent fausse).
+        // createdAt + 30 min (jamais l'heure du téléphone, souvent fausse).
         && request.resource.data.createdAt == request.time;
 
       // Le client joint ses photos (3 max) et son vocal, envoyés dans Storage
@@ -305,7 +320,7 @@ service cloud.firestore {
           return get(/databases/$(database)/documents/requests/$(requestId)).data;
         }
 
-        // La demande est encore ouverte aux offres (15 min après sa création,
+        // La demande est encore ouverte aux offres (30 min après sa création,
         // heure du serveur) et correspond aux métiers de l'artisan.
         function canOffer() {
           return isSelf(artisanId)
@@ -313,7 +328,7 @@ service cloud.firestore {
             && parent().status == 'open'
             && parent().clientId != request.auth.uid
             && parent().trade in myArtisan().trades
-            && request.time < parent().createdAt + duration.value(15, 'm');
+            && request.time < parent().createdAt + duration.value(30, 'm');
         }
 
         // Photo de profil de l'artisan connecté (null s'il n'en a pas).

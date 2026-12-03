@@ -181,8 +181,8 @@ void main() {
     await settle(tester);
     expect(find.byKey(const Key('request-loin')), findsOneWidget);
 
-    // 15 minutes : plus rien.
-    now = now.add(const Duration(minutes: 10));
+    // 30 minutes : plus rien.
+    now = now.add(const Duration(minutes: 25));
     await settle(tester);
     expect(find.byKey(const Key('request-proche')), findsNothing);
   });

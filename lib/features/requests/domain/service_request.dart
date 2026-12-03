@@ -97,7 +97,7 @@ class ServiceRequest {
   });
 
   /// Durée pendant laquelle les artisans peuvent faire une offre.
-  static const openDuration = Duration(minutes: 15);
+  static const openDuration = Duration(minutes: 30);
 
   final String id;
   final String clientId;
@@ -183,7 +183,7 @@ class RequestDraft {
   final int? clientPrice;
 
   /// Champs Firestore de la nouvelle demande. `createdAt` est ajouté par le
-  /// serveur ; la fin des offres = createdAt + 15 min (jamais l'heure du
+  /// serveur ; la fin des offres = createdAt + 30 min (jamais l'heure du
   /// téléphone, qui peut être fausse). Les dates restent des DateTime.
   Map<String, Object?> toFirestore({required String clientId}) => {
     'clientId': clientId,
