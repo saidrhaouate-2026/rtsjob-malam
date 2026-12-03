@@ -17,6 +17,9 @@ abstract class RequestRepository {
   /// Dernière demande du client (ou null).
   Stream<ServiceRequest?> watchLatestForClient(String clientId);
 
+  /// Toutes les demandes du client, de la plus récente à la plus ancienne.
+  Stream<List<ServiceRequest>> watchForClient(String clientId);
+
   /// Demandes ouvertes de ces métiers (pour les artisans). Le tri par distance
   /// et l'expiration sont faits ensuite, dans l'application.
   Stream<List<ServiceRequest>> watchOpen(List<Trade> trades);
@@ -101,6 +104,18 @@ class FirestoreRequestRepository implements RequestRepository {
       .doc(requestId)
       .snapshots()
       .map((s) => s.data() == null ? null : _fromDoc(s.id, s.data()!));
+
+  @override
+  Stream<List<ServiceRequest>> watchForClient(String clientId) =>
+      _requests.where('clientId', isEqualTo: clientId).snapshots().map((snap) {
+        final list = [for (final d in snap.docs) ?_fromDoc(d.id, d.data())];
+        list.sort(
+          (a, b) => (b.createdAt ?? DateTime.now()).compareTo(
+            a.createdAt ?? DateTime.now(),
+          ),
+        );
+        return list;
+      });
 
   @override
   Stream<ServiceRequest?> watchLatestForClient(String clientId) {

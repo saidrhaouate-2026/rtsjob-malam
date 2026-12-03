@@ -54,13 +54,23 @@ abstract final class AppRoutes {
   static const clientNewRequest = '/client/new';
 
   /// Nouvelle demande, avec un métier présélectionné ou en mode urgent.
-  static String newRequest({String? trade, bool urgent = false}) => Uri(
+  static String newRequest({
+    String? trade,
+    bool urgent = false,
+    String? description,
+  }) => Uri(
     path: clientNewRequest,
-    queryParameters: {'trade': ?trade, if (urgent) 'urgent': '1'},
+    queryParameters: {
+      'trade': ?trade,
+      if (urgent) 'urgent': '1',
+      'q': ?description,
+    },
   ).toString();
 
   static String clientRequest(String id) => '/client/request/$id';
   static const clientMap = '/client/map';
+  static const clientHistory = '/client/history';
+  static const artisanHistory = '/artisan/history';
   static const artisanRequests = '/artisan';
 
   static const artisanProfile = '/artisan/profile';

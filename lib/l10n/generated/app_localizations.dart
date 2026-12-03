@@ -197,7 +197,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchHint.
   ///
   /// In fr, this message translates to:
-  /// **'Rechercher un service…'**
+  /// **'Votre besoin : fuite, prise, clim…'**
   String get searchHint;
 
   /// No description provided for @voiceSearch.
@@ -2209,6 +2209,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Demander'**
   String get mapRequest;
+
+  /// No description provided for @searchNoResult.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je ne trouve pas : voir tous les métiers'**
+  String get searchNoResult;
+
+  /// No description provided for @searchNoResultHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publiez votre demande et choisissez le métier.'**
+  String get searchNoResultHint;
+
+  /// No description provided for @myRequestsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes demandes'**
+  String get myRequestsTitle;
+
+  /// No description provided for @myRequestsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous n\'avez encore publié aucune demande.'**
+  String get myRequestsEmpty;
+
+  /// No description provided for @myJobsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes interventions'**
+  String get myJobsTitle;
+
+  /// No description provided for @myJobsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune intervention pour l\'instant. Acceptez une demande pour commencer.'**
+  String get myJobsEmpty;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout voir'**
+  String get seeAll;
 }
 
 class _AppLocalizationsDelegate

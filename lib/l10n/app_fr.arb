@@ -16,7 +16,7 @@
   "comingSoon": "Bientôt disponible",
   "hello": "Bonjour",
   "whatDoYouNeed": "De quoi avez-vous besoin ?",
-  "searchHint": "Rechercher un service…",
+  "searchHint": "Votre besoin : fuite, prise, clim…",
   "voiceSearch": "Recherche vocale",
   "urgentHelp": "Dépannage urgent",
   "urgentHelpSubtitle": "Un artisan disponible maintenant",
@@ -580,5 +580,12 @@
   "mapFallbackCenter": "Position du téléphone non disponible : carte centrée sur Tanger.",
   "mapAllTrades": "Tous",
   "mapEmpty": "Aucun artisan disponible près de vous pour le moment. Publiez votre demande : les artisans qui se connectent seront prévenus.",
-  "mapRequest": "Demander"
+  "mapRequest": "Demander",
+  "searchNoResult": "Je ne trouve pas : voir tous les métiers",
+  "searchNoResultHint": "Publiez votre demande et choisissez le métier.",
+  "myRequestsTitle": "Mes demandes",
+  "myRequestsEmpty": "Vous n'avez encore publié aucune demande.",
+  "myJobsTitle": "Mes interventions",
+  "myJobsEmpty": "Aucune intervention pour l'instant. Acceptez une demande pour commencer.",
+  "seeAll": "Tout voir"
 }

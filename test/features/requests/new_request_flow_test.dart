@@ -344,4 +344,61 @@ void main() {
     expect(requests.requests.values.single.trade, Trade.tiling);
     expect(find.text('Votre demande'), findsOneWidget);
   });
+
+  testWidgets('recherche : « fuite » → Plomberie, texte repris', (
+    tester,
+  ) async {
+    await pumpSignedInClient(tester);
+    await tester.enterText(
+      find.byKey(const Key('search-field')),
+      'fuite sous évier',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('search-result-plomberie')));
+    await tester.pumpAndSettle();
+    final chip = tester.widget<ChoiceChip>(
+      find.ancestor(
+        of: find.text('Plomberie'),
+        matching: find.byType(ChoiceChip),
+      ),
+    );
+    expect(chip.selected, isTrue);
+    expect(find.text('fuite sous évier'), findsOneWidget);
+  });
+
+  testWidgets('« Mes demandes » : vide puis la demande envoyée', (
+    tester,
+  ) async {
+    await pumpSignedInClient(tester);
+    await tapVisible(tester, find.byKey(const Key('open-history')));
+    expect(find.byKey(const Key('history-empty')), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Plomberie'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('description-field')),
+      'Fuite sous l’évier de la cuisine',
+    );
+    await tapVisible(tester, find.byKey(const Key('use-location')));
+    await tapVisible(
+      tester,
+      find.byKey(const Key('send-request')),
+      settle: false,
+    );
+    final id = requests.requests.keys.single;
+    await tester.tap(find.byType(BackButton));
+    await pumpFrames(tester);
+    await tapVisible(
+      tester,
+      find.byKey(const Key('see-all-requests')),
+      settle: false,
+    );
+    await pumpFrames(tester);
+    expect(find.byKey(Key('history-$id')), findsOneWidget);
+    await tester.tap(find.byKey(Key('history-$id')));
+    await pumpFrames(tester);
+    expect(find.text('Votre demande'), findsOneWidget);
+  });
 }

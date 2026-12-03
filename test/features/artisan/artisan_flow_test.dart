@@ -284,5 +284,10 @@ void main() {
     expect(find.text('Prix convenu : 200 DH'), findsOneWidget);
     // La demande n'est plus dans la liste des demandes ouvertes.
     expect(find.byKey(const Key('request-proche')), findsNothing);
+
+    // « Mes interventions » : la mission y figure.
+    await tap(tester, find.byKey(const Key('open-history')));
+    expect(find.text('Mes interventions'), findsOneWidget);
+    expect(find.byKey(const Key('history-proche')), findsOneWidget);
   });
 }

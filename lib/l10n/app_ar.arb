@@ -16,7 +16,7 @@
   "comingSoon": "قريبا",
   "hello": "مرحبا",
   "whatDoYouNeed": "ماذا تحتاج؟",
-  "searchHint": "ابحث عن خدمة…",
+  "searchHint": "حاجتك: تسرب، بريز، كليم…",
   "voiceSearch": "بحث صوتي",
   "urgentHelp": "إصلاح مستعجل",
   "urgentHelpSubtitle": "حرفي متاح الآن",
@@ -351,5 +351,12 @@
   "mapFallbackCenter": "موقع الهاتف غير متوفر: الخريطة متمركزة على طنجة.",
   "mapAllTrades": "الكل",
   "mapEmpty": "لا يوجد حرفي متاح بالقرب منك حالياً. انشر طلبك وسيتم إخبار الحرفيين عند اتصالهم.",
-  "mapRequest": "اطلب"
+  "mapRequest": "اطلب",
+  "searchNoResult": "لم أجد: عرض كل الحرف",
+  "searchNoResultHint": "انشر طلبك واختر الحرفة.",
+  "myRequestsTitle": "طلباتي",
+  "myRequestsEmpty": "لم تنشر أي طلب بعد.",
+  "myJobsTitle": "تدخلاتي",
+  "myJobsEmpty": "لا توجد تدخلات حالياً. اقبل طلباً للبدء.",
+  "seeAll": "عرض الكل"
 }

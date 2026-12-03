@@ -253,6 +253,23 @@ class InMemoryRequestRepository implements RequestRepository {
     return mine.isEmpty ? null : mine.first;
   }
 
+  List<ServiceRequest> _forClient(String clientId) =>
+      [
+        for (final r in requests.values)
+          if (r.clientId == clientId) r,
+      ]..sort(
+        (a, b) =>
+            (b.createdAt ?? b.expiresAt).compareTo(a.createdAt ?? a.expiresAt),
+      );
+
+  @override
+  Stream<List<ServiceRequest>> watchForClient(String clientId) async* {
+    yield _forClient(clientId);
+    await for (final _ in _changes.stream) {
+      yield _forClient(clientId);
+    }
+  }
+
   @override
   Stream<ServiceRequest?> watchLatestForClient(String clientId) async* {
     yield _latest(clientId);

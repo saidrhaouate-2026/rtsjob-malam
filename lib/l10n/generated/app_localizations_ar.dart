@@ -58,7 +58,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get whatDoYouNeed => 'ماذا تحتاج؟';
 
   @override
-  String get searchHint => 'ابحث عن خدمة…';
+  String get searchHint => 'حاجتك: تسرب، بريز، كليم…';
 
   @override
   String get voiceSearch => 'بحث صوتي';
@@ -1180,4 +1180,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mapRequest => 'اطلب';
+
+  @override
+  String get searchNoResult => 'لم أجد: عرض كل الحرف';
+
+  @override
+  String get searchNoResultHint => 'انشر طلبك واختر الحرفة.';
+
+  @override
+  String get myRequestsTitle => 'طلباتي';
+
+  @override
+  String get myRequestsEmpty => 'لم تنشر أي طلب بعد.';
+
+  @override
+  String get myJobsTitle => 'تدخلاتي';
+
+  @override
+  String get myJobsEmpty => 'لا توجد تدخلات حالياً. اقبل طلباً للبدء.';
+
+  @override
+  String get seeAll => 'عرض الكل';
 }

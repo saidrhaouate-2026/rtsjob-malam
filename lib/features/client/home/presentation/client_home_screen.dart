@@ -13,6 +13,7 @@ import '../../../requests/domain/service_request.dart';
 import '../../../requests/presentation/request_providers.dart';
 import '../../../requests/presentation/request_widgets.dart';
 import '../../../trades/domain/trade.dart';
+import '../../../trades/domain/trade_search.dart';
 
 /// Accueil client (écran 1).
 class ClientHomeScreen extends ConsumerWidget {
@@ -25,10 +26,6 @@ class ClientHomeScreen extends ConsumerWidget {
     final colors = Theme.of(context).colorScheme;
     final user = ref.watch(currentUserProvider).value;
     final firstName = user?.name.trim().split(' ').first ?? '';
-
-    void comingSoon() => ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l10n.comingSoon)));
 
     return Scaffold(
       appBar: AppBar(
@@ -46,6 +43,12 @@ class ClientHomeScreen extends ConsumerWidget {
                 context.go(AppRoutes.artisanRequests);
               },
             ),
+          IconButton(
+            key: const Key('open-history'),
+            tooltip: l10n.myRequestsTitle,
+            icon: const Icon(Icons.history),
+            onPressed: () => context.push(AppRoutes.clientHistory),
+          ),
           IconButton(
             key: const Key('open-profile'),
             tooltip: l10n.myProfile,
@@ -83,34 +86,7 @@ class ClientHomeScreen extends ConsumerWidget {
           const SizedBox(height: 2),
           Text(l10n.whatDoYouNeed, style: text.headlineMedium),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  readOnly: true,
-                  onTap: comingSoon,
-                  decoration: InputDecoration(
-                    hintText: l10n.searchHint,
-                    prefixIcon: const Icon(Icons.search),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              SizedBox.square(
-                dimension: 52,
-                child: IconButton.filled(
-                  tooltip: l10n.voiceSearch,
-                  style: IconButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppSizes.radius),
-                    ),
-                  ),
-                  icon: const Icon(Icons.mic_none),
-                  onPressed: comingSoon,
-                ),
-              ),
-            ],
-          ),
+          const _SearchBox(),
           const SizedBox(height: 20),
           GridView.count(
             crossAxisCount: 3,
@@ -150,11 +126,112 @@ class ClientHomeScreen extends ConsumerWidget {
             label: Text(l10n.mapOpen),
           ),
           const SizedBox(height: 24),
-          Text(l10n.lastRequest, style: text.titleMedium),
+          Row(
+            children: [
+              Expanded(child: Text(l10n.lastRequest, style: text.titleMedium)),
+              TextButton(
+                key: const Key('see-all-requests'),
+                onPressed: () => context.push(AppRoutes.clientHistory),
+                child: Text(l10n.seeAll),
+              ),
+            ],
+          ),
           const SizedBox(height: 10),
           const _LastRequestCard(),
         ],
       ),
+    );
+  }
+}
+
+/// Recherche : on tape son besoin, l'application propose le bon métier.
+class _SearchBox extends StatefulWidget {
+  const _SearchBox();
+
+  @override
+  State<_SearchBox> createState() => _SearchBoxState();
+}
+
+class _SearchBoxState extends State<_SearchBox> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _open(Trade? trade) {
+    final text = _controller.text.trim();
+    FocusScope.of(context).unfocus();
+    context.push(
+      AppRoutes.newRequest(
+        trade: trade?.id,
+        description: text.isEmpty ? null : text,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+    final labels = {for (final t in Trade.values) t: t.label(l10n)};
+    final results = TradeSearch.search(_controller.text, labels);
+    final typed = _controller.text.trim().length >= 2;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          key: const Key('search-field'),
+          controller: _controller,
+          textInputAction: TextInputAction.search,
+          onChanged: (_) => setState(() {}),
+          onSubmitted: (_) => _open(results.firstOrNull),
+          decoration: InputDecoration(
+            hintText: l10n.searchHint,
+            prefixIcon: const Icon(Icons.search),
+            suffixIcon: _controller.text.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: MaterialLocalizations.of(context)
+                        .deleteButtonTooltip,
+                    icon: const Icon(Icons.close),
+                    onPressed: () => setState(_controller.clear),
+                  ),
+          ),
+        ),
+        if (typed) ...[
+          const SizedBox(height: 8),
+          Card(
+            margin: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (final t in results)
+                  ListTile(
+                    key: Key('search-result-${t.id}'),
+                    leading: Icon(t.icon, color: colors.primary),
+                    title: Text(t.label(l10n)),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _open(t),
+                  ),
+                if (results.isEmpty)
+                  ListTile(
+                    key: const Key('search-no-result'),
+                    leading: const Icon(Icons.apps),
+                    title: Text(l10n.searchNoResult),
+                    subtitle: Text(
+                      l10n.searchNoResultHint,
+                      style: text.bodySmall,
+                    ),
+                    onTap: () => _open(null),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

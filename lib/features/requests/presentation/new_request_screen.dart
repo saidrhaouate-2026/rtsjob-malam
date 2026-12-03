@@ -21,10 +21,18 @@ enum _WhenChoice { now, today, schedule }
 
 /// Nouvelle demande (écran 2). Photos et vocal : ajoutés avec Firebase Storage.
 class NewRequestScreen extends ConsumerStatefulWidget {
-  const NewRequestScreen({super.key, this.initialTrade, this.urgent = false});
+  const NewRequestScreen({
+    super.key,
+    this.initialTrade,
+    this.urgent = false,
+    this.initialDescription,
+  });
 
   final Trade? initialTrade;
   final bool urgent;
+
+  /// Texte tapé dans la recherche de l'accueil.
+  final String? initialDescription;
 
   @override
   ConsumerState<NewRequestScreen> createState() => _NewRequestScreenState();
@@ -32,7 +40,9 @@ class NewRequestScreen extends ConsumerStatefulWidget {
 
 class _NewRequestScreenState extends ConsumerState<NewRequestScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _description = TextEditingController();
+  late final _description = TextEditingController(
+    text: widget.initialDescription ?? '',
+  );
   final _address = TextEditingController();
   final _price = TextEditingController();
 

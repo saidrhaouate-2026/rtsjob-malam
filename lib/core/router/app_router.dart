@@ -15,6 +15,7 @@ import '../../features/auth/presentation/welcome_screen.dart';
 import '../../features/auth/presentation/password_screens.dart';
 import '../../features/client/home/presentation/client_home_screen.dart';
 import '../../features/map/presentation/artisans_map_screen.dart';
+import '../../features/history/presentation/history_screens.dart';
 import '../../features/profile/presentation/profile_form_screen.dart';
 import '../../features/profile/presentation/profile_providers.dart';
 import '../../features/profile/presentation/role_screen.dart';
@@ -94,9 +95,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (_, state) => NewRequestScreen(
               initialTrade: Trade.fromId(state.uri.queryParameters['trade']),
               urgent: state.uri.queryParameters['urgent'] == '1',
+              initialDescription: state.uri.queryParameters['q'],
             ),
           ),
           GoRoute(path: 'map', builder: (_, _) => const ArtisansMapScreen()),
+          GoRoute(path: 'history', builder: (_, _) => const MyRequestsScreen()),
           GoRoute(
             path: 'request/:id',
             builder: (_, state) =>
@@ -112,6 +115,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: 'profile',
             builder: (_, _) => const ArtisanProfileScreen(),
           ),
+          GoRoute(path: 'history', builder: (_, _) => const MyJobsScreen()),
           GoRoute(
             path: 'mission/:id',
             builder: (_, state) =>

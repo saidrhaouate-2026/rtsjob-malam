@@ -58,7 +58,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get whatDoYouNeed => 'De quoi avez-vous besoin ?';
 
   @override
-  String get searchHint => 'Rechercher un service…';
+  String get searchHint => 'Votre besoin : fuite, prise, clim…';
 
   @override
   String get voiceSearch => 'Recherche vocale';
@@ -1201,4 +1201,27 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mapRequest => 'Demander';
+
+  @override
+  String get searchNoResult => 'Je ne trouve pas : voir tous les métiers';
+
+  @override
+  String get searchNoResultHint =>
+      'Publiez votre demande et choisissez le métier.';
+
+  @override
+  String get myRequestsTitle => 'Mes demandes';
+
+  @override
+  String get myRequestsEmpty => 'Vous n\'avez encore publié aucune demande.';
+
+  @override
+  String get myJobsTitle => 'Mes interventions';
+
+  @override
+  String get myJobsEmpty =>
+      'Aucune intervention pour l\'instant. Acceptez une demande pour commencer.';
+
+  @override
+  String get seeAll => 'Tout voir';
 }

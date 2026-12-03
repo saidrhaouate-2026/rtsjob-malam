@@ -150,6 +150,12 @@ class _ArtisanRequestsScreenState extends ConsumerState<ArtisanRequestsScreen> {
             },
           ),
           IconButton(
+            key: const Key('open-history'),
+            tooltip: l10n.myJobsTitle,
+            icon: const Icon(Icons.history),
+            onPressed: () => context.push(AppRoutes.artisanHistory),
+          ),
+          IconButton(
             key: const Key('open-profile'),
             tooltip: l10n.profileEarningsTitle,
             icon: const Icon(Icons.person_outline),

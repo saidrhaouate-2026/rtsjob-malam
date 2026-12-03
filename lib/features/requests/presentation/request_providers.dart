@@ -32,6 +32,13 @@ final latestRequestProvider = StreamProvider<ServiceRequest?>((ref) {
   return ref.watch(requestRepositoryProvider).watchLatestForClient(uid);
 });
 
+/// Toutes les demandes du client (« Mes demandes »).
+final myRequestsProvider = StreamProvider<List<ServiceRequest>>((ref) {
+  final uid = ref.watch(authStateProvider).value;
+  if (uid == null) return Stream.value(const []);
+  return ref.watch(requestRepositoryProvider).watchForClient(uid);
+});
+
 /// Heure actuelle, recalée sur celle des serveurs (remplaçable dans les tests).
 final clockProvider = Provider<DateTime Function()>(
   (ref) => ref.watch(serverClockProvider).now,
