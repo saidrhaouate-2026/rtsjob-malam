@@ -33,7 +33,7 @@ les artisans proches répondent chacun avec leur prix et leur délai ; le client
 
 ## 3. Identité visuelle (reprendre la maquette)
 
-- Client (thème clair) : fond `#F6F4EF`, texte `#17211E`, accent vert `#16A34A`,
+- Client (thème clair) : fond `#F6F4EF`, texte `#17211E`, accent bleu `#2563EB`,
   surfaces blanches, bordures `#E6E1D6`.
 - Artisan (thème sombre) : fond `#121A18`, cartes `#1D2724`, accent orange `#F2A33A`.
 - Polices : Space Grotesk (titres), Inter (texte). Coins arrondis 14–18 px.
