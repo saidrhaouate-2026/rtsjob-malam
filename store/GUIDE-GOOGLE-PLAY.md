@@ -62,6 +62,8 @@ Play Console → **Créer une application**
   - **Fichiers audio** : Enregistrements vocaux (message vocal de la demande).
   - **Messages** : Autres contenus générés (descriptions, avis).
   - **Identifiants de l'appareil** : pour les notifications.
+  - **Infos et performances de l'appli** : Journaux de plantage, Diagnostics
+    (Firebase Crashlytics).
 - Partage avec des tiers : **Non** (Google Firebase est un sous-traitant, pas un partage).
 
 ## 4. Envoyer la version

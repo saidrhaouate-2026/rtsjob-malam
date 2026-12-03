@@ -23,6 +23,8 @@ plugins {
     id("org.jetbrains.kotlin.android") version "2.4.20" apply false
     // Lit android/app/google-services.json (configuration Firebase)
     id("com.google.gms.google-services") version "4.4.2" apply false
+    // Rapports d'erreurs (Firebase Crashlytics)
+    id("com.google.firebase.crashlytics") version "3.0.2" apply false
 }
 
 include(":app")

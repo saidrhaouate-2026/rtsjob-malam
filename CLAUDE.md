@@ -91,6 +91,15 @@ publicArtisans/{uid}   // carte des clients : écrit par une Cloud Function seul
 reviews/{requestId}_{fromUid}   // un avis par personne et par intervention
   requestId, fromUid, toUid, stars (1–5), comment, createdAt
 
+requests/{requestId}/tracking/artisan   // { lat, lng, updatedAt } pendant « En route »
+  // écrit par l'artisan choisi (écran ouvert, 15 s min.), lu par le client
+
+reports/{id}   // signalements : fromUid, targetUid, targetName, kind, reason, refId,
+               // comment, status (open/resolved), createdAt — lus par l'admin seulement
+
+blocks/{bloqueur}_{bloqué}   // blockerUid, blockedUid, blockedName, createdAt
+  // un artisan bloqué par un client ne peut plus lui faire d'offre
+
 admins/{uid}   // un document par administrateur, créé à la main dans la console
                // (jamais modifiable depuis l'application)
 ```
