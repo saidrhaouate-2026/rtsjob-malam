@@ -1134,4 +1134,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get termsAcceptButton => 'موافقة ومتابعة';
+
+  @override
+  String get relaunchRequest => 'إعادة نشر طلبي';
+
+  @override
+  String relaunchesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يمكنك إعادة النشر $count مرات',
+      one: 'يمكنك إعادة النشر مرة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noMoreRelaunch =>
+      'لا يمكن إعادة نشر هذا الطلب مرة أخرى. يمكنك نشر طلب جديد.';
+
+  @override
+  String get requestRelaunched =>
+      'تم إعادة نشر الطلب: تم إخبار الحرفيين القريبين.';
 }

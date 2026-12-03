@@ -269,6 +269,19 @@ service cloud.firestore {
             || (request.resource.data.voiceUrl is string
                 && request.resource.data.voiceUrl.matches('requests/' + requestId + '/.*')));
 
+      // Le client relance sa demande quand les 30 minutes sont passées
+      // (3 fois au plus) : nouvelle heure de départ, fixée par le serveur.
+      allow update: if signedIn()
+        && resource.data.clientId == request.auth.uid
+        && resource.data.status == 'open'
+        && request.time >= resource.data.createdAt + duration.value(30, 'm')
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['createdAt', 'relaunchCount'])
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.relaunchCount
+             == resource.data.get('relaunchCount', 0) + 1
+        && request.resource.data.relaunchCount <= 3;
+
       // Le client peut annuler tant que l'artisan n'est pas sur place.
       allow update: if signedIn()
         && resource.data.clientId == request.auth.uid

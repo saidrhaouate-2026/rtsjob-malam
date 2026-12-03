@@ -555,3 +555,21 @@ test('ancien compte : accepte les conditions (version supérieure seulement)', a
   await assertSucceeds(updateDoc(me, { termsVersion: 1, termsAcceptedAt: serverTimestamp() }));
   await assertFails(updateDoc(me, { termsVersion: 1, termsAcceptedAt: serverTimestamp() }));
 });
+
+// ---------------- Relance d'une demande ----------------
+test('relance : seulement après 30 minutes, 3 fois au plus, par le client', async () => {
+  await seed();
+  const r = doc(said(), 'requests/r1');
+  const relaunch = (n) => updateDoc(r, { createdAt: serverTimestamp(), relaunchCount: n });
+  await assertFails(relaunch(1)); // délai pas encore passé
+  const age = async (count) => env.withSecurityRulesDisabled(async (ctx) => {
+    await updateDoc(doc(ctx.firestore(), 'requests/r1'),
+      { createdAt: Timestamp.fromMillis(Date.now() - 31 * 60 * 1000), relaunchCount: count });
+  });
+  await age(0);
+  await assertFails(updateDoc(doc(other(), 'requests/r1'), { createdAt: serverTimestamp(), relaunchCount: 1 }));
+  await assertFails(relaunch(2));
+  await assertSucceeds(relaunch(1));
+  await age(3);
+  await assertFails(relaunch(4));
+});

@@ -411,6 +411,17 @@ class InMemoryRequestRepository implements RequestRepository {
     requests[requestId] = r.copyWith(status: RequestStatus.cancelled);
     _changes.add(null);
   }
+
+  @override
+  Future<void> relaunch(ServiceRequest request) async {
+    final r = requests[request.id];
+    if (r == null) return;
+    requests[request.id] = r.copyWith(
+      createdAt: _clock(),
+      relaunchCount: r.relaunchCount + 1,
+    );
+    _changes.add(null);
+  }
 }
 
 /// Fausse localisation : toujours Tanger (Malabata).

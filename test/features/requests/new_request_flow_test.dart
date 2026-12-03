@@ -151,6 +151,17 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Délai terminé'), findsOneWidget);
 
+    // Relance : 30 nouvelles minutes (3 fois au plus).
+    expect(find.text('Encore 3 relances possibles'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('relaunch-request')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(requests.requests.values.single.relaunchCount, 1);
+    expect(find.text('Offres possibles encore 30:00'), findsOneWidget);
+    now = now.add(const Duration(minutes: 31));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Encore 2 relances possibles'), findsOneWidget);
+
     // Retour à l'accueil : la dernière demande est affichée.
     await tester.tap(find.byType(BackButton));
     await pumpFrames(tester);

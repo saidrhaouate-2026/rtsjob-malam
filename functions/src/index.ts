@@ -218,6 +218,19 @@ export const onRequestUpdated = onDocumentUpdated(
     const before = event.data?.before.data();
     const after = event.data?.after.data();
     if (!before || !after) return;
+    const id0 = event.params.requestId;
+
+    // Demande relancée par le client : on repart de zéro (recherche élargie
+    // à refaire) et les artisans proches sont prévenus à nouveau.
+    if (
+      after.status === 'open' &&
+      (after.relaunchCount ?? 0) > (before.relaunchCount ?? 0)
+    ) {
+      await event.data?.after.ref.update({ widenedAt: FieldValue.delete() });
+      await notifyArtisansAround(id0, after, 0, RADIUS_KM);
+      return;
+    }
+
     const kind = statusEvent(before.status, after.status);
     if (!kind) return;
     const id = event.params.requestId;

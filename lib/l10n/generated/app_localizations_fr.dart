@@ -1155,4 +1155,26 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get termsAcceptButton => 'Accepter et continuer';
+
+  @override
+  String get relaunchRequest => 'Relancer ma demande';
+
+  @override
+  String relaunchesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Encore $count relances possibles',
+      one: 'Encore 1 relance possible',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noMoreRelaunch =>
+      'Plus de relance possible pour cette demande. Vous pouvez en publier une nouvelle.';
+
+  @override
+  String get requestRelaunched =>
+      'Demande relancée : les artisans proches sont prévenus.';
 }

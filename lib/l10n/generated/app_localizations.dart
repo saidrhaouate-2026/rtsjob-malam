@@ -2143,6 +2143,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Accepter et continuer'**
   String get termsAcceptButton;
+
+  /// No description provided for @relaunchRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relancer ma demande'**
+  String get relaunchRequest;
+
+  /// No description provided for @relaunchesLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Encore 1 relance possible} other{Encore {count} relances possibles}}'**
+  String relaunchesLeft(int count);
+
+  /// No description provided for @noMoreRelaunch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus de relance possible pour cette demande. Vous pouvez en publier une nouvelle.'**
+  String get noMoreRelaunch;
+
+  /// No description provided for @requestRelaunched.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande relancée : les artisans proches sont prévenus.'**
+  String get requestRelaunched;
 }
 
 class _AppLocalizationsDelegate

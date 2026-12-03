@@ -94,10 +94,14 @@ class ServiceRequest {
     this.doneAt,
     this.photos = const [],
     this.voicePath,
+    this.relaunchCount = 0,
   });
 
   /// Durée pendant laquelle les artisans peuvent faire une offre.
   static const openDuration = Duration(minutes: 30);
+
+  /// Nombre de relances possibles quand le délai est passé.
+  static const maxRelaunches = 3;
 
   final String id;
   final String clientId;
@@ -129,6 +133,15 @@ class ServiceRequest {
   /// Message vocal (chemin dans Firebase Storage, champ Firestore voiceUrl).
   final String? voicePath;
 
+  /// Nombre de fois où le client a relancé sa demande.
+  final int relaunchCount;
+
+  /// Délai passé sans choix d'offre : le client peut relancer ?
+  bool canRelaunch(DateTime now) =>
+      status == RequestStatus.open &&
+      isExpired(now) &&
+      relaunchCount < maxRelaunches;
+
   bool isExpired(DateTime now) => !now.isBefore(expiresAt);
 
   ServiceRequest copyWith({
@@ -139,6 +152,8 @@ class ServiceRequest {
     DateTime? doneAt,
     List<String>? photos,
     String? voicePath,
+    DateTime? createdAt,
+    int? relaunchCount,
   }) => ServiceRequest(
     id: id,
     clientId: clientId,
@@ -149,14 +164,17 @@ class ServiceRequest {
     when: when,
     clientPrice: clientPrice,
     status: status ?? this.status,
-    expiresAt: expiresAt,
-    createdAt: createdAt,
+    expiresAt: createdAt == null
+        ? expiresAt
+        : createdAt.add(ServiceRequest.openDuration),
+    createdAt: createdAt ?? this.createdAt,
     assignedArtisanId: assignedArtisanId ?? this.assignedArtisanId,
     acceptedOfferId: acceptedOfferId ?? this.acceptedOfferId,
     agreedPrice: agreedPrice ?? this.agreedPrice,
     doneAt: doneAt ?? this.doneAt,
     photos: photos ?? this.photos,
     voicePath: voicePath ?? this.voicePath,
+    relaunchCount: relaunchCount ?? this.relaunchCount,
   );
 
   /// Encore ouverte aux offres ?

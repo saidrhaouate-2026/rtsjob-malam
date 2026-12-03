@@ -58,6 +58,10 @@ abstract class RequestRepository {
 
   Future<void> cancel(String requestId);
 
+  /// Relance une demande dont le délai est passé : 30 nouvelles minutes et
+  /// nouvelle notification aux artisans proches.
+  Future<void> relaunch(ServiceRequest request);
+
   /// Après un refus d'envoi : règles des demandes publiées ? heure du
   /// téléphone correcte ?
   Future<String> diagnoseCreateFailure(String clientId);
@@ -291,6 +295,13 @@ class FirestoreRequestRepository implements RequestRepository {
   Future<void> cancel(String requestId) =>
       _requests.doc(requestId).update({'status': RequestStatus.cancelled.id});
 
+  @override
+  Future<void> relaunch(ServiceRequest request) =>
+      _requests.doc(request.id).update({
+        'createdAt': FieldValue.serverTimestamp(),
+        'relaunchCount': request.relaunchCount + 1,
+      });
+
   /// Convertit récursivement les DateTime en Timestamp Firestore.
   static Object? _convert(Object? v) => switch (v) {
     DateTime d => Timestamp.fromDate(d),
@@ -334,6 +345,7 @@ class FirestoreRequestRepository implements RequestRepository {
           if (p is String) p,
       ],
       voicePath: d['voiceUrl'] as String?,
+      relaunchCount: (d['relaunchCount'] as num?)?.toInt() ?? 0,
       // Pendant l'écriture, createdAt est encore vide : on prend « maintenant ».
       createdAt: _date(d['createdAt']) ?? _clock.now(),
       expiresAt: (_date(d['createdAt']) ?? _clock.now()).add(

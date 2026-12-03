@@ -75,6 +75,17 @@ class _RequestStatusScreenState extends ConsumerState<RequestStatusScreen> {
     }
   }
 
+  Future<void> _relaunch(ServiceRequest request) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(requestRepositoryProvider).relaunch(request);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.requestRelaunched)));
+    } catch (e) {
+      showErrorSnackBar(messenger, l10n.saveError, e);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -95,7 +106,12 @@ class _RequestStatusScreenState extends ConsumerState<RequestStatusScreen> {
         error: (_, _) => Center(child: Text(l10n.requestNotFound)),
         data: (request) => request == null
             ? Center(child: Text(l10n.requestNotFound))
-            : _Body(request: request, now: now, onCancel: _cancel),
+            : _Body(
+                request: request,
+                now: now,
+                onCancel: _cancel,
+                onRelaunch: () => _relaunch(request),
+              ),
       ),
     );
   }
@@ -106,11 +122,13 @@ class _Body extends StatelessWidget {
     required this.request,
     required this.now,
     required this.onCancel,
+    required this.onRelaunch,
   });
 
   final ServiceRequest request;
   final DateTime now;
   final VoidCallback onCancel;
+  final VoidCallback onRelaunch;
 
   @override
   Widget build(BuildContext context) {
@@ -178,6 +196,30 @@ class _Body extends StatelessWidget {
                         color: colors.onSurfaceVariant,
                       ),
                     ),
+                    const SizedBox(height: 12),
+                    if (request.canRelaunch(now)) ...[
+                      FilledButton.icon(
+                        key: const Key('relaunch-request'),
+                        onPressed: onRelaunch,
+                        icon: const Icon(Icons.refresh),
+                        label: Text(l10n.relaunchRequest),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        l10n.relaunchesLeft(
+                          ServiceRequest.maxRelaunches - request.relaunchCount,
+                        ),
+                        style: text.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ] else
+                      Text(
+                        l10n.noMoreRelaunch,
+                        style: text.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
                   ],
                 ],
               ),

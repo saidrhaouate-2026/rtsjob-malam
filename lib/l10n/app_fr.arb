@@ -562,5 +562,16 @@
   "termsRequired": "Vous devez accepter les conditions pour continuer.",
   "termsTitle": "Conditions d'utilisation",
   "termsIntro": "Pour continuer à utiliser Mâlem, merci de lire et d'accepter nos Conditions d'utilisation et notre Politique de confidentialité.",
-  "termsAcceptButton": "Accepter et continuer"
+  "termsAcceptButton": "Accepter et continuer",
+  "relaunchRequest": "Relancer ma demande",
+  "relaunchesLeft": "{count, plural, =1{Encore 1 relance possible} other{Encore {count} relances possibles}}",
+  "noMoreRelaunch": "Plus de relance possible pour cette demande. Vous pouvez en publier une nouvelle.",
+  "requestRelaunched": "Demande relancée : les artisans proches sont prévenus.",
+  "@relaunchesLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
