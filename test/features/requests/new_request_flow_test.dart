@@ -13,6 +13,8 @@ import 'package:malem/features/requests/presentation/request_providers.dart';
 import 'package:malem/features/trades/domain/trade.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../menu_helper.dart';
+
 late InMemoryRequestRepository requests;
 late FakeLocationService location;
 late FakeMediaCapture capture;
@@ -375,7 +377,7 @@ void main() {
     tester,
   ) async {
     await pumpSignedInClient(tester);
-    await tapVisible(tester, find.byKey(const Key('open-history')));
+    await openMenuItem(tester, 'open-history');
     expect(find.byKey(const Key('history-empty')), findsOneWidget);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();

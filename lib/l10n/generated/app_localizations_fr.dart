@@ -1355,4 +1355,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String inviteMessageArtisan(String link) {
     return 'Tu es artisan ? Avec Mâlem, tu reçois des demandes de clients près de chez toi et tu proposes ton prix. Inscris-toi ici : $link';
   }
+
+  @override
+  String get homeTitle => 'Accueil';
+
+  @override
+  String get modeClient => 'Mode client';
+
+  @override
+  String get modeArtisan => 'Mode artisan';
 }

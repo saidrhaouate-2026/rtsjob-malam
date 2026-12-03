@@ -1329,4 +1329,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String inviteMessageArtisan(String link) {
     return 'واش نتا حرفي؟ مع معلّم كتوصل بطلبات الزبناء القريبين منك وكتقترح الثمن ديالك. سجّل من هنا: $link';
   }
+
+  @override
+  String get homeTitle => 'الرئيسية';
+
+  @override
+  String get modeClient => 'وضع الزبون';
+
+  @override
+  String get modeArtisan => 'وضع الحرفي';
 }

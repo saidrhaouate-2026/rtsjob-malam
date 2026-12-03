@@ -2461,6 +2461,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Tu es artisan ? Avec Mâlem, tu reçois des demandes de clients près de chez toi et tu proposes ton prix. Inscris-toi ici : {link}'**
   String inviteMessageArtisan(String link);
+
+  /// No description provided for @homeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accueil'**
+  String get homeTitle;
+
+  /// No description provided for @modeClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode client'**
+  String get modeClient;
+
+  /// No description provided for @modeArtisan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode artisan'**
+  String get modeArtisan;
 }
 
 class _AppLocalizationsDelegate

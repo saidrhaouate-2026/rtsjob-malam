@@ -13,6 +13,8 @@ import 'package:malem/features/requests/presentation/request_providers.dart';
 import 'package:malem/features/trades/domain/trade.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../menu_helper.dart';
+
 late InMemoryArtisanRepository artisans;
 late InMemoryRequestRepository requests;
 late InMemoryOfferRepository offers;
@@ -286,7 +288,7 @@ void main() {
     expect(find.byKey(const Key('request-proche')), findsNothing);
 
     // « Mes interventions » : la mission y figure.
-    await tap(tester, find.byKey(const Key('open-history')));
+    await openMenuItem(tester, 'open-history');
     expect(find.text('Mes interventions'), findsOneWidget);
     expect(find.byKey(const Key('history-proche')), findsOneWidget);
   });

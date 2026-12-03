@@ -12,6 +12,8 @@ import 'package:malem/features/requests/presentation/request_providers.dart';
 import 'package:malem/features/trades/domain/trade.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../menu_helper.dart';
+
 late InMemoryArtisanRepository artisans;
 
 Future<void> pumpAs(WidgetTester tester, String uid) async {
@@ -76,7 +78,7 @@ void main() {
     tester,
   ) async {
     await pumpAs(tester, 'boss');
-    await tap(tester, find.byKey(const Key('open-profile')));
+    await openMenuItem(tester, 'open-profile');
     await tap(tester, find.byKey(const Key('open-admin')));
     expect(find.text('Administration'), findsOneWidget);
     expect(find.byKey(const Key('admin-artisan-haitam')), findsOneWidget);
@@ -107,7 +109,7 @@ void main() {
 
   testWidgets('non-admin : pas de bouton « Mode admin »', (tester) async {
     await pumpAs(tester, 'haitam');
-    await tap(tester, find.byKey(const Key('open-profile')));
+    await openMenuItem(tester, 'open-profile');
     expect(find.byKey(const Key('open-admin')), findsNothing);
   });
 }

@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/router/app_router.dart';
-import '../../../../core/settings/app_settings.dart';
 import '../../../profile/domain/app_user.dart';
 import '../../../profile/presentation/profile_providers.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -13,6 +12,7 @@ import '../../../requests/domain/service_request.dart';
 import '../../../requests/presentation/request_providers.dart';
 import '../../../requests/presentation/request_widgets.dart';
 import '../../../invite/presentation/invite.dart';
+import '../../../navigation/presentation/app_drawer.dart';
 import '../../../trades/domain/trade.dart';
 import '../../../trades/domain/trade_search.dart';
 
@@ -30,35 +30,11 @@ class ClientHomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const MenuButton(),
         title: Text(l10n.appName),
-        actions: [
-          const LanguageButton(),
-          // Un artisan peut aussi être client : il passe d'un mode à l'autre.
-          if (user?.role == UserRole.artisan)
-            IconButton(
-              key: const Key('switch-to-artisan'),
-              tooltip: l10n.switchToArtisan,
-              icon: const Icon(Icons.swap_horiz),
-              onPressed: () {
-                ref.read(appModeProvider.notifier).set(AppMode.artisan);
-                context.go(AppRoutes.artisanRequests);
-              },
-            ),
-          IconButton(
-            key: const Key('open-history'),
-            tooltip: l10n.myRequestsTitle,
-            icon: const Icon(Icons.history),
-            onPressed: () => context.push(AppRoutes.clientHistory),
-          ),
-          IconButton(
-            key: const Key('open-profile'),
-            tooltip: l10n.myProfile,
-            icon: const Icon(Icons.person_outline),
-            onPressed: () => context.push(AppRoutes.profile),
-          ),
-          const SizedBox(width: 4),
-        ],
+        actions: const [LanguageButton(), SizedBox(width: 4)],
       ),
+      drawer: const AppDrawer(),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [

@@ -14,6 +14,8 @@ import 'package:malem/features/reviews/domain/review.dart';
 import 'package:malem/features/trades/domain/trade.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../menu_helper.dart';
+
 Future<void> settle(WidgetTester tester) async {
   for (var i = 0; i < 10; i++) {
     await tester.pump(const Duration(milliseconds: 100));
@@ -112,7 +114,7 @@ void main() {
         ),
       );
       await settle(tester);
-      await tap(tester, find.byKey(const Key('open-profile')));
+      await openMenuItem(tester, 'open-profile');
 
       expect(find.text('Profil et gains'), findsWidgets);
       expect(find.text('Youssef'), findsOneWidget);

@@ -10,6 +10,8 @@ import 'package:malem/features/profile/presentation/profile_providers.dart';
 import 'package:malem/features/trades/domain/trade.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'menu_helper.dart';
+
 late FakeAuthRepository auth;
 late InMemoryUserRepository users;
 late InMemoryArtisanRepository artisans;
@@ -213,7 +215,7 @@ void main() {
     );
 
     // Un artisan peut passer en mode client.
-    await tester.tap(find.byKey(const Key('switch-to-client')));
+    await openMenuItem(tester, 'switch-to-client');
     await tester.pumpAndSettle();
     expect(find.text('De quoi avez-vous besoin ?'), findsOneWidget);
   });
@@ -224,7 +226,7 @@ void main() {
     await fillProfile(tester);
     await tapSave(tester);
 
-    await tester.tap(find.byKey(const Key('open-profile')));
+    await openMenuItem(tester, 'open-profile');
     await tester.pumpAndSettle();
     expect(find.text('Mon profil'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('last-name-field')), 'B.');
@@ -232,7 +234,7 @@ void main() {
     expect(users.userFor(auth.currentUid!)!.name, 'Sara B.');
 
     // Thème « Sombre » puis « Clair ».
-    await tester.tap(find.byKey(const Key('open-profile')));
+    await openMenuItem(tester, 'open-profile');
     await tester.pumpAndSettle();
     final dark = find.text('Sombre');
     await tester.scrollUntilVisible(
@@ -306,7 +308,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Profil : changer de ville, ajouter puis supprimer la photo.
-    await tester.tap(find.byKey(const Key('open-profile')));
+    await openMenuItem(tester, 'open-profile');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('change-photo')));
     await tester.pumpAndSettle();
@@ -341,7 +343,7 @@ void main() {
     await tapSave(tester);
     final uid = auth.currentUid!;
 
-    await tester.tap(find.byKey(const Key('open-profile')));
+    await openMenuItem(tester, 'open-profile');
     await tester.pumpAndSettle();
     final editInfo = find.byKey(const Key('edit-my-info'));
     await tester.scrollUntilVisible(
@@ -370,7 +372,7 @@ void main() {
     await tapSave(tester);
     final uid = auth.currentUid!;
 
-    await tester.tap(find.byKey(const Key('open-profile')));
+    await openMenuItem(tester, 'open-profile');
     await tester.pumpAndSettle();
     final delete = find.byKey(const Key('delete-account'));
     await tester.scrollUntilVisible(
@@ -546,5 +548,36 @@ void main() {
     expect(find.text('Bonjour Sara'), findsOneWidget);
     expect(find.byKey(const Key('client-only-notice')), findsOneWidget);
     expect(find.byKey(const Key('switch-to-artisan')), findsNothing);
+  });
+
+  testWidgets('menu ☰ : profil en haut, options, déconnexion', (tester) async {
+    await pumpApp(tester);
+    await signIn(tester);
+    await fillProfile(tester);
+    await tapSave(tester);
+
+    await tester.tap(find.byKey(const Key('open-menu')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('app-drawer')), findsOneWidget);
+    expect(find.text('Sara Bennani'), findsWidgets);
+    expect(find.text('Mode client'), findsOneWidget);
+    expect(find.byKey(const Key('open-history')), findsOneWidget);
+    expect(find.byKey(const Key('menu-map')), findsOneWidget);
+    // Compte client : pas de passage en mode artisan.
+    expect(find.byKey(const Key('switch-to-artisan')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('open-history')));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Mes demandes'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    await openMenuItem(tester, 'menu-sign-out');
+    await tester.pumpAndSettle();
+    expect(find.text('Client'), findsOneWidget); // écran d'accueil
   });
 }

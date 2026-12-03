@@ -6,11 +6,11 @@ import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../invite/presentation/invite.dart';
+import '../../../navigation/presentation/app_drawer.dart';
 import '../../../moderation/domain/moderation.dart';
 import '../../../moderation/presentation/moderation_widgets.dart';
 
 import '../../../../core/router/app_router.dart';
-import '../../../../core/settings/app_settings.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../../../../shared/widgets/error_snackbar.dart';
@@ -141,33 +141,11 @@ class _ArtisanRequestsScreenState extends ConsumerState<ArtisanRequestsScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const MenuButton(),
         title: Text(l10n.nearbyRequests),
-        actions: [
-          const LanguageButton(),
-          IconButton(
-            key: const Key('switch-to-client'),
-            tooltip: l10n.switchToClient,
-            icon: const Icon(Icons.swap_horiz),
-            onPressed: () {
-              ref.read(appModeProvider.notifier).set(AppMode.client);
-              context.go(AppRoutes.clientHome);
-            },
-          ),
-          IconButton(
-            key: const Key('open-history'),
-            tooltip: l10n.myJobsTitle,
-            icon: const Icon(Icons.history),
-            onPressed: () => context.push(AppRoutes.artisanHistory),
-          ),
-          IconButton(
-            key: const Key('open-profile'),
-            tooltip: l10n.profileEarningsTitle,
-            icon: const Icon(Icons.person_outline),
-            onPressed: () => context.push(AppRoutes.artisanProfile),
-          ),
-          const SizedBox(width: 4),
-        ],
+        actions: const [LanguageButton(), SizedBox(width: 4)],
       ),
+      drawer: const AppDrawer(),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: [

@@ -671,5 +671,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "homeTitle": "Accueil",
+  "modeClient": "Mode client",
+  "modeArtisan": "Mode artisan"
 }
