@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../invite/presentation/invite.dart';
 import '../../../moderation/domain/moderation.dart';
 import '../../../moderation/presentation/moderation_widgets.dart';
 
@@ -264,6 +265,8 @@ class _ArtisanRequestsScreenState extends ConsumerState<ArtisanRequestsScreen> {
               _RequestCard(request: request, km: km, now: now),
               const SizedBox(height: 12),
             ],
+          const SizedBox(height: 16),
+          const InviteCard(artisan: true),
         ],
       ),
     );

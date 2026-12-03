@@ -2425,6 +2425,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{minutes, plural, =0{mis à jour à l\'instant} =1{mis à jour il y a 1 min} other{mis à jour il y a {minutes} min}}'**
   String positionUpdated(int minutes);
+
+  /// No description provided for @inviteTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inviter des amis'**
+  String get inviteTitle;
+
+  /// No description provided for @inviteClientHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partagez Mâlem par WhatsApp ou SMS'**
+  String get inviteClientHint;
+
+  /// No description provided for @inviteArtisanHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Invitez d\'autres artisans à rejoindre Mâlem'**
+  String get inviteArtisanHint;
+
+  /// No description provided for @inviteSubject.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mâlem : le bon artisan, au bon prix'**
+  String get inviteSubject;
+
+  /// No description provided for @inviteMessageClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je t\'invite à essayer Mâlem : tu publies ton besoin (plombier, électricien, peintre…), les artisans proches te proposent leur prix et tu choisis. Télécharge l\'application ici : {link}'**
+  String inviteMessageClient(String link);
+
+  /// No description provided for @inviteMessageArtisan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu es artisan ? Avec Mâlem, tu reçois des demandes de clients près de chez toi et tu proposes ton prix. Inscris-toi ici : {link}'**
+  String inviteMessageArtisan(String link);
 }
 
 class _AppLocalizationsDelegate

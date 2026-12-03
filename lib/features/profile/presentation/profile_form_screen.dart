@@ -21,6 +21,7 @@ import '../../../shared/widgets/error_snackbar.dart';
 import '../../tracking/presentation/tracking_widgets.dart' show openExternal;
 import '../../auth/presentation/password_screens.dart';
 import 'terms_widgets.dart';
+import '../../invite/presentation/invite.dart';
 
 /// Politique de confidentialité (hébergée sur Firebase Hosting).
 final privacyPolicyUri = Uri.parse(
@@ -553,6 +554,16 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
                     },
                   ),
                   const SizedBox(height: 4),
+                  TextButton.icon(
+                    key: const Key('invite-friends'),
+                    icon: const Icon(Icons.person_add_alt_1),
+                    label: Text(l10n.inviteTitle),
+                    onPressed: () => shareInvite(
+                      context,
+                      ref,
+                      artisan: _role == UserRole.artisan,
+                    ),
+                  ),
                   TextButton.icon(
                     key: const Key('open-blocked'),
                     icon: const Icon(Icons.block),

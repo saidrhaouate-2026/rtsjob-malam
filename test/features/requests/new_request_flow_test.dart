@@ -7,6 +7,7 @@ import 'package:malem/features/profile/domain/app_user.dart';
 import 'package:malem/features/profile/presentation/profile_providers.dart';
 import 'package:malem/features/requests/data/location_service.dart';
 import 'package:malem/features/requests/domain/service_request.dart';
+import 'package:malem/features/invite/presentation/invite.dart';
 import 'package:malem/features/media/presentation/media_providers.dart';
 import 'package:malem/features/requests/presentation/request_providers.dart';
 import 'package:malem/features/trades/domain/trade.dart';
@@ -19,7 +20,10 @@ late InMemoryMediaStorage storage;
 late DateTime now;
 
 /// Démarre l'application avec un client déjà inscrit (Sara).
-Future<void> pumpSignedInClient(WidgetTester tester) async {
+Future<void> pumpSignedInClient(
+  WidgetTester tester, {
+  List<dynamic> extra = const [],
+}) async {
   // Écran très haut : tout le formulaire est visible sans défiler.
   tester.view.physicalSize = const Size(1080, 7200);
   tester.view.devicePixelRatio = 2.75;
@@ -50,6 +54,7 @@ Future<void> pumpSignedInClient(WidgetTester tester) async {
         clockProvider.overrideWithValue(() => now),
         mediaCaptureProvider.overrideWithValue(capture),
         mediaStorageProvider.overrideWithValue(storage),
+        ...extra,
       ],
       child: const MalemApp(),
     ),
@@ -400,5 +405,20 @@ void main() {
     await tester.tap(find.byKey(Key('history-$id')));
     await pumpFrames(tester);
     expect(find.text('Votre demande'), findsOneWidget);
+  });
+
+  testWidgets('inviter des amis : message prêt avec le lien', (tester) async {
+    String? shared;
+    await pumpSignedInClient(
+      tester,
+      extra: [
+        inviteSharerProvider.overrideWithValue((text, subject) async {
+          shared = text;
+        }),
+      ],
+    );
+    await tapVisible(tester, find.byKey(const Key('invite-card')));
+    expect(shared, contains('https://malam-a1f50.web.app/telecharger'));
+    expect(shared, contains('Mâlem'));
   });
 }

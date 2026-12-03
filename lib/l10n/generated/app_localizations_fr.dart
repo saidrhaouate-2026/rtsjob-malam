@@ -1332,4 +1332,27 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get inviteTitle => 'Inviter des amis';
+
+  @override
+  String get inviteClientHint => 'Partagez Mâlem par WhatsApp ou SMS';
+
+  @override
+  String get inviteArtisanHint =>
+      'Invitez d\'autres artisans à rejoindre Mâlem';
+
+  @override
+  String get inviteSubject => 'Mâlem : le bon artisan, au bon prix';
+
+  @override
+  String inviteMessageClient(String link) {
+    return 'Je t\'invite à essayer Mâlem : tu publies ton besoin (plombier, électricien, peintre…), les artisans proches te proposent leur prix et tu choisis. Télécharge l\'application ici : $link';
+  }
+
+  @override
+  String inviteMessageArtisan(String link) {
+    return 'Tu es artisan ? Avec Mâlem, tu reçois des demandes de clients près de chez toi et tu proposes ton prix. Inscris-toi ici : $link';
+  }
 }

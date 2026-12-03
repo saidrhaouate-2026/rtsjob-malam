@@ -12,6 +12,7 @@ import '../../../../shared/widgets/language_sheet.dart';
 import '../../../requests/domain/service_request.dart';
 import '../../../requests/presentation/request_providers.dart';
 import '../../../requests/presentation/request_widgets.dart';
+import '../../../invite/presentation/invite.dart';
 import '../../../trades/domain/trade.dart';
 import '../../../trades/domain/trade_search.dart';
 
@@ -125,6 +126,8 @@ class ClientHomeScreen extends ConsumerWidget {
             icon: const Icon(Icons.map_outlined),
             label: Text(l10n.mapOpen),
           ),
+          const SizedBox(height: 12),
+          InviteCard(artisan: user?.role == UserRole.artisan),
           const SizedBox(height: 24),
           Row(
             children: [

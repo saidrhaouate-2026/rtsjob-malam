@@ -1307,4 +1307,26 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get inviteTitle => 'ادعُ أصدقاءك';
+
+  @override
+  String get inviteClientHint => 'شارك معلّم عبر واتساب أو SMS';
+
+  @override
+  String get inviteArtisanHint => 'ادعُ حرفيين آخرين للانضمام إلى معلّم';
+
+  @override
+  String get inviteSubject => 'معلّم: الحرفي المناسب بالثمن المناسب';
+
+  @override
+  String inviteMessageClient(String link) {
+    return 'أدعوك لتجربة معلّم: تنشر حاجتك (سباك، كهربائي، صباغ…)، يقترح عليك الحرفيون القريبون أثمنتهم وتختار. حمّل التطبيق من هنا: $link';
+  }
+
+  @override
+  String inviteMessageArtisan(String link) {
+    return 'واش نتا حرفي؟ مع معلّم كتوصل بطلبات الزبناء القريبين منك وكتقترح الثمن ديالك. سجّل من هنا: $link';
+  }
 }

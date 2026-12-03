@@ -651,5 +651,25 @@
         "type": "int"
       }
     }
+  },
+  "inviteTitle": "Inviter des amis",
+  "inviteClientHint": "Partagez Mâlem par WhatsApp ou SMS",
+  "inviteArtisanHint": "Invitez d'autres artisans à rejoindre Mâlem",
+  "inviteSubject": "Mâlem : le bon artisan, au bon prix",
+  "inviteMessageClient": "Je t'invite à essayer Mâlem : tu publies ton besoin (plombier, électricien, peintre…), les artisans proches te proposent leur prix et tu choisis. Télécharge l'application ici : {link}",
+  "inviteMessageArtisan": "Tu es artisan ? Avec Mâlem, tu reçois des demandes de clients près de chez toi et tu proposes ton prix. Inscris-toi ici : {link}",
+  "@inviteMessageClient": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "@inviteMessageArtisan": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
   }
 }
