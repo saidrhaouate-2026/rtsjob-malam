@@ -1364,4 +1364,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get modeArtisan => 'Mode artisan';
+
+  @override
+  String get continueWithGoogle => 'Continuer avec Google';
+
+  @override
+  String get googleHint =>
+      'Avec le compte Gmail de votre téléphone : sans code SMS ni mot de passe.';
+
+  @override
+  String get orWithPhone => 'ou avec votre numéro';
+
+  @override
+  String get phoneForCallsLabel => 'Votre numéro de mobile';
+
+  @override
+  String get phoneForCallsHelp =>
+      'Il sert au client et à l\'artisan pour s\'appeler. Il ne pourra plus être changé ensuite.';
 }

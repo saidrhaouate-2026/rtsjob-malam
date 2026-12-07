@@ -2479,6 +2479,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Mode artisan'**
   String get modeArtisan;
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer avec Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @googleHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec le compte Gmail de votre téléphone : sans code SMS ni mot de passe.'**
+  String get googleHint;
+
+  /// No description provided for @orWithPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'ou avec votre numéro'**
+  String get orWithPhone;
+
+  /// No description provided for @phoneForCallsLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre numéro de mobile'**
+  String get phoneForCallsLabel;
+
+  /// No description provided for @phoneForCallsHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il sert au client et à l\'artisan pour s\'appeler. Il ne pourra plus être changé ensuite.'**
+  String get phoneForCallsHelp;
 }
 
 class _AppLocalizationsDelegate

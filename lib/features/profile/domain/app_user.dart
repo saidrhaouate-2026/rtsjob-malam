@@ -10,7 +10,7 @@ enum UserRole {
 /// Version des Conditions d'utilisation et de la Politique de confidentialité.
 /// À augmenter quand les textes changent : chacun devra les accepter à nouveau.
 abstract final class Terms {
-  static const version = 1;
+  static const version = 2;
   static final conditionsUri = Uri.parse(
     'https://malam-a1f50.web.app/conditions',
   );

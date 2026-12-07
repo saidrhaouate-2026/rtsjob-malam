@@ -75,10 +75,13 @@ class FakeAuthRepository implements AuthRepository {
   Future<void> signOut() async {
     _uid = null;
     _phone = null;
+    _google = false;
     _controller.add(null);
   }
 
-  bool get _hasPassword => _phone == null
+  bool get _hasPassword => _google
+      ? true
+      : _phone == null
       ? _uid != null && signedInHasPassword
       : passwords.containsKey(_phone);
 
@@ -97,6 +100,24 @@ class FakeAuthRepository implements AuthRepository {
     }
     _phone = phoneE164;
     _uid = 'uid-$phoneE164';
+    _controller.add(_uid);
+  }
+
+  /// Compte Google connecté (pas de numéro vérifié, pas de mot de passe).
+  bool _google = false;
+
+  /// Les tests peuvent simuler une fenêtre Google fermée.
+  bool googleCancels = false;
+
+  @override
+  bool get usesGoogle => _google;
+
+  @override
+  Future<void> signInWithGoogle() async {
+    if (googleCancels) throw const AuthException(AuthFailure.cancelled);
+    _google = true;
+    _phone = null;
+    _uid = 'uid-google';
     _controller.add(_uid);
   }
 

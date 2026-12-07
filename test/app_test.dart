@@ -580,4 +580,62 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Client'), findsOneWidget); // écran d'accueil
   });
+
+  testWidgets('Continuer avec Google : numéro saisi, pas de mot de passe', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await openPhone(tester, start: 'artisan');
+    await tester.tap(find.byKey(const Key('google-sign-in')));
+    await tester.pumpAndSettle();
+    expect(find.text('Votre profil'), findsOneWidget);
+    // Pas de mot de passe Mâlem, mais un numéro à saisir.
+    expect(find.byKey(const Key('password-field')), findsNothing);
+    expect(find.byKey(const Key('profile-phone-field')), findsOneWidget);
+
+    await fillProfile(tester);
+    await tester.ensureVisible(find.byKey(const Key('trade-plomberie')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('trade-plomberie')));
+    await tester.pumpAndSettle();
+    // Numéro manquant : refusé.
+    await tapSave(tester);
+    expect(users.userFor('uid-google'), isNull);
+
+    final phone = find.byKey(const Key('profile-phone-field'));
+    await tester.ensureVisible(phone);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(of: phone, matching: find.byType(EditableText)),
+      '07 12 34 56 78',
+    );
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await tapSave(tester);
+
+    final saved = users.userFor('uid-google')!;
+    expect(saved.role, UserRole.artisan);
+    expect(saved.phone, '+212712345678');
+    expect(saved.termsVersion, Terms.version);
+  });
+
+  testWidgets('Continuer avec Google aussi depuis « Se connecter »', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await openPhone(tester, start: 'sign-in');
+    auth.googleCancels = true;
+    await tester.tap(find.byKey(const Key('google-sign-in')));
+    await tester.pumpAndSettle();
+    // Fenêtre Google fermée : aucun message d'erreur, on reste ici.
+    expect(find.byKey(const Key('google-error')), findsNothing);
+    expect(auth.currentUid, isNull);
+
+    auth.googleCancels = false;
+    await tester.tap(find.byKey(const Key('google-sign-in')));
+    await tester.pumpAndSettle();
+    // Nouveau compte sans rôle : choix client / artisan.
+    expect(auth.currentUid, 'uid-google');
+    expect(find.byKey(const Key('google-sign-in')), findsNothing);
+  });
 }

@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+
+import '../../../core/config/google_config.dart';
 
 /// Erreurs d'inscription, traduites en messages clairs à l'écran.
 enum AuthFailure {
@@ -12,6 +15,9 @@ enum AuthFailure {
   wrongPassword,
   weakPassword,
   requiresRecentLogin,
+
+  /// L'utilisateur a fermé la fenêtre Google : pas de message d'erreur.
+  cancelled,
   unknown,
 }
 
@@ -78,6 +84,13 @@ abstract class AuthRepository {
 
   /// Crée ou change le mot de passe du compte connecté.
   Future<void> setPassword(String password);
+
+  /// Connexion avec le compte Google (Gmail) du téléphone, sans SMS.
+  Future<void> signInWithGoogle();
+
+  /// true si le compte connecté utilise Google (pas de mot de passe Mâlem,
+  /// numéro de téléphone saisi dans le profil).
+  bool get usesGoogle;
 }
 
 class FirebaseAuthRepository implements AuthRepository {
@@ -141,13 +154,55 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> signOut() => _auth.signOut();
+  Future<void> signOut() async {
+    // Au prochain « Continuer avec Google », Android redemande le compte.
+    if (_googleReady) await GoogleSignIn.instance.signOut();
+    await _auth.signOut();
+  }
 
   static bool _hasPassword(User? u) =>
       u?.providerData.any((p) => p.providerId == 'password') ?? false;
 
+  static bool _isGoogle(User? u) =>
+      u?.providerData.any((p) => p.providerId == 'google.com') ?? false;
+
   @override
-  Stream<bool> hasPasswordChanges() => _auth.userChanges().map(_hasPassword);
+  bool get usesGoogle => _isGoogle(_auth.currentUser);
+
+  /// Un compte Google n'a pas besoin de mot de passe Mâlem.
+  @override
+  Stream<bool> hasPasswordChanges() =>
+      _auth.userChanges().map((u) => _hasPassword(u) || _isGoogle(u));
+
+  bool _googleReady = false;
+
+  @override
+  Future<void> signInWithGoogle() async {
+    final google = GoogleSignIn.instance;
+    try {
+      if (!_googleReady) {
+        await google.initialize(serverClientId: GoogleConfig.webClientId);
+        _googleReady = true;
+      }
+      // Fenêtre Android « Choisir un compte » (comptes Gmail du téléphone).
+      final account = await google.authenticate();
+      final idToken = account.authentication.idToken;
+      if (idToken == null) {
+        throw const AuthException(AuthFailure.unknown, 'google: no idToken');
+      }
+      await _auth.signInWithCredential(
+        GoogleAuthProvider.credential(idToken: idToken),
+      );
+    } on GoogleSignInException catch (e) {
+      final cancelled = e.code == GoogleSignInExceptionCode.canceled;
+      throw AuthException(
+        cancelled ? AuthFailure.cancelled : AuthFailure.unknown,
+        'google ${e.code.name}: ${e.description}',
+      );
+    } on FirebaseAuthException catch (e) {
+      throw _map(e);
+    }
+  }
 
   @override
   Future<void> signInWithPassword(String phoneE164, String password) async {

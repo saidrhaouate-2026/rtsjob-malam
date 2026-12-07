@@ -1338,4 +1338,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get modeArtisan => 'وضع الحرفي';
+
+  @override
+  String get continueWithGoogle => 'المتابعة بحساب Google';
+
+  @override
+  String get googleHint =>
+      'بحساب Gmail الموجود في هاتفك: بدون رمز SMS ولا كلمة مرور.';
+
+  @override
+  String get orWithPhone => 'أو برقم هاتفك';
+
+  @override
+  String get phoneForCallsLabel => 'رقم هاتفك المحمول';
+
+  @override
+  String get phoneForCallsHelp =>
+      'يستعمله الزبون والحرفي للاتصال ببعضهما. لا يمكن تغييره بعد ذلك.';
 }

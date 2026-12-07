@@ -60,6 +60,28 @@ test('le téléphone doit être celui vérifié par SMS', async () => {
   await assertFails(setDoc(doc(said(), 'users/said'), { ...profile('client'), phone: '+212699999999' }));
 });
 
+// Compte Google : pas de numéro vérifié dans le jeton, numéro saisi à la main.
+const googleUser = () => env.authenticatedContext('g', {
+  email: 'ahmed@gmail.com', firebase: { sign_in_provider: 'google.com' },
+}).firestore();
+const passwordOnly = () => env.authenticatedContext('p', {
+  email: 'x@exemple.ma', firebase: { sign_in_provider: 'password' },
+}).firestore();
+
+test('compte Google : profil avec un numéro mobile marocain saisi', async () => {
+  await assertSucceeds(setDoc(doc(googleUser(), 'users/g'),
+    { ...profile('client'), phone: '+212712345678', termsVersion: 2 }));
+});
+
+test('compte Google : numéro invalide ou fixe refusé', async () => {
+  await assertFails(setDoc(doc(googleUser(), 'users/g'), { ...profile('client'), phone: '0612' }));
+  await assertFails(setDoc(doc(googleUser(), 'users/g'), { ...profile('client'), phone: '+212539123456' }));
+});
+
+test('compte e-mail sans Google ni SMS : profil refusé', async () => {
+  await assertFails(setDoc(doc(passwordOnly(), 'users/p'), { ...profile('client'), phone: '+212612345678' }));
+});
+
 test('on ne lit pas le profil des autres', async () => {
   await setDoc(doc(said(), 'users/said'), profile('client'));
   await assertFails(getDoc(doc(other(), 'users/said')));

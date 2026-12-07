@@ -15,6 +15,7 @@ import '../domain/phone_number.dart';
 import 'auth_error_detail.dart';
 import 'auth_error_text.dart';
 import 'auth_providers.dart';
+import 'google_button.dart';
 
 /// Inscription / connexion : saisie du numéro de mobile.
 class PhoneScreen extends ConsumerStatefulWidget {
@@ -122,7 +123,14 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                 ),
               ),
             ],
-            const SizedBox(height: 36),
+            // « Mot de passe oublié » passe forcément par le numéro (SMS).
+            if (!ref.watch(passwordResetProvider)) ...[
+              const SizedBox(height: 28),
+              const GoogleSignInButton(),
+              const SizedBox(height: 20),
+              OrDivider(label: l10n.orWithPhone),
+            ],
+            const SizedBox(height: 28),
             Text(l10n.phoneTitle, style: text.titleLarge),
             const SizedBox(height: 6),
             Text(

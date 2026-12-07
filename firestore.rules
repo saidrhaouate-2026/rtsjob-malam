@@ -127,6 +127,13 @@ service cloud.firestore {
     }
 
     // Fiche artisan de la personne connectée.
+    // Numéro vérifié par SMS, ou (compte Google) numéro saisi à l'inscription.
+    function myPhone() {
+      return request.auth.token.get('phone_number', null) != null
+        ? request.auth.token.phone_number
+        : get(/databases/$(database)/documents/users/$(request.auth.uid)).data.phone;
+    }
+
     function myArtisan() {
       return get(/databases/$(database)/documents/artisans/$(request.auth.uid)).data;
     }
@@ -157,8 +164,13 @@ service cloud.firestore {
         && request.resource.data.get('city', 'Tanger') in cityIds()
         && validPhoto(request.resource.data, uid)
         && validNameParts(request.resource.data)
-        // Le téléphone enregistré doit être celui vérifié par SMS.
-        && request.resource.data.phone == request.auth.token.phone_number
+        // Le téléphone enregistré doit être celui vérifié par SMS ; avec un
+        // compte Google (sans SMS), un numéro mobile marocain valide.
+        && (request.auth.token.get('phone_number', null) != null
+            ? request.resource.data.phone == request.auth.token.phone_number
+            : (request.auth.token.firebase.sign_in_provider == 'google.com'
+               && request.resource.data.phone is string
+               && request.resource.data.phone.matches('^[+]212[67][0-9]{8}$')))
         && request.resource.data.createdAt == request.time;
 
       // Modification : uniquement nom, quartier, photo, jeton de notification
@@ -434,7 +446,7 @@ service cloud.firestore {
             // sa note, son expérience ou sa position).
             && o.artisanRatingSum == myArtisan().get('ratingSum', 0)
             && o.artisanRatingCount == myArtisan().ratingCount
-            && o.artisanPhone == request.auth.token.phone_number
+            && o.artisanPhone == myPhone()
             && o.artisanJobs == myArtisan().jobsCount
             && o.artisanVerified == myArtisan().verified.cin
             && o.artisanLocation == myArtisan().get('location', null)
@@ -519,7 +531,7 @@ service cloud.firestore {
           && docId == 'client'
           && req().clientId == request.auth.uid
           && request.resource.data.keys().hasOnly(['phone'])
-          && request.resource.data.phone == request.auth.token.phone_number
+          && request.resource.data.phone == myPhone()
           && getAfter(/databases/$(database)/documents/requests/$(requestId)).data.status == 'assigned';
 
         allow update, delete: if false;

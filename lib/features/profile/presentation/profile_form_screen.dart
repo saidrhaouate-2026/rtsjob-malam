@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,6 +46,9 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
   final _lastName = TextEditingController();
   final _password = TextEditingController();
   final _passwordConfirm = TextEditingController();
+
+  /// Numéro saisi à la main (compte Google : pas de numéro vérifié par SMS).
+  final _phoneInput = TextEditingController();
   bool _termsAccepted = false;
   bool _showTermsError = false;
   final _district = TextEditingController();
@@ -150,6 +154,7 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
     _lastName.dispose();
     _password.dispose();
     _passwordConfirm.dispose();
+    _phoneInput.dispose();
     _district.dispose();
     super.dispose();
   }
@@ -157,6 +162,10 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
   UserRole get _role => widget.isCreate
       ? (ref.read(pendingRoleProvider) ?? UserRole.client)
       : (ref.read(currentUserProvider).value?.role ?? UserRole.client);
+
+  /// Inscription avec Google : le numéro est saisi, pas de mot de passe.
+  bool get _google =>
+      widget.isCreate && ref.read(authRepositoryProvider).usesGoogle;
 
   Future<void> _submit() async {
     final l10n = AppLocalizations.of(context);
@@ -177,7 +186,10 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
         final auth = ref.read(authRepositoryProvider);
         // Le mot de passe d'abord : les prochaines connexions se feront
         // avec le numéro et ce mot de passe, sans SMS.
-        await auth.setPassword(_password.text);
+        if (!_google) await auth.setPassword(_password.text);
+        final phone = _google
+            ? MoroccanPhone.normalize(_phoneInput.text)!
+            : auth.currentPhone ?? '';
         await repo.createProfile(
           AppUser(
             uid: auth.currentUid!,
@@ -185,7 +197,7 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
             name: ProfileValidation.fullName(_firstName.text, _lastName.text),
             firstName: _firstName.text.trim(),
             lastName: _lastName.text.trim(),
-            phone: auth.currentPhone ?? '',
+            phone: phone,
             city: _city,
             district: _district.text.trim(),
           ),
@@ -228,7 +240,9 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
         final auth = ref.read(authRepositoryProvider);
         detail = await repo.diagnoseWriteFailure(
           auth.currentUid ?? '',
-          phoneSent: auth.currentPhone ?? '(vide)',
+          phoneSent: _google
+              ? '${MoroccanPhone.normalize(_phoneInput.text)} (Google)'
+              : auth.currentPhone ?? '(vide)',
         );
       }
       showErrorSnackBar(messenger, l10n.saveError, e, detail: detail);
@@ -246,6 +260,7 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
         ? ref.watch(authRepositoryProvider).currentPhone
         : ref.watch(currentUserProvider).value?.phone;
     final showTrades = _isArtisan;
+    final google = _google;
     final lang = Localizations.localeOf(context).languageCode;
     final me = widget.isCreate ? null : ref.watch(currentUserProvider).value;
 
@@ -369,18 +384,59 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
                       : l10n.districtInvalid,
                 ),
                 const SizedBox(height: 14),
-                Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: TextFormField(
-                    initialValue: phone == null
-                        ? ''
-                        : MoroccanPhone.format(phone),
-                    enabled: false,
-                    decoration: InputDecoration(
-                      labelText: l10n.phoneReadOnlyLabel,
+                if (google)
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: TextFormField(
+                      key: const Key('profile-phone-field'),
+                      controller: _phoneInput,
+                      keyboardType: TextInputType.phone,
+                      autofillHints: const [
+                        AutofillHints.telephoneNumberNational,
+                      ],
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(RegExp(r'[0-9 +]')),
+                        LengthLimitingTextInputFormatter(17),
+                      ],
+                      validator: (v) => MoroccanPhone.normalize(v ?? '') == null
+                          ? l10n.errorInvalidPhone
+                          : null,
+                      decoration: InputDecoration(
+                        labelText: l10n.phoneForCallsLabel,
+                        hintText: l10n.phoneHint,
+                        helperText: l10n.phoneForCallsHelp,
+                        helperMaxLines: 3,
+                        errorMaxLines: 2,
+                        prefixIcon: Padding(
+                          padding: const EdgeInsetsDirectional.only(
+                            start: 16,
+                            end: 8,
+                          ),
+                          child: Text(
+                            MoroccanPhone.countryCode,
+                            style: text.titleMedium,
+                          ),
+                        ),
+                        prefixIconConstraints: const BoxConstraints(
+                          minWidth: 0,
+                          minHeight: 0,
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: TextFormField(
+                      initialValue: phone == null
+                          ? ''
+                          : MoroccanPhone.format(phone),
+                      enabled: false,
+                      decoration: InputDecoration(
+                        labelText: l10n.phoneReadOnlyLabel,
+                      ),
                     ),
                   ),
-                ),
                 if (showTrades) ...[
                   const SizedBox(height: 24),
                   Text(
@@ -435,7 +491,7 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
                     ),
                   ],
                 ],
-                if (widget.isCreate) ...[
+                if (widget.isCreate && !google) ...[
                   const SizedBox(height: 24),
                   Text(l10n.passwordLabel, style: text.titleMedium),
                   const SizedBox(height: 4),
@@ -460,6 +516,8 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
                     validator: (v) =>
                         v == _password.text ? null : l10n.passwordMismatch,
                   ),
+                ],
+                if (widget.isCreate) ...[
                   const SizedBox(height: 16),
                   TermsCheckbox(
                     value: _termsAccepted,
@@ -570,12 +628,13 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
                     label: Text(l10n.blockedUsersTitle),
                     onPressed: () => context.push(AppRoutes.blockedUsers),
                   ),
-                  TextButton.icon(
-                    key: const Key('change-password'),
-                    icon: const Icon(Icons.lock_outline),
-                    label: Text(l10n.changePassword),
-                    onPressed: () => context.push(AppRoutes.changePassword),
-                  ),
+                  if (!ref.watch(authRepositoryProvider).usesGoogle)
+                    TextButton.icon(
+                      key: const Key('change-password'),
+                      icon: const Icon(Icons.lock_outline),
+                      label: Text(l10n.changePassword),
+                      onPressed: () => context.push(AppRoutes.changePassword),
+                    ),
                   TextButton.icon(
                     key: const Key('privacy-policy'),
                     icon: const Icon(Icons.privacy_tip_outlined),

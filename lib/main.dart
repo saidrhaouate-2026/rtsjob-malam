@@ -29,8 +29,8 @@ Future<void> main() async {
   // dès le démarrage, pour que l'envoi du code soit évalué correctement.
   if (!BuildFlags.testAuth) {
     FirebaseAuth.instance.initializeRecaptchaConfig().catchError(
-          (Object e, StackTrace s) => crashlytics.recordError(e, s),
-        );
+      (Object e, StackTrace s) => crashlytics.recordError(e, s),
+    );
   }
   if (BuildFlags.testAuth) {
     await FirebaseAuth.instance.setSettings(

@@ -13,6 +13,7 @@ import '../domain/phone_number.dart';
 import 'auth_error_detail.dart';
 import 'auth_error_text.dart';
 import 'auth_providers.dart';
+import 'google_button.dart';
 
 /// Champ mot de passe avec le bouton « afficher / masquer ».
 class PasswordField extends StatefulWidget {
@@ -151,6 +152,10 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
                     color: colors.onSurfaceVariant,
                   ),
                 ),
+                const SizedBox(height: 20),
+                const GoogleSignInButton(),
+                const SizedBox(height: 20),
+                OrDivider(label: l10n.orWithPhone),
                 const SizedBox(height: 20),
                 Directionality(
                   textDirection: TextDirection.ltr,

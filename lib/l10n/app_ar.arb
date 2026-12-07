@@ -396,5 +396,10 @@
   "inviteMessageArtisan": "واش نتا حرفي؟ مع معلّم كتوصل بطلبات الزبناء القريبين منك وكتقترح الثمن ديالك. سجّل من هنا: {link}",
   "homeTitle": "الرئيسية",
   "modeClient": "وضع الزبون",
-  "modeArtisan": "وضع الحرفي"
+  "modeArtisan": "وضع الحرفي",
+  "continueWithGoogle": "المتابعة بحساب Google",
+  "googleHint": "بحساب Gmail الموجود في هاتفك: بدون رمز SMS ولا كلمة مرور.",
+  "orWithPhone": "أو برقم هاتفك",
+  "phoneForCallsLabel": "رقم هاتفك المحمول",
+  "phoneForCallsHelp": "يستعمله الزبون والحرفي للاتصال ببعضهما. لا يمكن تغييره بعد ذلك."
 }
