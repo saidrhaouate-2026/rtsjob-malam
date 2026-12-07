@@ -113,7 +113,7 @@ jobs:
         run: |
           printf '%s' "$KEY" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          (cd firestore-tests && node enable-email-auth.mjs)
+          (cd firestore-tests && node enable-email-auth.mjs && node diagnose-sms.mjs)
           rm -f "$RUNNER_TEMP/sa.json"
 
       - name: Publier les Cloud Functions
