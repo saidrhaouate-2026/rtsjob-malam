@@ -1389,10 +1389,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get typePriceTitle => 'Votre prix (main-d\'œuvre)';
 
   @override
-  String get methodPhone => 'A. Avec votre numéro de téléphone';
+  String get methodPhone => 'Numéro de téléphone';
 
   @override
-  String get methodGoogle => 'B. Avec votre compte Google (Gmail)';
+  String get methodGoogle => 'Adresse e-mail';
 
   @override
   String get orWord => 'ou';

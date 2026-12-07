@@ -404,7 +404,7 @@
   "phoneForCallsHelp": "يستعمله الزبون والحرفي للاتصال ببعضهما. لا يمكن تغييره بعد ذلك.",
   "typePrice": "أدخل ثمني",
   "typePriceTitle": "ثمنك (اليد العاملة)",
-  "methodPhone": "أ. برقم هاتفك",
-  "methodGoogle": "ب. بحساب Google (Gmail)",
+  "methodPhone": "رقم الهاتف",
+  "methodGoogle": "البريد الإلكتروني",
   "orWord": "أو"
 }

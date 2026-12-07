@@ -2525,13 +2525,13 @@ abstract class AppLocalizations {
   /// No description provided for @methodPhone.
   ///
   /// In fr, this message translates to:
-  /// **'A. Avec votre numéro de téléphone'**
+  /// **'Numéro de téléphone'**
   String get methodPhone;
 
   /// No description provided for @methodGoogle.
   ///
   /// In fr, this message translates to:
-  /// **'B. Avec votre compte Google (Gmail)'**
+  /// **'Adresse e-mail'**
   String get methodGoogle;
 
   /// No description provided for @orWord.

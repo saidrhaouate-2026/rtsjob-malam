@@ -1363,10 +1363,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get typePriceTitle => 'ثمنك (اليد العاملة)';
 
   @override
-  String get methodPhone => 'أ. برقم هاتفك';
+  String get methodPhone => 'رقم الهاتف';
 
   @override
-  String get methodGoogle => 'ب. بحساب Google (Gmail)';
+  String get methodGoogle => 'البريد الإلكتروني';
 
   @override
   String get orWord => 'أو';

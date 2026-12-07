@@ -682,7 +682,7 @@
   "phoneForCallsHelp": "Il sert au client et à l'artisan pour s'appeler. Il ne pourra plus être changé ensuite.",
   "typePrice": "Saisir mon prix",
   "typePriceTitle": "Votre prix (main-d'œuvre)",
-  "methodPhone": "A. Avec votre numéro de téléphone",
-  "methodGoogle": "B. Avec votre compte Google (Gmail)",
+  "methodPhone": "Numéro de téléphone",
+  "methodGoogle": "Adresse e-mail",
   "orWord": "ou"
 }

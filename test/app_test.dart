@@ -128,9 +128,9 @@ void main() {
     expect(find.text('Client'), findsOneWidget);
     expect(find.text('Artisan'), findsOneWidget);
     await openPhone(tester, start: 'artisan');
-    // Deux méthodes : A. numéro de téléphone, B. Google.
-    expect(find.text('A. Avec votre numéro de téléphone'), findsOneWidget);
-    expect(find.text('B. Avec votre compte Google (Gmail)'), findsOneWidget);
+    // Deux méthodes : numéro de téléphone, puis adresse e-mail (Google).
+    expect(find.text('Numéro de téléphone'), findsOneWidget);
+    expect(find.text('Adresse e-mail'), findsOneWidget);
     expect(find.text('Inscription artisan'), findsOneWidget);
   });
 
