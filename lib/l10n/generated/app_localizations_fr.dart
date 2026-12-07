@@ -1381,4 +1381,19 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get phoneForCallsHelp =>
       'Il sert au client et à l\'artisan pour s\'appeler. Il ne pourra plus être changé ensuite.';
+
+  @override
+  String get typePrice => 'Saisir mon prix';
+
+  @override
+  String get typePriceTitle => 'Votre prix (main-d\'œuvre)';
+
+  @override
+  String get methodPhone => 'A. Avec votre numéro de téléphone';
+
+  @override
+  String get methodGoogle => 'B. Avec votre compte Google (Gmail)';
+
+  @override
+  String get orWord => 'ou';
 }

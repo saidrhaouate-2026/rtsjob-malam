@@ -1355,4 +1355,19 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get phoneForCallsHelp =>
       'يستعمله الزبون والحرفي للاتصال ببعضهما. لا يمكن تغييره بعد ذلك.';
+
+  @override
+  String get typePrice => 'أدخل ثمني';
+
+  @override
+  String get typePriceTitle => 'ثمنك (اليد العاملة)';
+
+  @override
+  String get methodPhone => 'أ. برقم هاتفك';
+
+  @override
+  String get methodGoogle => 'ب. بحساب Google (Gmail)';
+
+  @override
+  String get orWord => 'أو';
 }

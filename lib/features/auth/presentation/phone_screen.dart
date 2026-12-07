@@ -55,6 +55,7 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
     final text = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
     final auth = ref.watch(phoneAuthControllerProvider);
+    final reset = ref.watch(passwordResetProvider);
 
     final errorText = _showInvalid
         ? l10n.phoneInvalid
@@ -123,15 +124,11 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                 ),
               ),
             ],
-            // « Mot de passe oublié » passe forcément par le numéro (SMS).
-            if (!ref.watch(passwordResetProvider)) ...[
-              const SizedBox(height: 28),
-              const GoogleSignInButton(),
-              const SizedBox(height: 20),
-              OrDivider(label: l10n.orWithPhone),
-            ],
-            const SizedBox(height: 28),
-            Text(l10n.phoneTitle, style: text.titleLarge),
+            const SizedBox(height: 32),
+            Text(
+              reset ? l10n.phoneTitle : l10n.methodPhone,
+              style: text.titleLarge,
+            ),
             const SizedBox(height: 6),
             Text(
               l10n.phoneSubtitle,
@@ -191,6 +188,16 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                     )
                   : Text(l10n.sendCode),
             ),
+            // Deuxième méthode : Google. « Mot de passe oublié » passe
+            // forcément par le numéro (SMS).
+            if (!reset) ...[
+              const SizedBox(height: 28),
+              OrDivider(label: l10n.orWord),
+              const SizedBox(height: 20),
+              Text(l10n.methodGoogle, style: text.titleLarge),
+              const SizedBox(height: 12),
+              const GoogleSignInButton(),
+            ],
           ],
         ),
       ),

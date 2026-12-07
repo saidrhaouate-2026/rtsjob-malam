@@ -238,6 +238,31 @@ void main() {
     expect(find.text('Offre retirée'), findsWidgets);
   });
 
+  testWidgets('prix saisi au clavier : 1 000 DH, montant invalide refusé', (
+    tester,
+  ) async {
+    await pumpArtisan(tester);
+    await tap(tester, find.byKey(const Key('online-switch')));
+    await tap(tester, find.byKey(const Key('accept-price-proche')));
+
+    await tap(tester, find.byKey(const Key('price-edit')));
+    await tester.enterText(find.byKey(const Key('price-input')), '5');
+    await tap(tester, find.byKey(const Key('price-input-ok')));
+    expect(find.text('Entrez un prix entre 10 et 100 000 DH.'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('price-input')), '1200');
+    await tap(tester, find.byKey(const Key('price-input-ok')));
+    expect(
+      tester.widget<Text>(find.byKey(const Key('price-value'))).data,
+      '1200 DH',
+    );
+    await tap(tester, find.byKey(const Key('send-offer')));
+    expect(
+      offers.offers[InMemoryOfferRepository.key('proche', 'youssef')]!.price,
+      1200,
+    );
+  });
+
   testWidgets('sans prix client : départ à 150 DH et raccourcis', (
     tester,
   ) async {

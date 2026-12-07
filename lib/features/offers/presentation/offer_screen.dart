@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -104,6 +105,15 @@ class _OfferScreenState extends ConsumerState<OfferScreen> {
     }
   }
 
+  /// Prix tapé au clavier (ex. 1 000 DH), entre 10 et 100 000 DH.
+  Future<void> _typePrice(int current) async {
+    final value = await showDialog<int>(
+      context: context,
+      builder: (_) => _PriceDialog(initial: current),
+    );
+    if (value != null && mounted) setState(() => _price = value);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -197,11 +207,21 @@ class _OfferScreenState extends ConsumerState<OfferScreen> {
                       : null,
                 ),
                 Expanded(
-                  child: Text(
-                    l10n.priceInDirhams(price),
-                    key: const Key('price-value'),
-                    textAlign: TextAlign.center,
-                    style: text.displaySmall?.copyWith(color: colors.primary),
+                  // Toucher le prix permet aussi de le saisir au clavier.
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () => _typePrice(price),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Text(
+                        l10n.priceInDirhams(price),
+                        key: const Key('price-value'),
+                        textAlign: TextAlign.center,
+                        style: text.displaySmall?.copyWith(
+                          color: colors.primary,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
                 _RoundButton(
@@ -215,7 +235,15 @@ class _OfferScreenState extends ConsumerState<OfferScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            Center(
+              child: TextButton.icon(
+                key: const Key('price-edit'),
+                icon: const Icon(Icons.edit_outlined, size: 18),
+                label: Text(l10n.typePrice),
+                onPressed: () => _typePrice(price),
+              ),
+            ),
+            const SizedBox(height: 4),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -317,6 +345,75 @@ class _RoundButton extends StatelessWidget {
         icon: Icon(icon),
         onPressed: onPressed,
       ),
+    );
+  }
+}
+
+/// Fenêtre « Saisir mon prix » (clavier numérique).
+class _PriceDialog extends StatefulWidget {
+  const _PriceDialog({required this.initial});
+
+  final int initial;
+
+  @override
+  State<_PriceDialog> createState() => _PriceDialogState();
+}
+
+class _PriceDialogState extends State<_PriceDialog> {
+  late final _controller = TextEditingController(text: '${widget.initial}');
+  final _formKey = GlobalKey<FormState>();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (_formKey.currentState!.validate()) {
+      Navigator.pop(context, int.parse(_controller.text));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.typePriceTitle),
+      content: Form(
+        key: _formKey,
+        child: TextFormField(
+          key: const Key('price-input'),
+          controller: _controller,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          inputFormatters: [
+            FilteringTextInputFormatter.digitsOnly,
+            LengthLimitingTextInputFormatter(6),
+          ],
+          decoration: const InputDecoration(suffixText: 'DH'),
+          validator: (v) {
+            final n = int.tryParse(v ?? '');
+            return n == null ||
+                    n < OfferRules.minPrice ||
+                    n > OfferRules.maxPrice
+                ? l10n.priceInvalid
+                : null;
+          },
+          onFieldSubmitted: (_) => _submit(),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+        ),
+        FilledButton(
+          key: const Key('price-input-ok'),
+          onPressed: _submit,
+          child: Text(MaterialLocalizations.of(context).okButtonLabel),
+        ),
+      ],
     );
   }
 }

@@ -128,7 +128,9 @@ void main() {
     expect(find.text('Client'), findsOneWidget);
     expect(find.text('Artisan'), findsOneWidget);
     await openPhone(tester, start: 'artisan');
-    expect(find.text('Votre numéro de téléphone'), findsOneWidget);
+    // Deux méthodes : A. numéro de téléphone, B. Google.
+    expect(find.text('A. Avec votre numéro de téléphone'), findsOneWidget);
+    expect(find.text('B. Avec votre compte Google (Gmail)'), findsOneWidget);
     expect(find.text('Inscription artisan'), findsOneWidget);
   });
 
@@ -563,6 +565,13 @@ void main() {
     expect(find.text('Mode client'), findsOneWidget);
     expect(find.byKey(const Key('open-history')), findsOneWidget);
     expect(find.byKey(const Key('menu-map')), findsOneWidget);
+    // Étoiles sous le numéro (pas encore d'avis).
+    expect(find.text("Pas encore d'avis"), findsOneWidget);
+    // Ordre : mon profil en premier.
+    expect(
+      tester.getTopLeft(find.byKey(const Key('open-profile'))).dy,
+      lessThan(tester.getTopLeft(find.byKey(const Key('open-history'))).dy),
+    );
     // Compte client : pas de passage en mode artisan.
     expect(find.byKey(const Key('switch-to-artisan')), findsNothing);
 
@@ -586,6 +595,8 @@ void main() {
   ) async {
     await pumpApp(tester);
     await openPhone(tester, start: 'artisan');
+    await tester.ensureVisible(find.byKey(const Key('google-sign-in')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('google-sign-in')));
     await tester.pumpAndSettle();
     expect(find.text('Votre profil'), findsOneWidget);
@@ -637,5 +648,18 @@ void main() {
     // Nouveau compte sans rôle : choix client / artisan.
     expect(auth.currentUid, 'uid-google');
     expect(find.byKey(const Key('google-sign-in')), findsNothing);
+  });
+
+  testWidgets('supprimer son compte depuis le menu ☰', (tester) async {
+    await pumpApp(tester);
+    await signIn(tester);
+    await fillProfile(tester);
+    await tapSave(tester);
+    await openMenuItem(tester, 'menu-delete-account');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm-delete-account')));
+    await tester.pumpAndSettle();
+    expect(auth.currentUid, isNull);
+    expect(find.text('Client'), findsOneWidget); // écran d'accueil
   });
 }

@@ -679,5 +679,10 @@
   "googleHint": "Avec le compte Gmail de votre téléphone : sans code SMS ni mot de passe.",
   "orWithPhone": "ou avec votre numéro",
   "phoneForCallsLabel": "Votre numéro de mobile",
-  "phoneForCallsHelp": "Il sert au client et à l'artisan pour s'appeler. Il ne pourra plus être changé ensuite."
+  "phoneForCallsHelp": "Il sert au client et à l'artisan pour s'appeler. Il ne pourra plus être changé ensuite.",
+  "typePrice": "Saisir mon prix",
+  "typePriceTitle": "Votre prix (main-d'œuvre)",
+  "methodPhone": "A. Avec votre numéro de téléphone",
+  "methodGoogle": "B. Avec votre compte Google (Gmail)",
+  "orWord": "ou"
 }

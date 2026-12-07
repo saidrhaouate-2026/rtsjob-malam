@@ -22,6 +22,7 @@ import '../../../shared/widgets/error_snackbar.dart';
 import '../../tracking/presentation/tracking_widgets.dart' show openExternal;
 import '../../auth/presentation/password_screens.dart';
 import 'terms_widgets.dart';
+import 'delete_account.dart';
 import '../../invite/presentation/invite.dart';
 
 /// Politique de confidentialité (hébergée sur Firebase Hosting).
@@ -74,42 +75,7 @@ class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
 
   bool get _isArtisan => _role == UserRole.artisan;
 
-  Future<void> _deleteAccount() async {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.deleteAccountTitle),
-        content: Text(l10n.deleteAccountBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel),
-          ),
-          FilledButton(
-            key: const Key('confirm-delete-account'),
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(ctx).colorScheme.error,
-            ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.deleteAccountConfirm),
-          ),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    final uid = ref.read(authRepositoryProvider).currentUid;
-    if (uid == null) return;
-    try {
-      await ref.read(userRepositoryProvider).requestDeletion(uid);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.deleteAccountDone)));
-      ref.read(phoneAuthControllerProvider.notifier).reset();
-      await ref.read(authRepositoryProvider).signOut();
-    } catch (e) {
-      showErrorSnackBar(messenger, l10n.saveError, e);
-    }
-  }
+  Future<void> _deleteAccount() => confirmAndDeleteAccount(context, ref);
 
   Future<void> _changePhoto({required bool remove}) async {
     final l10n = AppLocalizations.of(context);

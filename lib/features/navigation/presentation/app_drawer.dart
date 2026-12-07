@@ -12,7 +12,12 @@ import '../../auth/presentation/auth_providers.dart';
 import '../../invite/presentation/invite.dart';
 import '../../media/presentation/user_avatar.dart';
 import '../../profile/domain/app_user.dart';
+import '../../profile/presentation/delete_account.dart';
 import '../../profile/presentation/profile_providers.dart';
+import '../../requests/presentation/request_providers.dart';
+
+import 'package:intl/intl.dart' show NumberFormat;
+
 import '../../tracking/presentation/tracking_widgets.dart' show openExternal;
 
 /// Bouton ☰ qui ouvre le menu latéral.
@@ -94,6 +99,8 @@ class AppDrawer extends ConsumerWidget {
                           ),
                         ),
                       ),
+                    const SizedBox(height: 4),
+                    const _MyRating(),
                     const SizedBox(height: 8),
                     Chip(
                       avatar: Icon(
@@ -115,16 +122,10 @@ class AppDrawer extends ConsumerWidget {
             // ---------- Options du mode ----------
             if (artisanMode) ...[
               item(
-                'menu-home',
-                Icons.inbox_outlined,
-                l10n.nearbyRequests,
-                () => Navigator.pop(context),
-              ),
-              item(
-                'open-history',
-                Icons.history,
-                l10n.myJobsTitle,
-                () => go(AppRoutes.artisanHistory),
+                'open-my-profile',
+                Icons.person_outline,
+                l10n.myProfile,
+                () => go(AppRoutes.profile),
               ),
               item(
                 'open-profile',
@@ -133,17 +134,23 @@ class AppDrawer extends ConsumerWidget {
                 () => go(AppRoutes.artisanProfile),
               ),
               item(
-                'open-my-profile',
-                Icons.person_outline,
-                l10n.myProfile,
-                () => go(AppRoutes.profile),
+                'open-history',
+                Icons.history,
+                l10n.myJobsTitle,
+                () => go(AppRoutes.artisanHistory),
+              ),
+              item(
+                'menu-home',
+                Icons.inbox_outlined,
+                l10n.nearbyRequests,
+                () => Navigator.pop(context),
               ),
             ] else ...[
               item(
-                'menu-home',
-                Icons.home_outlined,
-                l10n.homeTitle,
-                () => Navigator.pop(context),
+                'open-profile',
+                Icons.person_outline,
+                l10n.myProfile,
+                () => go(AppRoutes.profile),
               ),
               item(
                 'open-history',
@@ -152,16 +159,16 @@ class AppDrawer extends ConsumerWidget {
                 () => go(AppRoutes.clientHistory),
               ),
               item(
+                'menu-home',
+                Icons.home_outlined,
+                l10n.homeTitle,
+                () => Navigator.pop(context),
+              ),
+              item(
                 'menu-map',
                 Icons.map_outlined,
                 l10n.mapTitle,
                 () => go(AppRoutes.clientMap),
-              ),
-              item(
-                'open-profile',
-                Icons.person_outline,
-                l10n.myProfile,
-                () => go(AppRoutes.profile),
               ),
             ],
             item('menu-invite', Icons.person_add_alt_1, l10n.inviteTitle, () {
@@ -228,6 +235,14 @@ class AppDrawer extends ConsumerWidget {
               },
             ),
             const Divider(),
+            item(
+              'menu-delete-account',
+              Icons.delete_forever_outlined,
+              l10n.deleteAccount,
+              // La confirmation s'affiche par-dessus le menu, encore ouvert.
+              () => confirmAndDeleteAccount(context, ref),
+              color: colors.error,
+            ),
             item('menu-sign-out', Icons.logout, l10n.signOut, () async {
               Navigator.pop(context);
               final uid = ref.read(authRepositoryProvider).currentUid;
@@ -249,6 +264,53 @@ class AppDrawer extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Note moyenne reçue (étoiles) sous le numéro de téléphone.
+class _MyRating extends ConsumerWidget {
+  const _MyRating();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+    final reviews = ref.watch(receivedReviewsProvider).value ?? const [];
+    if (reviews.isEmpty) {
+      return Text(
+        l10n.noRatingYet,
+        key: const Key('menu-rating'),
+        style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+      );
+    }
+    final avg = reviews.fold<int>(0, (s, r) => s + r.stars) / reviews.length;
+    final locale = Localizations.localeOf(context).toString();
+    return Row(
+      key: const Key('menu-rating'),
+      children: [
+        for (var i = 1; i <= 5; i++)
+          Icon(
+            avg >= i - 0.25
+                ? Icons.star_rounded
+                : avg >= i - 0.75
+                ? Icons.star_half_rounded
+                : Icons.star_border_rounded,
+            size: 18,
+            color: const Color(0xFFF2A33A),
+          ),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            l10n.ratingValue(
+              NumberFormat('0.0', locale).format(avg),
+              reviews.length,
+            ),
+            style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+          ),
+        ),
+      ],
     );
   }
 }

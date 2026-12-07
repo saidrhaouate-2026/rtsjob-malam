@@ -2509,6 +2509,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Il sert au client et à l\'artisan pour s\'appeler. Il ne pourra plus être changé ensuite.'**
   String get phoneForCallsHelp;
+
+  /// No description provided for @typePrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisir mon prix'**
+  String get typePrice;
+
+  /// No description provided for @typePriceTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre prix (main-d\'œuvre)'**
+  String get typePriceTitle;
+
+  /// No description provided for @methodPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'A. Avec votre numéro de téléphone'**
+  String get methodPhone;
+
+  /// No description provided for @methodGoogle.
+  ///
+  /// In fr, this message translates to:
+  /// **'B. Avec votre compte Google (Gmail)'**
+  String get methodGoogle;
+
+  /// No description provided for @orWord.
+  ///
+  /// In fr, this message translates to:
+  /// **'ou'**
+  String get orWord;
 }
 
 class _AppLocalizationsDelegate
