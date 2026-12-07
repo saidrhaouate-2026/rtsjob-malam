@@ -9,7 +9,14 @@ const client = await new GoogleAuth({
   scopes: ['https://www.googleapis.com/auth/cloud-platform'],
 }).getClient();
 const headers = { 'x-goog-user-project': PROJECT };
-const note = (msg) => console.log(`::notice title=Diagnostic SMS::${msg}`);
+// GitHub n'affiche que 10 notices par étape : tout est regroupé à la fin.
+const lines = [];
+const note = (msg) => lines.push(msg);
+process.on('exit', () => {
+  for (let i = 0; i < lines.length; i += 4) {
+    console.log(`::notice title=Diagnostic SMS::${lines.slice(i, i + 4).join(' || ')}`);
+  }
+});
 const get = async (url) => {
   try {
     return (await client.request({ url, headers })).data;
@@ -28,7 +35,7 @@ if (config) {
   const r = config.recaptchaConfig ?? {};
   note(`Mode téléphone : ${r.phoneEnforcementState} ; e-mail : ${r.emailPasswordEnforcementState}`);
   note(`Seuils SMS : ${JSON.stringify(r.tollFraudManagedRules ?? [])} ; règles : ${JSON.stringify(r.managedRules ?? [])}`);
-  note(`Clés reCAPTCHA liées : ${(r.recaptchaKeys ?? []).map((k) => k.type).join(', ')}`);
+  note(`Clés reCAPTCHA liées : ${(r.recaptchaKeys ?? []).map((k) => `${k.type}=${k.key?.split('/').pop()?.slice(0, 6)}`).join(', ')}`);
 }
 
 const keys = await get(
@@ -38,17 +45,21 @@ for (const k of keys?.keys ?? []) {
   const a = k.androidSettings;
   if (!a) continue;
   note(
-    `Clé Android « ${k.displayName} » : tous paquets=${a.allowAllPackageNames ?? false}, ` +
+    `Clé Android « ${k.displayName} » (${k.name.split('/').pop().slice(0, 6)}) : tous paquets=${a.allowAllPackageNames ?? false}, ` +
       `paquets=${JSON.stringify(a.allowedPackageNames ?? [])}, ` +
       `hors Play=${a.supportNonGoogleAppStoreDistribution ?? false}`,
   );
   const m = await get(`https://recaptchaenterprise.googleapis.com/v1/${k.name}/metrics`);
-  for (const s of m?.scoreMetrics?.slice(-7) ?? []) {
-    note(`Notes ${s.startTime?.slice(0, 10)} : ${JSON.stringify(s.overallMetrics?.scoreBuckets ?? {})}`);
-  }
-  for (const c of m?.challengeMetrics?.slice(-3) ?? []) {
-    note(`Vérifications ${c.startTime?.slice(0, 10)} : ${JSON.stringify(c)}`);
-  }
+  // Seuls les jours avec des évaluations, et seulement les notes non nulles.
+  const days = (m?.scoreMetrics ?? [])
+    .map((s, i) => {
+      const b = Object.entries(s.overallMetrics?.scoreBuckets ?? {})
+        .filter(([, n]) => Number(n) > 0)
+        .map(([score, n]) => `${score / 100}:${n}`);
+      return b.length ? `j${i} ${b.join(' ')}` : null;
+    })
+    .filter(Boolean);
+  note(`Notes reçues : ${days.join(' ; ') || 'aucune'}`);
 }
 
 const apps = await get(
