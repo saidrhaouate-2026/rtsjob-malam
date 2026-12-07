@@ -25,6 +25,13 @@ Future<void> main() async {
     crashlytics.recordError(error, stack, fatal: true);
     return true;
   };
+  // Protection anti-fraude des SMS (reCAPTCHA) : on charge sa configuration
+  // dès le démarrage, pour que l'envoi du code soit évalué correctement.
+  if (!BuildFlags.testAuth) {
+    FirebaseAuth.instance.initializeRecaptchaConfig().catchError(
+          (Object e, StackTrace s) => crashlytics.recordError(e, s),
+        );
+  }
   if (BuildFlags.testAuth) {
     await FirebaseAuth.instance.setSettings(
       appVerificationDisabledForTesting: true,
