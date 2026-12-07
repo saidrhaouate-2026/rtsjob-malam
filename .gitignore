@@ -64,3 +64,6 @@ firestore-debug.log
 
 # Clé Google Maps (ne jamais publier)
 android/secrets.properties
+
+# Paquets de publication Google Play (trop lourds pour git)
+*.aab
