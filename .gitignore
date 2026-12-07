@@ -67,3 +67,6 @@ android/secrets.properties
 
 # Paquets de publication Google Play (trop lourds pour git)
 *.aab
+
+# Cache de compilation Kotlin
+android/.kotlin/
