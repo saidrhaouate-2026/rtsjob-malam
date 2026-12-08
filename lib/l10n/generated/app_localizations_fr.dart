@@ -10,13 +10,13 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get appName => 'Mâlem';
+  String get appName => 'Hand';
 
   @override
   String get tagline => 'Le bon artisan, au bon prix, près de chez vous.';
 
   @override
-  String get welcomeQuestion => 'Comment voulez-vous utiliser Mâlem ?';
+  String get welcomeQuestion => 'Comment voulez-vous utiliser Hand ?';
 
   @override
   String get iAmClient => 'Je cherche un artisan';
@@ -293,7 +293,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get locationPermissionDenied =>
-      'Autorisez Mâlem à accéder à votre position dans les réglages du téléphone.';
+      'Autorisez Hand à accéder à votre position dans les réglages du téléphone.';
 
   @override
   String get locationUnavailable =>
@@ -420,7 +420,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accountSuspendedHint =>
-      'Votre compte ne reçoit plus de demandes. Contactez l\'équipe Mâlem.';
+      'Votre compte ne reçoit plus de demandes. Contactez l\'équipe Hand.';
 
   @override
   String distanceKm(String km) {
@@ -835,7 +835,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get micDenied =>
-      'Autorisez Mâlem à utiliser le micro dans les réglages du téléphone.';
+      'Autorisez Hand à utiliser le micro dans les réglages du téléphone.';
 
   @override
   String get maxPhotosReached => '3 photos maximum.';
@@ -1151,7 +1151,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get termsIntro =>
-      'Pour continuer à utiliser Mâlem, merci de lire et d\'accepter nos Conditions d\'utilisation et notre Politique de confidentialité.';
+      'Pour continuer à utiliser Hand, merci de lire et d\'accepter nos Conditions d\'utilisation et notre Politique de confidentialité.';
 
   @override
   String get termsAcceptButton => 'Accepter et continuer';
@@ -1260,7 +1260,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get reportSent =>
-      'Merci. L\'équipe Mâlem va examiner votre signalement.';
+      'Merci. L\'équipe Hand va examiner votre signalement.';
 
   @override
   String get reasonBehavior => 'Comportement inapproprié';
@@ -1337,23 +1337,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get inviteTitle => 'Inviter des amis';
 
   @override
-  String get inviteClientHint => 'Partagez Mâlem par WhatsApp ou SMS';
+  String get inviteClientHint => 'Partagez Hand par WhatsApp ou SMS';
 
   @override
-  String get inviteArtisanHint =>
-      'Invitez d\'autres artisans à rejoindre Mâlem';
+  String get inviteArtisanHint => 'Invitez d\'autres artisans à rejoindre Hand';
 
   @override
-  String get inviteSubject => 'Mâlem : le bon artisan, au bon prix';
+  String get inviteSubject => 'Hand : le bon artisan, au bon prix';
 
   @override
   String inviteMessageClient(String link) {
-    return 'Je t\'invite à essayer Mâlem : tu publies ton besoin (plombier, électricien, peintre…), les artisans proches te proposent leur prix et tu choisis. Télécharge l\'application ici : $link';
+    return 'Je t\'invite à essayer Hand : tu publies ton besoin (plombier, électricien, peintre…), les artisans proches te proposent leur prix et tu choisis. Télécharge l\'application ici : $link';
   }
 
   @override
   String inviteMessageArtisan(String link) {
-    return 'Tu es artisan ? Avec Mâlem, tu reçois des demandes de clients près de chez toi et tu proposes ton prix. Inscris-toi ici : $link';
+    return 'Tu es artisan ? Avec Hand, tu reçois des demandes de clients près de chez toi et tu proposes ton prix. Inscris-toi ici : $link';
   }
 
   @override
@@ -1402,7 +1401,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get feedbackIntro =>
-      'Un bug, quelque chose de difficile à comprendre, une idée ? Écrivez-nous : chaque remarque nous aide à améliorer Mâlem.';
+      'Un bug, quelque chose de difficile à comprendre, une idée ? Écrivez-nous : chaque remarque nous aide à améliorer Hand.';
 
   @override
   String get feedbackBug => 'Problème';
@@ -1439,7 +1438,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get feedbackSent =>
-      'Merci ! Votre message a bien été envoyé à l\'équipe Mâlem.';
+      'Merci ! Votre message a bien été envoyé à l\'équipe Hand.';
 
   @override
   String get feedbackError =>

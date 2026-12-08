@@ -1,6 +1,6 @@
 {
-    "name": "malem",
-    "short_name": "malem",
+    "name": "Hand",
+    "short_name": "Hand",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

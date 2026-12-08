@@ -1,4 +1,4 @@
-# Publier Mâlem sur Google Play — guide pas à pas
+# Publier Hand sur Google Play — guide pas à pas
 
 ## 0. Ce qu'il vous faut
 - Un compte **Google Play Console** (25 $ une seule fois) : https://play.google.com/console
@@ -8,7 +8,7 @@
 
 ## 1. Créer l'application
 Play Console → **Créer une application**
-- Nom : **Mâlem**
+- Nom : **Hand**
 - Langue par défaut : **Français (France) – fr-FR**
 - Application (pas jeu), **Gratuite**
 - Cocher les déclarations.
@@ -17,7 +17,7 @@ Play Console → **Créer une application**
 - **Description courte** (80 car. max) :
   > Trouvez un artisan près de chez vous : plombier, électricien, peintre… au bon prix.
 - **Description complète** :
-  > Mâlem met en relation les clients et les artisans du Maroc.
+  > Hand met en relation les clients et les artisans du Maroc.
   >
   > • Publiez votre demande en quelques secondes : métier, photos, message vocal, adresse.
   > • Proposez votre prix (facultatif).
@@ -37,7 +37,7 @@ Play Console → **Créer une application**
 - **Image de présentation** : `store/banniere-play-1024x500.png`
 - **Captures d'écran du téléphone** : au moins 2 (faites-les sur votre téléphone :
   accueil client, offres reçues, demandes artisan, profil et gains).
-- Catégorie : **Maison et intérieur** (ou « Outils »). E-mail de contact : malem.contacte@gmail.com
+- Catégorie : **Maison et intérieur** (ou « Outils »). E-mail de contact : hand.app.contact@gmail.com
 
 ## 3. Contenu de l'application (Règles → Contenu de l'application)
 | Rubrique | Réponse |

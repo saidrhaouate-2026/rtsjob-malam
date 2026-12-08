@@ -10,13 +10,13 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appName => 'معلم';
+  String get appName => 'هاند';
 
   @override
   String get tagline => 'الحرفي المناسب، بالثمن المناسب، قريب منك.';
 
   @override
-  String get welcomeQuestion => 'كيف تريد استعمال معلم؟';
+  String get welcomeQuestion => 'كيف تريد استعمال هاند؟';
 
   @override
   String get iAmClient => 'أبحث عن حرفي';
@@ -286,7 +286,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get locationPermissionDenied =>
-      'اسمح لمعلم بالوصول إلى موقعك في إعدادات الهاتف.';
+      'اسمح لهاند بالوصول إلى موقعك في إعدادات الهاتف.';
 
   @override
   String get locationUnavailable => 'تعذر تحديد الموقع. اكتب العنوان يدويا.';
@@ -410,7 +410,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accountSuspendedHint =>
-      'حسابك لم يعد يتوصل بالطلبات. اتصل بفريق معلم.';
+      'حسابك لم يعد يتوصل بالطلبات. اتصل بفريق هاند.';
 
   @override
   String distanceKm(String km) {
@@ -820,7 +820,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pauseVoice => 'إيقاف مؤقت';
 
   @override
-  String get micDenied => 'اسمح لمعلم باستعمال الميكروفون في إعدادات الهاتف.';
+  String get micDenied => 'اسمح لهاند باستعمال الميكروفون في إعدادات الهاتف.';
 
   @override
   String get maxPhotosReached => '3 صور كحد أقصى.';
@@ -1130,7 +1130,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get termsIntro =>
-      'لمواصلة استعمال معلّم، يرجى قراءة شروط الاستخدام وسياسة الخصوصية والموافقة عليها.';
+      'لمواصلة استعمال هاند، يرجى قراءة شروط الاستخدام وسياسة الخصوصية والموافقة عليها.';
 
   @override
   String get termsAcceptButton => 'موافقة ومتابعة';
@@ -1236,7 +1236,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reportSend => 'إرسال البلاغ';
 
   @override
-  String get reportSent => 'شكراً. سيراجع فريق معلّم بلاغك.';
+  String get reportSent => 'شكراً. سيراجع فريق هاند بلاغك.';
 
   @override
   String get reasonBehavior => 'سلوك غير لائق';
@@ -1312,22 +1312,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get inviteTitle => 'ادعُ أصدقاءك';
 
   @override
-  String get inviteClientHint => 'شارك معلّم عبر واتساب أو SMS';
+  String get inviteClientHint => 'شارك هاند عبر واتساب أو SMS';
 
   @override
-  String get inviteArtisanHint => 'ادعُ حرفيين آخرين للانضمام إلى معلّم';
+  String get inviteArtisanHint => 'ادعُ حرفيين آخرين للانضمام إلى هاند';
 
   @override
-  String get inviteSubject => 'معلّم: الحرفي المناسب بالثمن المناسب';
+  String get inviteSubject => 'هاند: الحرفي المناسب بالثمن المناسب';
 
   @override
   String inviteMessageClient(String link) {
-    return 'أدعوك لتجربة معلّم: تنشر حاجتك (سباك، كهربائي، صباغ…)، يقترح عليك الحرفيون القريبون أثمنتهم وتختار. حمّل التطبيق من هنا: $link';
+    return 'أدعوك لتجربة هاند: تنشر حاجتك (سباك، كهربائي، صباغ…)، يقترح عليك الحرفيون القريبون أثمنتهم وتختار. حمّل التطبيق من هنا: $link';
   }
 
   @override
   String inviteMessageArtisan(String link) {
-    return 'واش نتا حرفي؟ مع معلّم كتوصل بطلبات الزبناء القريبين منك وكتقترح الثمن ديالك. سجّل من هنا: $link';
+    return 'واش نتا حرفي؟ مع هاند كتوصل بطلبات الزبناء القريبين منك وكتقترح الثمن ديالك. سجّل من هنا: $link';
   }
 
   @override
@@ -1376,7 +1376,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get feedbackIntro =>
-      'خلل، شيء صعب الفهم، أو فكرة؟ اكتب لنا: كل ملاحظة تساعدنا على تحسين «معلّم».';
+      'خلل، شيء صعب الفهم، أو فكرة؟ اكتب لنا: كل ملاحظة تساعدنا على تحسين «هاند».';
 
   @override
   String get feedbackBug => 'مشكلة';
@@ -1410,7 +1410,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get feedbackSend => 'إرسال';
 
   @override
-  String get feedbackSent => 'شكراً! تم إرسال رسالتك إلى فريق «معلّم».';
+  String get feedbackSent => 'شكراً! تم إرسال رسالتك إلى فريق «هاند».';
 
   @override
   String get feedbackError =>

@@ -206,7 +206,7 @@ void main() {
     await tester.pumpAndSettle();
     await tapVisible(tester, find.byKey(const Key('use-location')));
     expect(
-      find.textContaining('Autorisez Mâlem à accéder à votre position'),
+      find.textContaining('Autorisez Hand à accéder à votre position'),
       findsOneWidget,
     );
   });
@@ -421,6 +421,6 @@ void main() {
     );
     await tapVisible(tester, find.byKey(const Key('invite-card')));
     expect(shared, contains('https://malam-a1f50.web.app/telecharger'));
-    expect(shared, contains('Mâlem'));
+    expect(shared, contains('Hand'));
   });
 }

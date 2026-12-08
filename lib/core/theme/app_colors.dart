@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-/// Palette Mâlem (voir CLAUDE.md §3).
+/// Palette Hand (voir CLAUDE.md §3).
 abstract final class AppColors {
   // Mode Client — thème clair
   static const clientBackground = Color(0xFFF6F4EF);

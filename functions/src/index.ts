@@ -1,4 +1,4 @@
-// Cloud Functions de Mâlem : notifications push (étape 7).
+// Cloud Functions de Hand : notifications push (étape 7).
 // Région europe-west1 (même région que la base Firestore).
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';

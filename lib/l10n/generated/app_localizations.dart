@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In fr, this message translates to:
-  /// **'Mâlem'**
+  /// **'Hand'**
   String get appName;
 
   /// No description provided for @tagline.
@@ -113,7 +113,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeQuestion.
   ///
   /// In fr, this message translates to:
-  /// **'Comment voulez-vous utiliser Mâlem ?'**
+  /// **'Comment voulez-vous utiliser Hand ?'**
   String get welcomeQuestion;
 
   /// No description provided for @iAmClient.
@@ -629,7 +629,7 @@ abstract class AppLocalizations {
   /// No description provided for @locationPermissionDenied.
   ///
   /// In fr, this message translates to:
-  /// **'Autorisez Mâlem à accéder à votre position dans les réglages du téléphone.'**
+  /// **'Autorisez Hand à accéder à votre position dans les réglages du téléphone.'**
   String get locationPermissionDenied;
 
   /// No description provided for @locationUnavailable.
@@ -863,7 +863,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountSuspendedHint.
   ///
   /// In fr, this message translates to:
-  /// **'Votre compte ne reçoit plus de demandes. Contactez l\'équipe Mâlem.'**
+  /// **'Votre compte ne reçoit plus de demandes. Contactez l\'équipe Hand.'**
   String get accountSuspendedHint;
 
   /// No description provided for @distanceKm.
@@ -1571,7 +1571,7 @@ abstract class AppLocalizations {
   /// No description provided for @micDenied.
   ///
   /// In fr, this message translates to:
-  /// **'Autorisez Mâlem à utiliser le micro dans les réglages du téléphone.'**
+  /// **'Autorisez Hand à utiliser le micro dans les réglages du téléphone.'**
   String get micDenied;
 
   /// No description provided for @maxPhotosReached.
@@ -2135,7 +2135,7 @@ abstract class AppLocalizations {
   /// No description provided for @termsIntro.
   ///
   /// In fr, this message translates to:
-  /// **'Pour continuer à utiliser Mâlem, merci de lire et d\'accepter nos Conditions d\'utilisation et notre Politique de confidentialité.'**
+  /// **'Pour continuer à utiliser Hand, merci de lire et d\'accepter nos Conditions d\'utilisation et notre Politique de confidentialité.'**
   String get termsIntro;
 
   /// No description provided for @termsAcceptButton.
@@ -2315,7 +2315,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportSent.
   ///
   /// In fr, this message translates to:
-  /// **'Merci. L\'équipe Mâlem va examiner votre signalement.'**
+  /// **'Merci. L\'équipe Hand va examiner votre signalement.'**
   String get reportSent;
 
   /// No description provided for @reasonBehavior.
@@ -2435,31 +2435,31 @@ abstract class AppLocalizations {
   /// No description provided for @inviteClientHint.
   ///
   /// In fr, this message translates to:
-  /// **'Partagez Mâlem par WhatsApp ou SMS'**
+  /// **'Partagez Hand par WhatsApp ou SMS'**
   String get inviteClientHint;
 
   /// No description provided for @inviteArtisanHint.
   ///
   /// In fr, this message translates to:
-  /// **'Invitez d\'autres artisans à rejoindre Mâlem'**
+  /// **'Invitez d\'autres artisans à rejoindre Hand'**
   String get inviteArtisanHint;
 
   /// No description provided for @inviteSubject.
   ///
   /// In fr, this message translates to:
-  /// **'Mâlem : le bon artisan, au bon prix'**
+  /// **'Hand : le bon artisan, au bon prix'**
   String get inviteSubject;
 
   /// No description provided for @inviteMessageClient.
   ///
   /// In fr, this message translates to:
-  /// **'Je t\'invite à essayer Mâlem : tu publies ton besoin (plombier, électricien, peintre…), les artisans proches te proposent leur prix et tu choisis. Télécharge l\'application ici : {link}'**
+  /// **'Je t\'invite à essayer Hand : tu publies ton besoin (plombier, électricien, peintre…), les artisans proches te proposent leur prix et tu choisis. Télécharge l\'application ici : {link}'**
   String inviteMessageClient(String link);
 
   /// No description provided for @inviteMessageArtisan.
   ///
   /// In fr, this message translates to:
-  /// **'Tu es artisan ? Avec Mâlem, tu reçois des demandes de clients près de chez toi et tu proposes ton prix. Inscris-toi ici : {link}'**
+  /// **'Tu es artisan ? Avec Hand, tu reçois des demandes de clients près de chez toi et tu proposes ton prix. Inscris-toi ici : {link}'**
   String inviteMessageArtisan(String link);
 
   /// No description provided for @homeTitle.
@@ -2549,7 +2549,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedbackIntro.
   ///
   /// In fr, this message translates to:
-  /// **'Un bug, quelque chose de difficile à comprendre, une idée ? Écrivez-nous : chaque remarque nous aide à améliorer Mâlem.'**
+  /// **'Un bug, quelque chose de difficile à comprendre, une idée ? Écrivez-nous : chaque remarque nous aide à améliorer Hand.'**
   String get feedbackIntro;
 
   /// No description provided for @feedbackBug.
@@ -2615,7 +2615,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedbackSent.
   ///
   /// In fr, this message translates to:
-  /// **'Merci ! Votre message a bien été envoyé à l\'équipe Mâlem.'**
+  /// **'Merci ! Votre message a bien été envoyé à l\'équipe Hand.'**
   String get feedbackSent;
 
   /// No description provided for @feedbackError.

@@ -611,7 +611,7 @@ void main() {
     await tester.tap(find.byKey(const Key('google-sign-in')));
     await tester.pumpAndSettle();
     expect(find.text('Votre profil'), findsOneWidget);
-    // Pas de mot de passe Mâlem, mais un numéro à saisir.
+    // Pas de mot de passe Hand, mais un numéro à saisir.
     expect(find.byKey(const Key('password-field')), findsNothing);
     expect(find.byKey(const Key('profile-phone-field')), findsOneWidget);
 

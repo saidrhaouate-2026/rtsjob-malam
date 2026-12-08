@@ -88,7 +88,7 @@ abstract class AuthRepository {
   /// Connexion avec le compte Google (Gmail) du téléphone, sans SMS.
   Future<void> signInWithGoogle();
 
-  /// true si le compte connecté utilise Google (pas de mot de passe Mâlem,
+  /// true si le compte connecté utilise Google (pas de mot de passe Hand,
   /// numéro de téléphone saisi dans le profil).
   bool get usesGoogle;
 }
@@ -169,7 +169,7 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   bool get usesGoogle => _isGoogle(_auth.currentUser);
 
-  /// Un compte Google n'a pas besoin de mot de passe Mâlem.
+  /// Un compte Google n'a pas besoin de mot de passe Hand.
   @override
   Stream<bool> hasPasswordChanges() =>
       _auth.userChanges().map((u) => _hasPassword(u) || _isGoogle(u));
