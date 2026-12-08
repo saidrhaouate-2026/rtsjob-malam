@@ -4,6 +4,7 @@ import 'package:malem/app.dart';
 import 'package:malem/core/dev/fake_repositories.dart';
 import 'package:malem/features/artisan/presentation/artisan_providers.dart';
 import 'package:malem/features/auth/presentation/auth_providers.dart';
+import 'package:malem/features/map/presentation/artisans_map_screen.dart';
 import 'package:malem/features/map/data/nearby_repository.dart';
 import 'package:malem/features/map/domain/nearby_artisan.dart';
 import 'package:malem/features/map/presentation/map_placeholder.dart';
@@ -125,5 +126,14 @@ void main() {
       ),
     );
     expect(chip.selected, isTrue);
+  });
+
+  test('métiers sur la carte : 3 au plus, puis « +N »', () {
+    expect(tradesSummary(['Plomberie']), 'Plomberie');
+    expect(
+      tradesSummary(['Plomberie', 'Électricité', 'Peinture']),
+      'Plomberie · Électricité · Peinture',
+    );
+    expect(tradesSummary(List.generate(16, (i) => 'M$i')), 'M0 · M1 · M2 +13');
   });
 }

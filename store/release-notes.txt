@@ -1,1 +1,1 @@
-Nouveau : « Signaler un problème » dans le menu, connexion Google en premier, alerte quand personne n'a répondu à une demande.
+Carte des artisans : liste des métiers raccourcie. « Signaler un problème » dans le menu.

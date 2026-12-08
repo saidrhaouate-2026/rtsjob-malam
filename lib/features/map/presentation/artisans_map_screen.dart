@@ -212,7 +212,10 @@ class _ArtisanTile extends StatelessWidget {
                     ],
                   ),
                   Text(
-                    a.trades.map((t) => t.label(l10n)).join(' · '),
+                    tradesSummary([for (final t in a.trades) t.label(l10n)]),
+                    key: Key('map-trades-${a.uid}'),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: text.bodySmall?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
@@ -241,4 +244,11 @@ class _ArtisanTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Métiers d'un artisan en une ligne courte : les 3 premiers, puis « +N ».
+/// Ex. « Plomberie · Électricité · Peinture +13 ».
+String tradesSummary(List<String> labels, {int max = 3}) {
+  if (labels.length <= max) return labels.join(' · ');
+  return '${labels.take(max).join(' · ')} +${labels.length - max}';
 }
