@@ -1,1 +1,1 @@
-Prix au clavier, menu réorganisé, étoiles, suppression du compte.
+Petites améliorations et premier envoi automatique.
