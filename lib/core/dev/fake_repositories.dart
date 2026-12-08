@@ -868,5 +868,16 @@ class InMemoryMediaStorage implements MediaStorage {
   }
 
   @override
+  Future<String> uploadFeedback(
+    String uid,
+    String name,
+    String localPath,
+  ) async {
+    final path = 'feedback/$uid/$name';
+    uploaded[path] = localPath;
+    return path;
+  }
+
+  @override
   Future<String> downloadUrl(String path) async => '';
 }

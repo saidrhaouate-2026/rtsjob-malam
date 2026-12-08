@@ -6,6 +6,7 @@ import {
   message,
   publicArtisan,
   retentionCutoff,
+  scheduledAction,
   selectArtisans,
   statusEvent,
 } from './logic';
@@ -72,4 +73,23 @@ test('carte : position arrondie, seulement artisans validés et disponibles', ()
   assert.equal((p as any).phone, undefined);
   assert.equal(publicArtisan({ ...a, online: false }, {}), null);
   assert.equal(publicArtisan({ ...a, status: 'pending' }, {}), null);
+});
+
+test('robot de chaque minute : élargir à 5 min, prévenir le client à 30 min', () => {
+  const r = { status: 'open', widened: false, noOfferNotified: false };
+  assert.equal(scheduledAction({ ...r, ageMin: 3 }), null);
+  assert.equal(scheduledAction({ ...r, ageMin: 6 }), 'widen');
+  assert.equal(scheduledAction({ ...r, ageMin: 6, widened: true }), null);
+  assert.equal(scheduledAction({ ...r, ageMin: 31, widened: true }), 'noOffer');
+  assert.equal(scheduledAction({ ...r, ageMin: 31, noOfferNotified: true }), null);
+  assert.equal(scheduledAction({ ...r, ageMin: 45 }), null);
+  assert.equal(scheduledAction({ ...r, ageMin: 31, status: 'assigned' }), null);
+});
+
+test('« Personne n’a répondu » : relancer, ou nouvelle demande après 3 relances', () => {
+  const fr = message({ kind: 'noOffer', trade: 'plomberie', relaunchesLeft: 2 }, 'fr');
+  assert.equal(fr.title, "Personne n'a encore répondu (plomberie)");
+  assert.match(fr.body, /Relancez/);
+  const last = message({ kind: 'noOffer', trade: 'plomberie', relaunchesLeft: 0 }, 'ar');
+  assert.match(last.body, /انشر طلباً جديداً/);
 });

@@ -1,1 +1,1 @@
-Petites améliorations et premier envoi automatique.
+Nouveau : « Signaler un problème » dans le menu, connexion Google en premier, alerte quand personne n'a répondu à une demande.

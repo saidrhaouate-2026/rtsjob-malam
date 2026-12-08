@@ -49,6 +49,7 @@ abstract final class AppRoutes {
   static const setupTerms = '/setup/terms';
   static const changePassword = '/profile/password';
   static const blockedUsers = '/profile/blocked';
+  static const feedback = '/profile/feedback';
   static const setupRole = '/setup/role';
   static const setupProfile = '/setup/profile';
   static const clientHome = '/client';

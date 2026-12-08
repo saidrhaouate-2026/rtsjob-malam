@@ -162,10 +162,8 @@ class _Verifications extends StatelessWidget {
             Text(l10n.verificationsTitle, style: text.titleMedium),
             const SizedBox(height: 6),
             line(true, l10n.phoneVerified),
-            line(
-              artisan.verifiedCin,
-              artisan.verifiedCin ? l10n.cinVerifiedLabel : l10n.cinPending,
-            ),
+            // La CIN n'apparaît qu'une fois vérifiée (pas de ligne « en attente »).
+            if (artisan.verifiedCin) line(true, l10n.cinVerifiedLabel),
             line(artisan.isApproved, statusLabel),
           ],
         ),

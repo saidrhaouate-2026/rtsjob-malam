@@ -65,6 +65,35 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ---------- feedback/{id} : « Signaler un problème » (lu par l'admin) ----------
+    match /feedback/{feedbackId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+             'fromUid', 'kind', 'message', 'photo', 'appVersion', 'platform',
+             'role', 'status', 'createdAt'])
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.kind in ['bug', 'idea', 'other']
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 10
+        && request.resource.data.message.size() <= 1000
+        && (request.resource.data.photo == null
+            || (request.resource.data.photo is string
+                && request.resource.data.photo.matches(
+                     '^feedback/' + request.auth.uid + '/[A-Za-z0-9_.-]{1,80}$')))
+        && request.resource.data.appVersion is string
+        && request.resource.data.appVersion.size() <= 40
+        && request.resource.data.platform is string
+        && request.resource.data.platform.size() <= 20
+        && request.resource.data.role in ['client', 'artisan']
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdAt == request.time;
+      allow read: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['open', 'resolved'];
+      allow delete: if false;
+    }
+
     // ---------- reports/{id} : signalements (traités par l'admin) ----------
     match /reports/{reportId} {
       allow create: if signedIn()

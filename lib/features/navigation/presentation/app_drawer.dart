@@ -185,6 +185,12 @@ class AppDrawer extends ConsumerWidget {
               Navigator.pop(context);
               showLanguageSheet(context);
             }),
+            item(
+              'menu-feedback',
+              Icons.bug_report_outlined,
+              l10n.feedbackTitle,
+              () => go(AppRoutes.feedback),
+            ),
             const Divider(),
             // Un compte artisan peut aussi être client.
             if (isArtisan)

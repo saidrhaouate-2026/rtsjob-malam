@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/feedback/presentation/feedback_screen.dart';
 import '../../features/admin/presentation/admin_screen.dart';
 import '../../features/artisan/profile/artisan_profile_screen.dart';
 import '../../features/artisan/requests/presentation/artisan_requests_screen.dart';
@@ -146,6 +147,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: 'blocked',
             builder: (_, _) => const BlockedUsersScreen(),
           ),
+          GoRoute(path: 'feedback', builder: (_, _) => const FeedbackScreen()),
         ],
       ),
     ],

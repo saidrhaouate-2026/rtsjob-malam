@@ -1370,4 +1370,58 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get orWord => 'أو';
+
+  @override
+  String get feedbackTitle => 'الإبلاغ عن مشكلة';
+
+  @override
+  String get feedbackIntro =>
+      'خلل، شيء صعب الفهم، أو فكرة؟ اكتب لنا: كل ملاحظة تساعدنا على تحسين «معلّم».';
+
+  @override
+  String get feedbackBug => 'مشكلة';
+
+  @override
+  String get feedbackIdea => 'فكرة';
+
+  @override
+  String get feedbackOther => 'أخرى';
+
+  @override
+  String get feedbackMessageLabel => 'رسالتك';
+
+  @override
+  String get feedbackMessageHint => 'مثال: في شاشة العروض، زر القبول لا يعمل.';
+
+  @override
+  String get feedbackTooShort => 'صف المشكلة ببضع كلمات (10 أحرف على الأقل).';
+
+  @override
+  String get feedbackAddScreenshot => 'إرفاق لقطة شاشة';
+
+  @override
+  String get feedbackScreenshotAdded => 'تم إرفاق لقطة الشاشة';
+
+  @override
+  String get feedbackScreenshotHelp =>
+      'نصيحة: التقط الشاشة (زر التشغيل + خفض الصوت)، ثم اخترها هنا.';
+
+  @override
+  String get feedbackSend => 'إرسال';
+
+  @override
+  String get feedbackSent => 'شكراً! تم إرسال رسالتك إلى فريق «معلّم».';
+
+  @override
+  String get feedbackError =>
+      'تعذر إرسال الرسالة. تحقق من الاتصال وأعد المحاولة.';
+
+  @override
+  String get tabFeedback => 'الملاحظات';
+
+  @override
+  String get feedbackEmpty => 'لا توجد ملاحظات للمعالجة.';
+
+  @override
+  String get feedbackSeeScreenshot => 'عرض اللقطة';
 }

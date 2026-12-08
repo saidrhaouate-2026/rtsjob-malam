@@ -77,6 +77,9 @@ abstract class MediaStorage {
   /// Photo de profil (users/{uid}/{name}).
   Future<String> uploadAvatar(String uid, String name, String localPath);
 
+  /// Capture jointe à « Signaler un problème » (feedback/{uid}/{name}).
+  Future<String> uploadFeedback(String uid, String name, String localPath);
+
   /// Adresse de lecture (vérifiée par les règles Storage).
   Future<String> downloadUrl(String path);
 }
@@ -116,6 +119,19 @@ class FirebaseMediaStorage implements MediaStorage {
   @override
   Future<String> uploadAvatar(String uid, String name, String localPath) async {
     final path = 'users/$uid/$name';
+    await _storage
+        .ref(path)
+        .putFile(File(localPath), SettableMetadata(contentType: 'image/jpeg'));
+    return path;
+  }
+
+  @override
+  Future<String> uploadFeedback(
+    String uid,
+    String name,
+    String localPath,
+  ) async {
+    final path = 'feedback/$uid/$name';
     await _storage
         .ref(path)
         .putFile(File(localPath), SettableMetadata(contentType: 'image/jpeg'));

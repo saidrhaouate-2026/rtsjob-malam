@@ -4,6 +4,9 @@ import 'package:malem/app.dart';
 import 'package:malem/core/dev/fake_repositories.dart';
 import 'package:malem/features/artisan/presentation/artisan_providers.dart';
 import 'package:malem/features/auth/presentation/auth_providers.dart';
+import 'package:malem/features/feedback/data/feedback_repository.dart';
+import 'package:malem/features/feedback/domain/feedback.dart';
+import 'package:malem/features/feedback/presentation/feedback_providers.dart';
 import 'package:malem/features/media/presentation/media_providers.dart';
 import 'package:malem/features/profile/domain/app_user.dart';
 import 'package:malem/features/profile/presentation/profile_providers.dart';
@@ -16,6 +19,7 @@ late FakeAuthRepository auth;
 late InMemoryUserRepository users;
 late InMemoryArtisanRepository artisans;
 late InMemoryMediaStorage storage;
+late InMemoryFeedbackRepository feedback;
 
 Future<void> pumpApp(WidgetTester tester) async {
   tester.view.physicalSize = const Size(1080, 2400);
@@ -25,6 +29,7 @@ Future<void> pumpApp(WidgetTester tester) async {
   artisans = InMemoryArtisanRepository();
   users = InMemoryUserRepository(artisans: artisans);
   storage = InMemoryMediaStorage();
+  feedback = InMemoryFeedbackRepository();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -34,6 +39,8 @@ Future<void> pumpApp(WidgetTester tester) async {
         offerRepositoryProvider.overrideWithValue(InMemoryOfferRepository()),
         mediaCaptureProvider.overrideWithValue(FakeMediaCapture()),
         mediaStorageProvider.overrideWithValue(storage),
+        feedbackRepositoryProvider.overrideWithValue(feedback),
+        appVersionProvider.overrideWithValue(const AsyncData('1.0.0 (1)')),
       ],
       child: const MalemApp(),
     ),
@@ -128,9 +135,13 @@ void main() {
     expect(find.text('Client'), findsOneWidget);
     expect(find.text('Artisan'), findsOneWidget);
     await openPhone(tester, start: 'artisan');
-    // Deux méthodes : numéro de téléphone, puis adresse e-mail (Google).
+    // Deux méthodes : adresse e-mail (Google) en premier, puis le numéro.
     expect(find.text('Numéro de téléphone'), findsOneWidget);
     expect(find.text('Adresse e-mail'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Adresse e-mail')).dy,
+      lessThan(tester.getTopLeft(find.text('Numéro de téléphone')).dy),
+    );
     expect(find.text('Inscription artisan'), findsOneWidget);
   });
 
@@ -661,5 +672,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(auth.currentUid, isNull);
     expect(find.text('Client'), findsOneWidget); // écran d'accueil
+  });
+
+  testWidgets('Signaler un problème depuis le menu, avec une capture', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await signIn(tester);
+    await fillProfile(tester);
+    await tapSave(tester);
+    await openMenuItem(tester, 'menu-feedback');
+    await tester.pumpAndSettle();
+    expect(find.text('Signaler un problème'), findsOneWidget);
+
+    // Message trop court : refusé.
+    await tester.enterText(find.byKey(const Key('feedback-message')), 'bug');
+    await tester.tap(find.byKey(const Key('feedback-send')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('10 caractères minimum'), findsOneWidget);
+    expect(feedback.items, isEmpty);
+
+    await tester.tap(find.byKey(const Key('feedback-kind-idea')));
+    await tester.enterText(
+      find.byKey(const Key('feedback-message')),
+      'Ajouter un bouton pour partager la demande',
+    );
+    await tester.tap(find.byKey(const Key('feedback-photo')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('feedback-photo-added')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('feedback-send')));
+    await tester.tap(find.byKey(const Key('feedback-send')));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(feedback.items, hasLength(1));
+    final f = feedback.items.single;
+    expect(f.kind, FeedbackKind.idea);
+    expect(f.fromUid, auth.currentUid);
+    expect(f.role, 'client');
+    expect(f.appVersion, '1.0.0 (1)');
+    expect(f.photo, startsWith('feedback/${auth.currentUid}/'));
+    expect(storage.uploaded.keys, contains(f.photo));
+    expect(find.textContaining('Merci !'), findsOneWidget);
+    expect(find.byKey(const Key('feedback-message')), findsNothing);
   });
 }

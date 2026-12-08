@@ -406,5 +406,22 @@
   "typePriceTitle": "ثمنك (اليد العاملة)",
   "methodPhone": "رقم الهاتف",
   "methodGoogle": "البريد الإلكتروني",
-  "orWord": "أو"
+  "orWord": "أو",
+  "feedbackTitle": "الإبلاغ عن مشكلة",
+  "feedbackIntro": "خلل، شيء صعب الفهم، أو فكرة؟ اكتب لنا: كل ملاحظة تساعدنا على تحسين «معلّم».",
+  "feedbackBug": "مشكلة",
+  "feedbackIdea": "فكرة",
+  "feedbackOther": "أخرى",
+  "feedbackMessageLabel": "رسالتك",
+  "feedbackMessageHint": "مثال: في شاشة العروض، زر القبول لا يعمل.",
+  "feedbackTooShort": "صف المشكلة ببضع كلمات (10 أحرف على الأقل).",
+  "feedbackAddScreenshot": "إرفاق لقطة شاشة",
+  "feedbackScreenshotAdded": "تم إرفاق لقطة الشاشة",
+  "feedbackScreenshotHelp": "نصيحة: التقط الشاشة (زر التشغيل + خفض الصوت)، ثم اخترها هنا.",
+  "feedbackSend": "إرسال",
+  "feedbackSent": "شكراً! تم إرسال رسالتك إلى فريق «معلّم».",
+  "feedbackError": "تعذر إرسال الرسالة. تحقق من الاتصال وأعد المحاولة.",
+  "tabFeedback": "الملاحظات",
+  "feedbackEmpty": "لا توجد ملاحظات للمعالجة.",
+  "feedbackSeeScreenshot": "عرض اللقطة"
 }

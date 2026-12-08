@@ -684,5 +684,22 @@
   "typePriceTitle": "Votre prix (main-d'œuvre)",
   "methodPhone": "Numéro de téléphone",
   "methodGoogle": "Adresse e-mail",
-  "orWord": "ou"
+  "orWord": "ou",
+  "feedbackTitle": "Signaler un problème",
+  "feedbackIntro": "Un bug, quelque chose de difficile à comprendre, une idée ? Écrivez-nous : chaque remarque nous aide à améliorer Mâlem.",
+  "feedbackBug": "Problème",
+  "feedbackIdea": "Idée",
+  "feedbackOther": "Autre",
+  "feedbackMessageLabel": "Votre message",
+  "feedbackMessageHint": "Ex. : sur l'écran des offres, le bouton Accepter ne marche pas.",
+  "feedbackTooShort": "Décrivez en quelques mots (10 caractères minimum).",
+  "feedbackAddScreenshot": "Joindre une capture d'écran",
+  "feedbackScreenshotAdded": "Capture d'écran jointe",
+  "feedbackScreenshotHelp": "Astuce : faites une capture (boutons Marche + Volume bas), puis choisissez-la ici.",
+  "feedbackSend": "Envoyer",
+  "feedbackSent": "Merci ! Votre message a bien été envoyé à l'équipe Mâlem.",
+  "feedbackError": "Impossible d'envoyer le message. Vérifiez votre connexion et réessayez.",
+  "tabFeedback": "Retours",
+  "feedbackEmpty": "Aucun retour à traiter.",
+  "feedbackSeeScreenshot": "Voir la capture"
 }

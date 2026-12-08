@@ -2539,6 +2539,108 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'ou'**
   String get orWord;
+
+  /// No description provided for @feedbackTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Signaler un problème'**
+  String get feedbackTitle;
+
+  /// No description provided for @feedbackIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un bug, quelque chose de difficile à comprendre, une idée ? Écrivez-nous : chaque remarque nous aide à améliorer Mâlem.'**
+  String get feedbackIntro;
+
+  /// No description provided for @feedbackBug.
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème'**
+  String get feedbackBug;
+
+  /// No description provided for @feedbackIdea.
+  ///
+  /// In fr, this message translates to:
+  /// **'Idée'**
+  String get feedbackIdea;
+
+  /// No description provided for @feedbackOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get feedbackOther;
+
+  /// No description provided for @feedbackMessageLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre message'**
+  String get feedbackMessageLabel;
+
+  /// No description provided for @feedbackMessageHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex. : sur l\'écran des offres, le bouton Accepter ne marche pas.'**
+  String get feedbackMessageHint;
+
+  /// No description provided for @feedbackTooShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Décrivez en quelques mots (10 caractères minimum).'**
+  String get feedbackTooShort;
+
+  /// No description provided for @feedbackAddScreenshot.
+  ///
+  /// In fr, this message translates to:
+  /// **'Joindre une capture d\'écran'**
+  String get feedbackAddScreenshot;
+
+  /// No description provided for @feedbackScreenshotAdded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Capture d\'écran jointe'**
+  String get feedbackScreenshotAdded;
+
+  /// No description provided for @feedbackScreenshotHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Astuce : faites une capture (boutons Marche + Volume bas), puis choisissez-la ici.'**
+  String get feedbackScreenshotHelp;
+
+  /// No description provided for @feedbackSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get feedbackSend;
+
+  /// No description provided for @feedbackSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci ! Votre message a bien été envoyé à l\'équipe Mâlem.'**
+  String get feedbackSent;
+
+  /// No description provided for @feedbackError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'envoyer le message. Vérifiez votre connexion et réessayez.'**
+  String get feedbackError;
+
+  /// No description provided for @tabFeedback.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retours'**
+  String get tabFeedback;
+
+  /// No description provided for @feedbackEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun retour à traiter.'**
+  String get feedbackEmpty;
+
+  /// No description provided for @feedbackSeeScreenshot.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir la capture'**
+  String get feedbackSeeScreenshot;
 }
 
 class _AppLocalizationsDelegate

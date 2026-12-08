@@ -17,12 +17,15 @@ import {
   ArtisanCandidate,
   EXTENDED_RADIUS_KM,
   Event,
+  MAX_RELAUNCHES,
+  OPEN_MINUTES,
   GeoPoint,
   RADIUS_KM,
   langOf,
   message,
   publicArtisan,
   retentionCutoff,
+  scheduledAction,
   selectArtisans,
   statusEvent,
 } from './logic';
@@ -171,8 +174,11 @@ export const onRequestCreated = onDocumentCreated(
 );
 
 /**
- * Chaque minute : les demandes ouvertes depuis 5 à 30 minutes, sans aucune
- * offre, sont envoyées aux artisans de 5 à 10 km (une seule fois).
+ * Chaque minute :
+ * - demandes ouvertes depuis 5 à 30 minutes, sans aucune offre : envoyées
+ *   aux artisans de 5 à 10 km (une seule fois) ;
+ * - demandes arrivées à la fin des 30 minutes sans aucune offre : le client
+ *   est prévenu (« Personne n'a répondu ») pour relancer (une seule fois).
  */
 export const widenSearch = onSchedule(
   { schedule: 'every 1 minutes', timeZone: 'Africa/Casablanca' },
@@ -182,16 +188,39 @@ export const widenSearch = onSchedule(
   const snap = await db
     .collection('requests')
     .where('createdAt', '<=', Timestamp.fromMillis(now - 5 * 60 * 1000))
-    .where('createdAt', '>=', Timestamp.fromMillis(now - 30 * 60 * 1000))
+    .where('createdAt', '>=', Timestamp.fromMillis(now - (OPEN_MINUTES + 10) * 60 * 1000))
     .get();
-  logger.info(`widenSearch : ${snap.size} demande(s) entre 5 et 30 minutes`);
+  logger.info(`widenSearch : ${snap.size} demande(s) entre 5 et ${OPEN_MINUTES + 10} minutes`);
   for (const doc of snap.docs) {
-    if (doc.get('status') !== 'open' || doc.get('widenedAt')) continue;
+    const created = doc.get('createdAt') as Timestamp | undefined;
+    if (!created) continue;
+    const action = scheduledAction({
+      ageMin: (now - created.toMillis()) / 60000,
+      status: doc.get('status'),
+      widened: !!doc.get('widenedAt'),
+      noOfferNotified: !!doc.get('noOfferNotifiedAt'),
+    });
+    if (!action) continue;
     const offers = await doc.ref.collection('offers').limit(1).get();
-    // Marqué d'abord : jamais deux fois, même si l'envoi échoue.
-    await doc.ref.update({ widenedAt: FieldValue.serverTimestamp() });
-    if (offers.empty) {
-      await notifyArtisansAround(doc.id, doc.data(), RADIUS_KM, EXTENDED_RADIUS_KM);
+    if (action === 'widen') {
+      // Marqué d'abord : jamais deux fois, même si l'envoi échoue.
+      await doc.ref.update({ widenedAt: FieldValue.serverTimestamp() });
+      if (offers.empty) {
+        await notifyArtisansAround(doc.id, doc.data(), RADIUS_KM, EXTENDED_RADIUS_KM);
+      }
+    } else {
+      await doc.ref.update({ noOfferNotifiedAt: FieldValue.serverTimestamp() });
+      if (offers.empty && doc.get('clientId')) {
+        await notify(
+          [doc.get('clientId')],
+          {
+            kind: 'noOffer',
+            trade: doc.get('trade') ?? '',
+            relaunchesLeft: Math.max(0, MAX_RELAUNCHES - (doc.get('relaunchCount') ?? 0)),
+          },
+          `/client/request/${doc.id}`,
+        );
+      }
     }
   }
 });
@@ -228,7 +257,10 @@ export const onRequestUpdated = onDocumentUpdated(
       after.status === 'open' &&
       (after.relaunchCount ?? 0) > (before.relaunchCount ?? 0)
     ) {
-      await event.data?.after.ref.update({ widenedAt: FieldValue.delete() });
+      await event.data?.after.ref.update({
+        widenedAt: FieldValue.delete(),
+        noOfferNotifiedAt: FieldValue.delete(),
+      });
       await notifyArtisansAround(id0, after, 0, RADIUS_KM);
       return;
     }

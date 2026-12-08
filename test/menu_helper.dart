@@ -12,7 +12,14 @@ Future<void> openMenuItem(WidgetTester tester, String key) async {
   await tester.tap(find.byKey(const Key('open-menu')));
   await frames();
   final item = find.byKey(Key(key));
-  await tester.ensureVisible(item);
+  // Menu long : on fait défiler jusqu'à l'option (construite à la demande).
+  await tester.scrollUntilVisible(
+    item,
+    200,
+    scrollable: find
+        .descendant(of: find.byType(Drawer), matching: find.byType(Scrollable))
+        .first,
+  );
   await frames();
   await tester.tap(item);
   await frames();

@@ -625,6 +625,30 @@ test('signalement : créé par soi, lu seulement par l’admin', async () => {
   await assertFails(updateDoc(doc(said(), 'reports/a'), { status: 'resolved' }));
 });
 
+// ---------------- Signaler un problème ----------------
+const feedbackDoc = (o = {}) => ({
+  fromUid: 'said', kind: 'bug', message: 'Le bouton Accepter ne marche pas',
+  photo: 'feedback/said/capture_1.jpg', appVersion: '1.20.0 (37)', platform: 'android',
+  role: 'client', status: 'open', createdAt: serverTimestamp(), ...o,
+});
+
+test('retour « Signaler un problème » : créé par soi, lu seulement par l’admin', async () => {
+  await seedAdmin();
+  await assertSucceeds(setDoc(doc(said(), 'feedback/a'), feedbackDoc()));
+  await assertSucceeds(setDoc(doc(said(), 'feedback/b'), feedbackDoc({ photo: null, kind: 'idea' })));
+  await assertFails(setDoc(doc(said(), 'feedback/c'), feedbackDoc({ fromUid: 'other' })));
+  await assertFails(setDoc(doc(said(), 'feedback/d'), feedbackDoc({ message: 'court' })));
+  await assertFails(setDoc(doc(said(), 'feedback/e'), feedbackDoc({ kind: 'spam' })));
+  await assertFails(setDoc(doc(said(), 'feedback/f'), feedbackDoc({ photo: 'feedback/other/x.jpg' })));
+  await assertFails(setDoc(doc(said(), 'feedback/g'), feedbackDoc({ status: 'resolved' })));
+  await assertFails(setDoc(doc(said(), 'feedback/h'), feedbackDoc({ extra: 1 })));
+  await assertFails(getDoc(doc(said(), 'feedback/a')));
+  await assertSucceeds(getDoc(doc(admin(), 'feedback/a')));
+  await assertSucceeds(updateDoc(doc(admin(), 'feedback/a'), { status: 'resolved' }));
+  await assertFails(updateDoc(doc(said(), 'feedback/a'), { status: 'resolved' }));
+  await assertFails(updateDoc(doc(admin(), 'feedback/a'), { message: 'changé par l’admin' }));
+});
+
 test('blocage : seulement le sien ; un artisan bloqué ne peut plus faire d’offre', async () => {
   await seed();
   const block = { blockerUid: 'said', blockedUid: 'youssef', blockedName: 'Youssef', createdAt: serverTimestamp() };

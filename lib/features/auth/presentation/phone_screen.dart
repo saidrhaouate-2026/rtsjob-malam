@@ -125,6 +125,16 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
               ),
             ],
             const SizedBox(height: 32),
+            // Première méthode : Google (la plus simple). « Mot de passe
+            // oublié » passe forcément par le numéro (SMS).
+            if (!reset) ...[
+              Text(l10n.methodGoogle, style: text.titleLarge),
+              const SizedBox(height: 12),
+              const GoogleSignInButton(),
+              const SizedBox(height: 24),
+              OrDivider(label: l10n.orWord),
+              const SizedBox(height: 24),
+            ],
             Text(
               reset ? l10n.phoneTitle : l10n.methodPhone,
               style: text.titleLarge,
@@ -188,16 +198,6 @@ class _PhoneScreenState extends ConsumerState<PhoneScreen> {
                     )
                   : Text(l10n.sendCode),
             ),
-            // Deuxième méthode : Google. « Mot de passe oublié » passe
-            // forcément par le numéro (SMS).
-            if (!reset) ...[
-              const SizedBox(height: 28),
-              OrDivider(label: l10n.orWord),
-              const SizedBox(height: 20),
-              Text(l10n.methodGoogle, style: text.titleLarge),
-              const SizedBox(height: 12),
-              const GoogleSignInButton(),
-            ],
           ],
         ),
       ),

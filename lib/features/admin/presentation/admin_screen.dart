@@ -5,6 +5,9 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/error_snackbar.dart';
 import '../../artisan/domain/artisan_profile.dart';
 import '../../auth/domain/phone_number.dart';
+import '../../feedback/presentation/feedback_providers.dart';
+import '../../feedback/presentation/feedback_screen.dart';
+import '../../media/presentation/media_providers.dart';
 import '../../moderation/presentation/moderation_providers.dart';
 import '../../moderation/presentation/moderation_widgets.dart';
 import '../../requests/domain/service_request.dart';
@@ -29,7 +32,7 @@ class AdminScreen extends ConsumerWidget {
       );
     }
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.adminTitle),
@@ -38,11 +41,19 @@ class AdminScreen extends ConsumerWidget {
               Tab(key: const Key('tab-artisans'), text: l10n.tabArtisans),
               Tab(key: const Key('tab-requests'), text: l10n.tabRequests),
               Tab(key: const Key('tab-reports'), text: l10n.tabReports),
+              Tab(key: const Key('tab-feedback'), text: l10n.tabFeedback),
             ],
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
           ),
         ),
         body: const TabBarView(
-          children: [_ArtisansTab(), _RequestsTab(), _ReportsTab()],
+          children: [
+            _ArtisansTab(),
+            _RequestsTab(),
+            _ReportsTab(),
+            _FeedbackTab(),
+          ],
         ),
       ),
     );
@@ -406,6 +417,97 @@ class _ReportsTab extends ConsumerWidget {
                           ref.read(moderationRepositoryProvider).resolve(r.id),
                       child: Text(l10n.markResolved),
                     ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Retours envoyés depuis « Signaler un problème » (testeurs, utilisateurs).
+class _FeedbackTab extends ConsumerWidget {
+  const _FeedbackTab();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+    final items = ref.watch(openFeedbackProvider).value;
+    if (items == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (items.isEmpty) {
+      return Center(child: Text(l10n.feedbackEmpty));
+    }
+    final dates = MaterialLocalizations.of(context);
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        for (final f in items)
+          Card(
+            key: Key('feedback-${f.id}'),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.bug_report_outlined, color: colors.primary),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          f.kind.label(l10n),
+                          style: text.titleMedium,
+                        ),
+                      ),
+                      if (f.createdAt != null)
+                        Text(
+                          dates.formatShortDate(f.createdAt!),
+                          style: text.bodySmall,
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  SelectableText(f.message, style: text.bodyMedium),
+                  const SizedBox(height: 6),
+                  SelectableText(
+                    'v${f.appVersion} · ${f.platform} · ${f.role}\nuid : ${f.fromUid}',
+                    style: text.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                  OverflowBar(
+                    alignment: MainAxisAlignment.end,
+                    spacing: 8,
+                    children: [
+                      if (f.photo != null)
+                        TextButton.icon(
+                          key: Key('feedback-photo-${f.id}'),
+                          icon: const Icon(Icons.image_outlined),
+                          label: Text(l10n.feedbackSeeScreenshot),
+                          onPressed: () async {
+                            try {
+                              final url = await ref.read(
+                                mediaUrlProvider(f.photo!).future,
+                              );
+                              if (context.mounted) {
+                                await openExternal(context, Uri.parse(url));
+                              }
+                            } catch (_) {}
+                          },
+                        ),
+                      FilledButton.tonal(
+                        key: Key('resolve-feedback-${f.id}'),
+                        onPressed: () =>
+                            ref.read(feedbackRepositoryProvider).resolve(f.id),
+                        child: Text(l10n.markResolved),
+                      ),
+                    ],
                   ),
                 ],
               ),

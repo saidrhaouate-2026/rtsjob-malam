@@ -1396,4 +1396,61 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get orWord => 'ou';
+
+  @override
+  String get feedbackTitle => 'Signaler un problème';
+
+  @override
+  String get feedbackIntro =>
+      'Un bug, quelque chose de difficile à comprendre, une idée ? Écrivez-nous : chaque remarque nous aide à améliorer Mâlem.';
+
+  @override
+  String get feedbackBug => 'Problème';
+
+  @override
+  String get feedbackIdea => 'Idée';
+
+  @override
+  String get feedbackOther => 'Autre';
+
+  @override
+  String get feedbackMessageLabel => 'Votre message';
+
+  @override
+  String get feedbackMessageHint =>
+      'Ex. : sur l\'écran des offres, le bouton Accepter ne marche pas.';
+
+  @override
+  String get feedbackTooShort =>
+      'Décrivez en quelques mots (10 caractères minimum).';
+
+  @override
+  String get feedbackAddScreenshot => 'Joindre une capture d\'écran';
+
+  @override
+  String get feedbackScreenshotAdded => 'Capture d\'écran jointe';
+
+  @override
+  String get feedbackScreenshotHelp =>
+      'Astuce : faites une capture (boutons Marche + Volume bas), puis choisissez-la ici.';
+
+  @override
+  String get feedbackSend => 'Envoyer';
+
+  @override
+  String get feedbackSent =>
+      'Merci ! Votre message a bien été envoyé à l\'équipe Mâlem.';
+
+  @override
+  String get feedbackError =>
+      'Impossible d\'envoyer le message. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get tabFeedback => 'Retours';
+
+  @override
+  String get feedbackEmpty => 'Aucun retour à traiter.';
+
+  @override
+  String get feedbackSeeScreenshot => 'Voir la capture';
 }

@@ -25,6 +25,29 @@ export function distanceKm(a: GeoPoint, b: GeoPoint): number {
 }
 
 export const RADIUS_KM = 5;
+
+/** Durée d'ouverture d'une demande (minutes) et nombre de relances. */
+export const OPEN_MINUTES = 30;
+export const MAX_RELAUNCHES = 3;
+
+/**
+ * Ce que le robot de chaque minute doit faire pour une demande ouverte
+ * depuis `ageMin` minutes : élargir la recherche (5–30 min, une fois), ou
+ * prévenir le client que personne n'a répondu (à la fin, une fois).
+ */
+export function scheduledAction(r: {
+  ageMin: number;
+  status: string;
+  widened: boolean;
+  noOfferNotified: boolean;
+}): 'widen' | 'noOffer' | null {
+  if (r.status !== 'open') return null;
+  if (r.ageMin >= 5 && r.ageMin < OPEN_MINUTES) return r.widened ? null : 'widen';
+  if (r.ageMin >= OPEN_MINUTES && r.ageMin < OPEN_MINUTES + 10) {
+    return r.noOfferNotified ? null : 'noOffer';
+  }
+  return null;
+}
 export const EXTENDED_RADIUS_KM = 10;
 
 /**
@@ -92,7 +115,8 @@ export type Event =
   | { kind: 'onTheWay'; artisanName: string }
   | { kind: 'onSite'; artisanName: string }
   | { kind: 'done'; artisanName: string }
-  | { kind: 'cancelled' };
+  | { kind: 'cancelled' }
+  | { kind: 'noOffer'; trade: string; relaunchesLeft: number };
 
 export function message(e: Event, lang: Lang): Message {
   const fr = lang === 'fr';
@@ -127,6 +151,23 @@ export function message(e: Event, lang: Lang): Message {
       return fr
         ? { title: 'Intervention terminée', body: `Notez ${e.artisanName} en 1 minute.` }
         : { title: 'انتهى التدخل', body: `قيم ${e.artisanName} في دقيقة.` };
+    case 'noOffer': {
+      const t = tradeLabel(e.trade, lang);
+      const canRelaunch = e.relaunchesLeft > 0;
+      return fr
+        ? {
+            title: `Personne n'a encore répondu (${t})`,
+            body: canRelaunch
+              ? 'Relancez votre demande pour prévenir à nouveau les artisans.'
+              : 'Publiez une nouvelle demande, avec un prix un peu plus élevé si possible.',
+          }
+        : {
+            title: `لم يرد أحد بعد (${t})`,
+            body: canRelaunch
+              ? 'أعد إطلاق طلبك لتنبيه الحرفيين من جديد.'
+              : 'انشر طلباً جديداً، بثمن أعلى قليلاً إن أمكن.',
+          };
+    }
     case 'cancelled':
       return fr
         ? { title: 'Demande annulée', body: 'Le client a annulé cette intervention.' }

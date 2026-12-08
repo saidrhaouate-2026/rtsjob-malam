@@ -58,6 +58,18 @@ service firebase.storage {
       allow update, delete: if false;
     }
 
+    // Captures jointes à « Signaler un problème » : envoyées par la personne
+    // elle-même (images de moins de 5 Mo), lues par l'admin seulement.
+    match /feedback/{uid}/{fileName} {
+      allow read: if request.auth != null
+        && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow update, delete: if false;
+    }
+
     // Tout le reste est fermé.
     match /{allPaths=**} {
       allow read, write: if false;
