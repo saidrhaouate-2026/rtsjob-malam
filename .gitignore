@@ -70,3 +70,4 @@ android/secrets.properties
 
 # Cache de compilation Kotlin
 android/.kotlin/
+*.apk
