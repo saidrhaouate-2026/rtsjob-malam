@@ -16,6 +16,7 @@ on:
       - firestore-tests/**
       - functions/**
       - hosting/**
+      - android/fingerprints.json
       - .github/workflows/firebase-deploy.yml
   workflow_dispatch:
 
@@ -76,6 +77,8 @@ jobs:
             const ok = k.type === "service_account" && !!k.private_key && !!k.client_email;
             console.log("type:", k.type, "| projet:", k.project_id, "| compte:", (k.client_email || "").split("@")[0]);
             console.log("clé privée présente:", !!k.private_key);
+            // Adresse du compte de service (pas secrète) : à inviter dans Play Console.
+            console.log("::notice title=Compte de service::" + k.client_email);
             console.log("rubriques du fichier:", Object.keys(k).join(", "));
             if (!ok) { console.log("Ce n est pas une clé de compte de service complète."); process.exit(1); }
             if (k.project_id !== "malam-a1f50") { console.log("Attention : la clé appartient à un autre projet."); process.exit(1); }
@@ -113,7 +116,7 @@ jobs:
         run: |
           printf '%s' "$KEY" > "$RUNNER_TEMP/sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          (cd firestore-tests && node enable-email-auth.mjs && node diagnose-sms.mjs)
+          (cd firestore-tests && node enable-email-auth.mjs && node diagnose-sms.mjs && node sync-fingerprints.mjs)
           rm -f "$RUNNER_TEMP/sa.json"
 
       - name: Publier les Cloud Functions

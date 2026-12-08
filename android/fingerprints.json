@@ -1,0 +1,32 @@
+{
+  "_comment": "Empreintes des certificats de Mâlem (publiques, pas secrètes). GitHub les ajoute automatiquement dans Firebase (application Android) et dans la clé Google Maps « Malem Maps Android ». Pour en ajouter une, il suffit de l'écrire ici.",
+  "package": "ma.rtsjob.malem",
+  "mapsKeyName": "Malem Maps Android",
+  "certificates": [
+    {
+      "name": "Clé de debug (APK de test)",
+      "sha1": "CE:17:5E:9C:E4:B8:86:D9:AC:62:F2:2C:44:B7:93:C5:E8:8E:1C:59",
+      "sha256": "57:5C:72:FF:7E:59:3F:55:F0:94:6F:09:C2:E3:0B:20:78:75:A5:DE:D1:70:6E:EA:DB:06:A3:D6:94:8B:B1:2A"
+    },
+    {
+      "name": "Clé d'envoi (upload)",
+      "sha1": "44:24:C7:5A:F2:83:88:D0:70:4F:B2:84:B6:C6:44:F9:80:83:62:C9",
+      "sha256": "67:73:5E:86:37:0B:E9:7F:4C:9F:92:96:62:92:A3:F5:32:47:0B:FE:BE:15:3E:EE:14:99:F3:08:DF:B7:58:E6"
+    },
+    {
+      "name": "Google Play (signature de l'application, clé 1)",
+      "sha1": "8E:AF:0A:26:80:12:85:46:44:B8:07:83:B7:33:F7:F3:FB:68:6C:00",
+      "sha256": "BA:9C:01:84:7C:CE:94:28:55:A3:97:10:96:70:3B:40:BD:60:7B:1B:31:9F:30:BB:A0:65:A2:70:DB:24:7E:29"
+    },
+    {
+      "name": "Google Play (clé 2)",
+      "sha1": "1F:12:4E:6D:F3:9E:C6:CA:A1:42:77:EA:5F:8A:BC:64:A3:2F:8B:C0",
+      "sha256": "A4:34:C1:16:00:BB:66:45:84:80:EB:DF:6F:EF:D9:03:FB:28:75:DE:A9:A0:E3:68:A5:FD:12:1D:BE:74:AA:D3"
+    },
+    {
+      "name": "Google Play (clé 3)",
+      "sha1": "C6:7D:4B:76:0B:02:4A:0C:F1:75:E0:85:12:E7:00:FE:96:D5:D0:21",
+      "sha256": "5C:1F:09:21:A9:E5:05:09:52:74:70:46:72:92:57:84:0F:F3:1A:B3:E5:2E:B1:3E:1B:5B:64:58:90:65:15:31"
+    }
+  ]
+}

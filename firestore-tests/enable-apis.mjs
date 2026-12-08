@@ -12,6 +12,10 @@ const APIS = [
   'identitytoolkit.googleapis.com',
   // Carte des artisans dans l'application Android.
   'maps-android-backend.googleapis.com',
+  // Envoi automatique des versions dans Google Play.
+  'androidpublisher.googleapis.com',
+  // Ajout automatique des empreintes SHA-1 dans la clé Google Maps.
+  'apikeys.googleapis.com',
 ];
 
 const client = await new GoogleAuth({

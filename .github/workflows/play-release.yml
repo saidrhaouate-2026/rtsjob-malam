@@ -1,0 +1,113 @@
+# Construit Mâlem et l'envoie dans Google Play (piste « Internal testing »).
+# Se lance tout seul quand le numéro de version change (pubspec.yaml), ou à la
+# main (onglet Actions → Publication Google Play → Run workflow).
+# Secrets GitHub nécessaires (jamais dans le code) :
+#   FIREBASE_SERVICE_ACCOUNT  compte de service (invité dans Play Console)
+#   ANDROID_KEYSTORE_BASE64   fichier malem-upload.jks encodé en base64
+#   ANDROID_KEYSTORE_PASSWORD mot de passe du fichier .jks
+#   ANDROID_KEY_PASSWORD      mot de passe de la clé
+#   GOOGLE_SERVICES_JSON      contenu de android/app/google-services.json
+#   MAPS_API_KEY              clé Google Maps (restreinte à l'application)
+name: Publication Google Play
+
+on:
+  push:
+    branches: [main]
+    paths: [pubspec.yaml]
+  workflow_dispatch:
+    inputs:
+      track:
+        description: 'Piste Google Play'
+        default: internal
+        type: choice
+        options: [internal, alpha]
+
+concurrency:
+  group: play-release
+  cancel-in-progress: false
+
+jobs:
+  build-and-upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Vérifier les secrets
+        id: secrets
+        env:
+          A: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          B: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          C: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          D: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          E: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          F: ${{ secrets.MAPS_API_KEY }}
+        run: |
+          missing=""
+          [ -z "$A" ] && missing="$missing FIREBASE_SERVICE_ACCOUNT"
+          [ -z "$B" ] && missing="$missing ANDROID_KEYSTORE_BASE64"
+          [ -z "$C" ] && missing="$missing ANDROID_KEYSTORE_PASSWORD"
+          [ -z "$D" ] && missing="$missing ANDROID_KEY_PASSWORD"
+          [ -z "$E" ] && missing="$missing GOOGLE_SERVICES_JSON"
+          [ -z "$F" ] && missing="$missing MAPS_API_KEY"
+          if [ -n "$missing" ]; then
+            echo "::warning title=Publication Google Play::Secrets absents :$missing (publication ignorée)"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-java@v4
+        if: steps.secrets.outputs.ok == 'true'
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: subosito/flutter-action@v2
+        if: steps.secrets.outputs.ok == 'true'
+        with:
+          flutter-version: 3.50.1
+          channel: stable
+          cache: true
+
+      - name: Tests de l'application
+        if: steps.secrets.outputs.ok == 'true'
+        run: flutter test
+
+      - name: Préparer la signature et la configuration (sans les afficher)
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PW: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          GSJ: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          MAPS: ${{ secrets.MAPS_API_KEY }}
+        run: |
+          printf '%s' "$KEYSTORE" | base64 -d > android/app/malem-upload.jks
+          printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=malem-upload\nstoreFile=malem-upload.jks\n' "$STORE_PW" "$KEY_PW" > android/key.properties
+          printf '%s' "$GSJ" > android/app/google-services.json
+          printf 'MAPS_API_KEY=%s\n' "$MAPS" > android/secrets.properties
+
+      - name: Construire le fichier AAB signé
+        if: steps.secrets.outputs.ok == 'true'
+        run: flutter build appbundle --release
+
+      - uses: actions/setup-node@v4
+        if: steps.secrets.outputs.ok == 'true'
+        with:
+          node-version: 22
+
+      - name: Envoyer dans Google Play
+        if: steps.secrets.outputs.ok == 'true'
+        env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PLAY_TRACK: ${{ inputs.track || 'internal' }}
+        run: |
+          printf '%s' "$KEY" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          cd firestore-tests && npm ci
+          node upload-play.mjs ../build/app/outputs/bundle/release/app-release.aab ../store/release-notes.txt
+          rm -f "$RUNNER_TEMP/sa.json"
+
+      - name: Effacer les fichiers secrets
+        if: always()
+        run: rm -f android/app/malem-upload.jks android/key.properties android/app/google-services.json android/secrets.properties
