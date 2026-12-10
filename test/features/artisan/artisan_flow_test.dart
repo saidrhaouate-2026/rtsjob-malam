@@ -131,6 +131,36 @@ Future<void> tap(WidgetTester tester, Finder f) async {
 }
 
 void main() {
+  testWidgets('le client propose un prix : accepter, puis garder le sien', (
+    tester,
+  ) async {
+    await pumpArtisan(tester);
+    await tap(tester, find.byKey(const Key('online-switch')));
+    await tap(tester, find.byKey(const Key('accept-price-proche')));
+    await tap(tester, find.byKey(const Key('send-offer')));
+    Offer mine() =>
+        offers.offers[InMemoryOfferRepository.key('proche', 'youssef')]!;
+    expect(mine().price, 200);
+
+    // Le client propose 170 DH : bandeau sur la carte de la demande.
+    await offers.proposeCounter(mine(), 170);
+    await settle(tester);
+    expect(find.text('Le client propose 170 DH'), findsOneWidget);
+    await tap(tester, find.byKey(const Key('accept-counter-proche')));
+    expect(mine().price, 170);
+    expect(mine().counterStatus, CounterStatus.accepted);
+    expect(find.byKey(const Key('counter-banner-proche')), findsNothing);
+    expect(find.text('Votre offre : 170 DH · 30 min'), findsOneWidget);
+
+    // Nouvelle proposition à 150 DH : l'artisan garde son prix.
+    await offers.proposeCounter(mine(), 150);
+    await settle(tester);
+    await tap(tester, find.byKey(const Key('keep-price-proche')));
+    expect(mine().price, 170);
+    expect(mine().counterStatus, CounterStatus.declined);
+    expect(mine().counterCount, 2);
+  });
+
   testWidgets('artisan en attente : message, interrupteur bloqué', (
     tester,
   ) async {

@@ -1502,4 +1502,68 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get statsError => 'تعذر تحميل الإحصائيات.';
+
+  @override
+  String get counterOfferButton => 'اقترح ثمني';
+
+  @override
+  String get counterDialogTitle => 'اقترح ثمنك';
+
+  @override
+  String counterDialogBody(String name, int price) {
+    return '$name يطلب $price درهم. اقترح ثمناً أقل: يمكنه قبوله أو الإبقاء على ثمنه.';
+  }
+
+  @override
+  String counterLeft(int count) {
+    return 'الاقتراحات المتبقية: $count';
+  }
+
+  @override
+  String get counterSend => 'إرسال اقتراحي';
+
+  @override
+  String get counterSentSnack => 'تم إرسال اقتراحك إلى الحرفي.';
+
+  @override
+  String counterPendingLabel(int price, String name) {
+    return 'اقتراحك: $price درهم · في انتظار رد $name';
+  }
+
+  @override
+  String counterAcceptedLabel(String name) {
+    return '$name قبل ثمنك.';
+  }
+
+  @override
+  String counterDeclinedLabel(String name) {
+    return '$name احتفظ بثمنه.';
+  }
+
+  @override
+  String get counterError => 'تعذر إرسال الاقتراح. حاول مرة أخرى.';
+
+  @override
+  String counterReceived(int price) {
+    return 'الزبون يقترح $price درهم';
+  }
+
+  @override
+  String counterReceivedHint(int price) {
+    return 'عرضك: $price درهم. اقبل ثمنه أو احتفظ بثمنك.';
+  }
+
+  @override
+  String acceptCounter(int price) {
+    return 'قبول $price درهم';
+  }
+
+  @override
+  String get keepMyPrice => 'الإبقاء على ثمني';
+
+  @override
+  String get counterAcceptedSnack => 'تم قبول الثمن. يمكن للزبون الآن اختيارك.';
+
+  @override
+  String get counterKeptSnack => 'احتفظت بثمنك.';
 }

@@ -646,6 +646,7 @@ class InMemoryOfferRepository implements OfferRepository {
     required String artisanPhone,
     String? artisanPhoto,
   }) async {
+    final existing = offers[key(requestId, artisan.uid)];
     put(
       Offer(
         requestId: requestId,
@@ -663,6 +664,11 @@ class InMemoryOfferRepository implements OfferRepository {
         artisanJobs: artisan.jobsCount,
         artisanVerified: artisan.verifiedCin,
         artisanLocation: artisan.location,
+        counterPrice: existing?.counterPrice,
+        counterCount: existing?.counterCount ?? 0,
+        counterStatus: existing?.counterStatus == CounterStatus.pending
+            ? CounterStatus.declined
+            : existing?.counterStatus ?? CounterStatus.none,
       ),
     );
   }
@@ -679,6 +685,44 @@ class InMemoryOfferRepository implements OfferRepository {
   @override
   Future<void> decline(String requestId, String artisanId) async =>
       _setStatus(requestId, artisanId, OfferStatus.declined);
+
+  @override
+  Future<void> proposeCounter(Offer offer, int price) async {
+    final o = offers[key(offer.requestId, offer.artisanId)];
+    if (o == null ||
+        !o.canCounter ||
+        !OfferRules.isValidCounter(price, o.price)) {
+      throw StateError('Proposition refusée');
+    }
+    put(
+      o.withCounter(
+        counterPrice: price,
+        counterStatus: CounterStatus.pending,
+        counterCount: o.counterCount + 1,
+      ),
+    );
+  }
+
+  @override
+  Future<void> answerCounter(
+    Offer offer, {
+    required bool accept,
+    required ArtisanProfile artisan,
+    required String artisanName,
+    required String artisanPhone,
+    String? artisanPhoto,
+  }) async {
+    final o = offers[key(offer.requestId, offer.artisanId)];
+    if (o == null || !o.hasPendingCounter) {
+      throw StateError('Aucune proposition en attente');
+    }
+    put(
+      o.withCounter(
+        price: accept ? o.counterPrice : o.price,
+        counterStatus: accept ? CounterStatus.accepted : CounterStatus.declined,
+      ),
+    );
+  }
 }
 
 /// Avis en mémoire.

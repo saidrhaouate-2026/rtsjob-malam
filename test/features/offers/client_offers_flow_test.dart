@@ -116,6 +116,54 @@ Future<void> tap(WidgetTester tester, Finder f) async {
 }
 
 void main() {
+  testWidgets('le client propose son prix ; l’artisan accepte', (tester) async {
+    await pumpClient(tester);
+    offers.put(offerFrom('youssef', 'Youssef', 500));
+    await settle(tester);
+
+    await tap(tester, find.byKey(const Key('counter-youssef')));
+    // Départ : le prix que le client avait proposé (250 DH).
+    expect(find.byKey(const Key('counter-input')), findsOneWidget);
+    expect(find.text('250'), findsOneWidget);
+    await tap(tester, find.byKey(const Key('counter-plus')));
+    expect(find.text('260'), findsOneWidget);
+    // Pas plus cher que l'artisan.
+    await tester.enterText(find.byKey(const Key('counter-input')), '500');
+    await settle(tester);
+    expect(
+      tester
+          .widget<FilledButton>(find.byKey(const Key('counter-send')))
+          .onPressed,
+      isNull,
+    );
+    await tester.enterText(find.byKey(const Key('counter-input')), '350');
+    await settle(tester);
+    await tap(tester, find.byKey(const Key('counter-send')));
+
+    final sent = offers.offers[InMemoryOfferRepository.key('r1', 'youssef')]!;
+    expect(sent.counterPrice, 350);
+    expect(sent.counterStatus, CounterStatus.pending);
+    expect(sent.counterCount, 1);
+    expect(
+      find.text(
+        'Votre proposition : 350 DH · en attente de la réponse de Youssef',
+      ),
+      findsOneWidget,
+    );
+    // Une seule proposition à la fois.
+    expect(find.byKey(const Key('counter-youssef')), findsNothing);
+
+    // L'artisan accepte : l'offre passe à 350 DH.
+    offers.put(
+      sent.withCounter(price: 350, counterStatus: CounterStatus.accepted),
+    );
+    await settle(tester);
+    expect(find.text('Youssef a accepté votre prix.'), findsOneWidget);
+    expect(find.text('350 DH'), findsWidgets);
+    // Encore 2 propositions possibles.
+    expect(find.byKey(const Key('counter-youssef')), findsOneWidget);
+  });
+
   testWidgets('les offres arrivent en direct avec nom, note, distance, prix', (
     tester,
   ) async {

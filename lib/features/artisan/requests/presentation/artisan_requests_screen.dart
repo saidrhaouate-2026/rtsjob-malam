@@ -1,5 +1,6 @@
 import 'dart:async';
 
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show NumberFormat;
@@ -26,6 +27,7 @@ import '../../domain/artisan_profile.dart';
 import '../../../media/presentation/media_widgets.dart';
 import '../../../tracking/domain/mission_flow.dart';
 import '../../presentation/artisan_providers.dart';
+import '../../../offers/presentation/counter_offer_widgets.dart';
 
 /// Demandes à proximité (écran 6).
 class ArtisanRequestsScreen extends ConsumerStatefulWidget {
@@ -387,6 +389,10 @@ class _RequestCard extends ConsumerWidget {
                 key: Key('my-offer-${request.id}'),
                 style: text.titleMedium?.copyWith(color: colors.primary),
               ),
+              if (offer.hasPendingCounter) ...[
+                const SizedBox(height: 10),
+                CounterOfferBanner(offer: offer),
+              ],
               const SizedBox(height: 10),
               OutlinedButton.icon(
                 onPressed: () =>

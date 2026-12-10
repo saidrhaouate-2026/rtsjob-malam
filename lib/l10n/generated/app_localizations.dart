@@ -2791,6 +2791,102 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Impossible de charger les statistiques.'**
   String get statsError;
+
+  /// No description provided for @counterOfferButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposer mon prix'**
+  String get counterOfferButton;
+
+  /// No description provided for @counterDialogTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposer votre prix'**
+  String get counterDialogTitle;
+
+  /// No description provided for @counterDialogBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} demande {price} DH. Proposez un prix plus bas : il pourra l\'accepter ou garder son prix.'**
+  String counterDialogBody(String name, int price);
+
+  /// No description provided for @counterLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Propositions restantes : {count}'**
+  String counterLeft(int count);
+
+  /// No description provided for @counterSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer ma proposition'**
+  String get counterSend;
+
+  /// No description provided for @counterSentSnack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Proposition envoyée à l\'artisan.'**
+  String get counterSentSnack;
+
+  /// No description provided for @counterPendingLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre proposition : {price} DH · en attente de la réponse de {name}'**
+  String counterPendingLabel(int price, String name);
+
+  /// No description provided for @counterAcceptedLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} a accepté votre prix.'**
+  String counterAcceptedLabel(String name);
+
+  /// No description provided for @counterDeclinedLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} garde son prix.'**
+  String counterDeclinedLabel(String name);
+
+  /// No description provided for @counterError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'envoyer la proposition. Réessayez.'**
+  String get counterError;
+
+  /// No description provided for @counterReceived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client propose {price} DH'**
+  String counterReceived(int price);
+
+  /// No description provided for @counterReceivedHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre offre : {price} DH. Acceptez son prix ou gardez le vôtre.'**
+  String counterReceivedHint(int price);
+
+  /// No description provided for @acceptCounter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter {price} DH'**
+  String acceptCounter(int price);
+
+  /// No description provided for @keepMyPrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Garder mon prix'**
+  String get keepMyPrice;
+
+  /// No description provided for @counterAcceptedSnack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix accepté. Le client peut maintenant vous choisir.'**
+  String get counterAcceptedSnack;
+
+  /// No description provided for @counterKeptSnack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous gardez votre prix.'**
+  String get counterKeptSnack;
 }
 
 class _AppLocalizationsDelegate

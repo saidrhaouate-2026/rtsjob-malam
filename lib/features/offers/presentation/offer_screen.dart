@@ -13,6 +13,7 @@ import '../../requests/domain/service_request.dart';
 import '../../requests/presentation/request_providers.dart';
 import '../../requests/presentation/request_widgets.dart';
 import '../domain/offer.dart';
+import 'counter_offer_widgets.dart';
 import '../../media/presentation/media_widgets.dart';
 
 /// Proposer son prix (écran 7).
@@ -184,6 +185,18 @@ class _OfferScreenState extends ConsumerState<OfferScreen> {
                 ),
               ),
             ),
+            if (open && existing != null && existing.hasPendingCounter)
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: CounterOfferBanner(
+                  offer: existing,
+                  onAnswered: (accepted) {
+                    if (accepted) {
+                      setState(() => _price = existing.counterPrice);
+                    }
+                  },
+                ),
+              ),
             if (!open)
               Padding(
                 padding: const EdgeInsets.only(top: 16),

@@ -17,6 +17,7 @@ import '../../requests/presentation/request_providers.dart';
 import '../../tracking/presentation/tracking_providers.dart';
 import '../../tracking/presentation/tracking_widgets.dart';
 import '../domain/offer.dart';
+import 'counter_offer_widgets.dart';
 
 /// Offres reçues par le client, en temps réel (écran 3).
 class OffersSection extends ConsumerWidget {
@@ -139,6 +140,28 @@ class _OfferCardState extends ConsumerState<OfferCard> {
       messenger.showSnackBar(SnackBar(content: Text(l10n.offerDeclinedSnack)));
     } catch (e) {
       showErrorSnackBar(messenger, l10n.saveError, e);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _counter() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final price = await showCounterDialog(
+      context,
+      offer: widget.offer,
+      clientPrice: widget.request.clientPrice,
+    );
+    if (price == null || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(offerRepositoryProvider)
+          .proposeCounter(widget.offer, price);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.counterSentSnack)));
+    } catch (e) {
+      showErrorSnackBar(messenger, l10n.counterError, e);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -281,6 +304,10 @@ class _OfferCardState extends ConsumerState<OfferCard> {
                 ),
               ),
             ],
+            if (o.counterStatus != CounterStatus.none) ...[
+              const SizedBox(height: 8),
+              _CounterInfo(offer: o),
+            ],
             const SizedBox(height: 12),
             Row(
               children: [
@@ -301,9 +328,60 @@ class _OfferCardState extends ConsumerState<OfferCard> {
                 ),
               ],
             ),
+            if (o.canCounter) ...[
+              const SizedBox(height: 6),
+              TextButton.icon(
+                key: Key('counter-${o.artisanId}'),
+                onPressed: _busy ? null : _counter,
+                icon: const Icon(Icons.handshake_outlined),
+                label: Text(l10n.counterOfferButton),
+              ),
+            ],
           ],
         ),
       ),
+    );
+  }
+}
+
+/// État de la proposition de prix du client sur cette offre.
+class _CounterInfo extends StatelessWidget {
+  const _CounterInfo({required this.offer});
+
+  final Offer offer;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+    final o = offer;
+    final (icon, label, color) = switch (o.counterStatus) {
+      CounterStatus.pending => (
+        Icons.hourglass_top,
+        l10n.counterPendingLabel(o.counterPrice ?? 0, o.artisanName),
+        colors.onSurfaceVariant,
+      ),
+      CounterStatus.accepted => (
+        Icons.check_circle_outline,
+        l10n.counterAcceptedLabel(o.artisanName),
+        colors.primary,
+      ),
+      _ => (
+        Icons.info_outline,
+        l10n.counterDeclinedLabel(o.artisanName),
+        colors.onSurfaceVariant,
+      ),
+    };
+    return Row(
+      key: Key('counter-info-${o.artisanId}'),
+      children: [
+        Icon(icon, size: 18, color: color),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(label, style: text.bodyMedium?.copyWith(color: color)),
+        ),
+      ],
     );
   }
 }
