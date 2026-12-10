@@ -726,5 +726,92 @@
   "statsApproved": "Validés",
   "statsPending": "En attente",
   "statsPullHint": "Tirez vers le bas pour mettre à jour.",
-  "statsError": "Impossible de charger les statistiques."
+  "statsError": "Impossible de charger les statistiques.",
+  "counterOfferButton": "Proposer mon prix",
+  "counterDialogTitle": "Proposer votre prix",
+  "counterDialogBody": "{name} demande {price} DH. Proposez un prix plus bas : il pourra l'accepter ou garder son prix.",
+  "@counterDialogBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "counterLeft": "Propositions restantes : {count}",
+  "@counterLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "counterSend": "Envoyer ma proposition",
+  "counterSentSnack": "Proposition envoyée à l'artisan.",
+  "counterPendingLabel": "Votre proposition : {price} DH · en attente de la réponse de {name}",
+  "@counterPendingLabel": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "counterAcceptedLabel": "{name} a accepté votre prix.",
+  "@counterAcceptedLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "counterDeclinedLabel": "{name} garde son prix.",
+  "@counterDeclinedLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "counterError": "Impossible d'envoyer la proposition. Réessayez.",
+  "counterReceived": "Le client propose {price} DH",
+  "@counterReceived": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "counterReceivedHint": "Votre offre : {price} DH. Acceptez son prix ou gardez le vôtre.",
+  "@counterReceivedHint": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "acceptCounter": "Accepter {price} DH",
+  "@acceptCounter": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "keepMyPrice": "Garder mon prix",
+  "counterAcceptedSnack": "Prix accepté. Le client peut maintenant vous choisir.",
+  "counterKeptSnack": "Vous gardez votre prix.",
+  "counterSectionTitle": "{count, plural, =1{Un client propose un autre prix} other{{count} clients proposent un autre prix}}",
+  "otherRequestsTitle": "Autres demandes",
+  "@counterSectionTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

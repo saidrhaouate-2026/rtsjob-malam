@@ -1530,4 +1530,83 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get statsError => 'Impossible de charger les statistiques.';
+
+  @override
+  String get counterOfferButton => 'Proposer mon prix';
+
+  @override
+  String get counterDialogTitle => 'Proposer votre prix';
+
+  @override
+  String counterDialogBody(String name, int price) {
+    return '$name demande $price DH. Proposez un prix plus bas : il pourra l\'accepter ou garder son prix.';
+  }
+
+  @override
+  String counterLeft(int count) {
+    return 'Propositions restantes : $count';
+  }
+
+  @override
+  String get counterSend => 'Envoyer ma proposition';
+
+  @override
+  String get counterSentSnack => 'Proposition envoyée à l\'artisan.';
+
+  @override
+  String counterPendingLabel(int price, String name) {
+    return 'Votre proposition : $price DH · en attente de la réponse de $name';
+  }
+
+  @override
+  String counterAcceptedLabel(String name) {
+    return '$name a accepté votre prix.';
+  }
+
+  @override
+  String counterDeclinedLabel(String name) {
+    return '$name garde son prix.';
+  }
+
+  @override
+  String get counterError => 'Impossible d\'envoyer la proposition. Réessayez.';
+
+  @override
+  String counterReceived(int price) {
+    return 'Le client propose $price DH';
+  }
+
+  @override
+  String counterReceivedHint(int price) {
+    return 'Votre offre : $price DH. Acceptez son prix ou gardez le vôtre.';
+  }
+
+  @override
+  String acceptCounter(int price) {
+    return 'Accepter $price DH';
+  }
+
+  @override
+  String get keepMyPrice => 'Garder mon prix';
+
+  @override
+  String get counterAcceptedSnack =>
+      'Prix accepté. Le client peut maintenant vous choisir.';
+
+  @override
+  String get counterKeptSnack => 'Vous gardez votre prix.';
+
+  @override
+  String counterSectionTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clients proposent un autre prix',
+      one: 'Un client propose un autre prix',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get otherRequestsTitle => 'Autres demandes';
 }
