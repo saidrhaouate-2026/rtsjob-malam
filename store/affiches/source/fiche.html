@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Hand – fiches A4</title>
+<style>
+@font-face { font-family:"SG"; src:url("file:///home/user/rtsjob-malam/assets/fonts/SpaceGrotesk.ttf"); font-weight:300 700; }
+@font-face { font-family:"Inter"; src:url("file:///home/user/rtsjob-malam/assets/fonts/Inter.ttf"); font-weight:100 900; }
+@font-face { font-family:"Cairo"; src:url("file:///home/user/rtsjob-malam/assets/fonts/Cairo.ttf"); font-weight:200 1000; }
+@page { size:A4; margin:0; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:"Inter",sans-serif; color:#17211E; }
+.page { width:210mm; height:297mm; position:relative; overflow:hidden; page-break-after:always; display:flex; flex-direction:column; }
+.page:last-child { page-break-after:auto; }
+.top { padding:14mm 14mm 10mm; color:#fff; }
+.artisan .top { background:#121A18; }
+.client .top { background:#2563EB; }
+.brand { display:flex; align-items:center; gap:5mm; }
+.brand img { width:20mm; height:20mm; border-radius:5mm; box-shadow:0 0 0 1mm #fff; }
+.brand b { font-family:"SG"; font-size:15mm; line-height:1; letter-spacing:-0.5mm; }
+.brand span { display:block; font-size:4mm; opacity:.8; margin-top:1mm; }
+h1 { font-family:"SG"; font-weight:700; font-size:13mm; line-height:1.05; margin-top:9mm; letter-spacing:-0.3mm; }
+.artisan h1 em { color:#F2A33A; font-style:normal; }
+.client h1 em { color:#FFD58A; font-style:normal; }
+.ar { font-family:"Cairo",sans-serif; direction:rtl; text-align:right; }
+.top .ar { font-size:9.5mm; font-weight:700; line-height:1.35; margin-top:5mm; }
+.body { flex:1; background:#F6F4EF; padding:9mm 14mm 0; display:grid; grid-template-columns:1fr 62mm; gap:8mm; }
+.pills { display:flex; flex-direction:column; gap:3mm; }
+.pill { background:#fff; border:0.3mm solid #E6E1D6; border-radius:4.5mm; padding:3.2mm 4.5mm; display:flex; justify-content:space-between; align-items:center; gap:4mm; }
+.pill .fr { font-weight:700; font-size:4.6mm; }
+.pill .ar { white-space:nowrap; font-size:4.8mm; font-weight:700; color:#4D5A56; }
+.artisan .pill { border-inline-start:2mm solid #F2A33A; }
+.client .pill { border-inline-start:2mm solid #2563EB; }
+h2 { font-family:"SG"; font-size:6mm; margin:7mm 0 3mm; }
+.steps { list-style:none; display:flex; flex-direction:column; gap:3mm; }
+.steps li { display:grid; grid-template-columns:9mm 1fr; gap:3mm; align-items:start; }
+.num { width:9mm; height:9mm; border-radius:50%; color:#fff; font-family:"SG"; font-weight:700; font-size:5mm; display:flex; align-items:center; justify-content:center; }
+.artisan .num { background:#F2A33A; color:#121A18; }
+.client .num { background:#2563EB; }
+.steps .fr { font-size:4.4mm; font-weight:600; line-height:1.3; }
+.steps .ar { font-size:4.3mm; color:#4D5A56; line-height:1.4; }
+.qrbox { background:#fff; border-radius:6mm; border:0.3mm solid #E6E1D6; padding:5mm; text-align:center; align-self:start; }
+.qrbox img { width:52mm; height:52mm; display:block; margin:0 auto; }
+.qrbox .scan { font-family:"SG"; font-weight:700; font-size:5.2mm; margin-top:3.5mm; }
+.qrbox .ar { text-align:center; font-size:5mm; font-weight:700; }
+.qrbox .gp { margin-top:3mm; font-size:3.4mm; color:#4D5A56; }
+.trades { margin-top:6mm; font-size:3.6mm; color:#4D5A56; line-height:1.6; }
+.trades b { color:#17211E; }
+.foot { background:#fff; border-top:0.3mm solid #E6E1D6; padding:5mm 14mm; display:flex; justify-content:space-between; align-items:center; font-size:3.8mm; color:#4D5A56; }
+.foot b { color:#17211E; font-family:"SG"; }
+.tag { display:inline-block; margin-top:6mm; padding:2mm 4mm; border-radius:3mm; font-weight:700; font-size:4.2mm; }
+.artisan .tag { background:#F2A33A; color:#121A18; }
+.client .tag { background:#fff; color:#2563EB; }
+</style>
+</head>
+<body>
+
+<!-- ============ FICHE ARTISANS ============ -->
+<section class="page artisan">
+  <div class="top">
+    <div class="brand"><img src="logo.png" alt=""><div><b>Hand</b><span>Tanger · artisans</span></div></div>
+    <h1>Artisan ?<br>Recevez des <em>clients près de chez vous.</em></h1>
+    <p class="ar">عندك حرفة؟ توصّل بزبناء قريبين منك كل نهار</p>
+    <span class="tag">100 % gratuit · مجاني</span>
+  </div>
+  <div class="body">
+    <div>
+      <div class="pills">
+        <div class="pill"><span class="fr">Sans commission</span><span class="ar">بلا عمولة</span></div>
+        <div class="pill"><span class="fr">Vous fixez votre prix</span><span class="ar">نتا لي كتحدد الثمن</span></div>
+        <div class="pill"><span class="fr">Payé en espèces, directement</span><span class="ar">الخلاص نقداً ومباشرة</span></div>
+      </div>
+      <h2>Comment ça marche</h2>
+      <ol class="steps">
+        <li><span class="num">1</span><div><p class="fr">Scannez le code et installez Hand</p><p class="ar">سكاني الكود وحمّل تطبيق هاند</p></div></li>
+        <li><span class="num">2</span><div><p class="fr">Choisissez « Artisan » et vos métiers</p><p class="ar">اختار «حرفي» والحرف ديالك</p></div></li>
+        <li><span class="num">3</span><div><p class="fr">Recevez les demandes proches et proposez votre prix</p><p class="ar">توصّل بالطلبات القريبة واقترح الثمن ديالك</p></div></li>
+      </ol>
+    </div>
+    <div>
+      <div class="qrbox">
+        <img src="qr.svg" alt="QR code">
+        <p class="scan">Scannez-moi</p>
+        <p class="ar">سكاني باش تحمّل</p>
+        <p class="gp">Android · Google Play</p>
+      </div>
+      <p class="trades"><b>Plomberie</b> · <b>Électricité</b> · <b>Peinture</b> · Menuiserie · Climatisation · Serrurerie · Maçonnerie · Carrelage · Plâtre / Gebs · Aluminium · Ferronnerie · Étanchéité · Électroménager · Jardinage · Ménage · Déménagement</p>
+    </div>
+  </div>
+  <div class="foot"><span><b>Hand</b> — RTSJOB, Tanger</span><span>hand.app.contact@gmail.com</span></div>
+</section>
+
+<!-- ============ FICHE CLIENTS ============ -->
+<section class="page client">
+  <div class="top">
+    <div class="brand"><img src="logo.png" alt=""><div><b>Hand</b><span>Tanger · artisans</span></div></div>
+    <h1>Un artisan près de chez vous,<br><em>au bon prix.</em></h1>
+    <p class="ar">حرفي قريب منك، بالثمن لي يناسبك</p>
+    <span class="tag">Gratuit · مجاني</span>
+  </div>
+  <div class="body">
+    <div>
+      <div class="pills">
+        <div class="pill"><span class="fr">Plusieurs offres en minutes</span><span class="ar">عروض بزاف فدقايق</span></div>
+        <div class="pill"><span class="fr">Artisans vérifiés et notés</span><span class="ar">حرفيين موثوقين ومقيّمين</span></div>
+        <div class="pill"><span class="fr">Paiement en espèces</span><span class="ar">الخلاص نقداً</span></div>
+      </div>
+      <h2>Comment ça marche</h2>
+      <ol class="steps">
+        <li><span class="num">1</span><div><p class="fr">Publiez votre demande : photo, message vocal, votre prix</p><p class="ar">نشر الطلب ديالك: صورة، رسالة صوتية، والثمن لي بغيتي</p></div></li>
+        <li><span class="num">2</span><div><p class="fr">Les artisans proches vous envoient leur offre</p><p class="ar">الحرفيين القريبين كيصيفطو ليك العروض ديالهم</p></div></li>
+        <li><span class="num">3</span><div><p class="fr">Comparez prix, note et délai, puis choisissez</p><p class="ar">قارن الثمن والتقييم والوقت، واختار</p></div></li>
+      </ol>
+    </div>
+    <div>
+      <div class="qrbox">
+        <img src="qr.svg" alt="QR code">
+        <p class="scan">Scannez-moi</p>
+        <p class="ar">سكاني باش تحمّل</p>
+        <p class="gp">Android · Google Play</p>
+      </div>
+      <p class="trades"><b>Fuite d'eau, panne électrique, peinture, serrure bloquée…</b><br>16 métiers disponibles.</p>
+    </div>
+  </div>
+  <div class="foot"><span><b>Hand</b> — RTSJOB, Tanger</span><span>hand.app.contact@gmail.com</span></div>
+</section>
+
+</body>
+</html>
