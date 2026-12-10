@@ -116,7 +116,10 @@ export type Event =
   | { kind: 'onSite'; artisanName: string }
   | { kind: 'done'; artisanName: string }
   | { kind: 'cancelled' }
-  | { kind: 'noOffer'; trade: string; relaunchesLeft: number };
+  | { kind: 'noOffer'; trade: string; relaunchesLeft: number }
+  | { kind: 'counterOffer'; price: number; offerPrice: number }
+  | { kind: 'counterAccepted'; artisanName: string; price: number }
+  | { kind: 'counterDeclined'; artisanName: string; price: number };
 
 export function message(e: Event, lang: Lang): Message {
   const fr = lang === 'fr';
@@ -168,11 +171,35 @@ export function message(e: Event, lang: Lang): Message {
               : 'انشر طلباً جديداً، بثمن أعلى قليلاً إن أمكن.',
           };
     }
+    case 'counterOffer':
+      return fr
+        ? { title: `Le client propose ${e.price} DH`, body: `Votre offre : ${e.offerPrice} DH. Acceptez son prix ou gardez le vôtre.` }
+        : { title: `الزبون يقترح ${e.price} درهم`, body: `عرضك: ${e.offerPrice} درهم. اقبل ثمنه أو احتفظ بثمنك.` };
+    case 'counterAccepted':
+      return fr
+        ? { title: `${e.artisanName} accepte ${e.price} DH`, body: "Choisissez-le pour confirmer l'intervention." }
+        : { title: `${e.artisanName} قبل ${e.price} درهم`, body: 'اختره لتأكيد التدخل.' };
+    case 'counterDeclined':
+      return fr
+        ? { title: `${e.artisanName} garde son prix`, body: `Son offre reste à ${e.price} DH.` }
+        : { title: `${e.artisanName} احتفظ بثمنه`, body: `عرضه يبقى ${e.price} درهم.` };
     case 'cancelled':
       return fr
         ? { title: 'Demande annulée', body: 'Le client a annulé cette intervention.' }
         : { title: 'تم إلغاء الطلب', body: 'ألغى الزبون هذا التدخل.' };
   }
+}
+
+/** Quelle notification envoyer quand la proposition de prix du client change. */
+export function counterEvent(
+  before: string | undefined,
+  after: string | undefined,
+): 'counterOffer' | 'counterAccepted' | 'counterDeclined' | null {
+  if (before === after) return null;
+  if (after === 'pending') return 'counterOffer';
+  if (before === 'pending' && after === 'accepted') return 'counterAccepted';
+  if (before === 'pending' && after === 'declined') return 'counterDeclined';
+  return null;
 }
 
 /** Quelle notification envoyer quand le statut d'une demande change. */

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  counterEvent,
   approxPoint,
   distanceKm,
   message,
@@ -36,6 +37,19 @@ test('messages en français et en arabe', () => {
   assert.equal(fr.body, 'Le client propose 250 DH.');
   const ar = message({ kind: 'newOffer', artisanName: 'Haitam', price: 300 }, 'ar');
   assert.equal(ar.body, 'Haitam يقترح 300 درهم.');
+});
+
+test('proposition de prix du client → notifications', () => {
+  assert.equal(counterEvent(undefined, 'pending'), 'counterOffer');
+  assert.equal(counterEvent('declined', 'pending'), 'counterOffer');
+  assert.equal(counterEvent('pending', 'accepted'), 'counterAccepted');
+  assert.equal(counterEvent('pending', 'declined'), 'counterDeclined');
+  assert.equal(counterEvent('accepted', 'accepted'), null);
+  assert.equal(counterEvent(undefined, undefined), null);
+  const fr = message({ kind: 'counterOffer', price: 350, offerPrice: 500 }, 'fr');
+  assert.equal(fr.title, 'Le client propose 350 DH');
+  const ar = message({ kind: 'counterAccepted', artisanName: 'Haitam', price: 350 }, 'ar');
+  assert.equal(ar.title, 'Haitam قبل 350 درهم');
 });
 
 test('changements de statut → notification', () => {
