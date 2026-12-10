@@ -1595,4 +1595,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get counterKeptSnack => 'Vous gardez votre prix.';
+
+  @override
+  String counterSectionTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count clients proposent un autre prix',
+      one: 'Un client propose un autre prix',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get otherRequestsTitle => 'Autres demandes';
 }

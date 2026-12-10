@@ -464,5 +464,7 @@
   "acceptCounter": "قبول {price} درهم",
   "keepMyPrice": "الإبقاء على ثمني",
   "counterAcceptedSnack": "تم قبول الثمن. يمكن للزبون الآن اختيارك.",
-  "counterKeptSnack": "احتفظت بثمنك."
+  "counterKeptSnack": "احتفظت بثمنك.",
+  "counterSectionTitle": "{count, plural, =1{زبون يقترح ثمناً آخر} other{{count} زبناء يقترحون ثمناً آخر}}",
+  "otherRequestsTitle": "طلبات أخرى"
 }

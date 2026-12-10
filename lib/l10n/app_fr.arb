@@ -804,5 +804,14 @@
   },
   "keepMyPrice": "Garder mon prix",
   "counterAcceptedSnack": "Prix accepté. Le client peut maintenant vous choisir.",
-  "counterKeptSnack": "Vous gardez votre prix."
+  "counterKeptSnack": "Vous gardez votre prix.",
+  "counterSectionTitle": "{count, plural, =1{Un client propose un autre prix} other{{count} clients proposent un autre prix}}",
+  "otherRequestsTitle": "Autres demandes",
+  "@counterSectionTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

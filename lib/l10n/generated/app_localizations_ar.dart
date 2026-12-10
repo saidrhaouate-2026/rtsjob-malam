@@ -1566,4 +1566,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get counterKeptSnack => 'احتفظت بثمنك.';
+
+  @override
+  String counterSectionTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count زبناء يقترحون ثمناً آخر',
+      one: 'زبون يقترح ثمناً آخر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get otherRequestsTitle => 'طلبات أخرى';
 }

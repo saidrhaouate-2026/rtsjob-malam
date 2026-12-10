@@ -1,6 +1,5 @@
 import 'dart:async';
 
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show NumberFormat;
@@ -141,6 +140,18 @@ class _ArtisanRequestsScreenState extends ConsumerState<ArtisanRequestsScreen> {
             (r, distanceKm(here, r.location!)),
     ]..sort((a, b) => a.$2.compareTo(b.$2));
 
+    // Demandes où le client propose un autre prix : affichées en premier.
+    bool countered(ServiceRequest r) =>
+        ref.watch(myOfferProvider(r.id)).value?.hasPendingCounter ?? false;
+    final withCounter = [
+      for (final e in visible)
+        if (countered(e.$1)) e,
+    ];
+    final others = [
+      for (final e in visible)
+        if (!countered(e.$1)) e,
+    ];
+
     return Scaffold(
       appBar: AppBar(
         leading: const MenuButton(),
@@ -206,6 +217,31 @@ class _ArtisanRequestsScreenState extends ConsumerState<ArtisanRequestsScreen> {
             _MissionCard(request: mission),
             const SizedBox(height: 12),
           ],
+          // ---------- Prix proposés par les clients ----------
+          if (withCounter.isNotEmpty) ...[
+            Row(
+              key: const Key('counter-section'),
+              children: [
+                Icon(Icons.handshake_outlined, color: colors.primary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l10n.counterSectionTitle(withCounter.length),
+                    style: text.titleMedium?.copyWith(color: colors.primary),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            for (final (request, km) in withCounter) ...[
+              _RequestCard(request: request, km: km, now: now),
+              const SizedBox(height: 12),
+            ],
+            if (others.isNotEmpty) ...[
+              Text(l10n.otherRequestsTitle, style: text.titleMedium),
+              const SizedBox(height: 10),
+            ],
+          ],
           if (loadError != null) ...[
             Container(
               key: const Key('load-error'),
@@ -241,7 +277,7 @@ class _ArtisanRequestsScreenState extends ConsumerState<ArtisanRequestsScreen> {
               style: text.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
             ),
           ] else
-            for (final (request, km) in visible) ...[
+            for (final (request, km) in others) ...[
               _RequestCard(request: request, km: km, now: now),
               const SizedBox(height: 12),
             ],
@@ -325,8 +361,15 @@ class _RequestCard extends ConsumerWidget {
     final price = request.clientPrice;
     final pendingOffer = offer != null && offer.status == OfferStatus.pending;
 
+    final countered = pendingOffer && offer.hasPendingCounter;
     return Card(
       key: Key('request-${request.id}'),
+      shape: countered
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
+              side: BorderSide(color: colors.primary, width: 2),
+            )
+          : null,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -389,7 +432,7 @@ class _RequestCard extends ConsumerWidget {
                 key: Key('my-offer-${request.id}'),
                 style: text.titleMedium?.copyWith(color: colors.primary),
               ),
-              if (offer.hasPendingCounter) ...[
+              if (countered) ...[
                 const SizedBox(height: 10),
                 CounterOfferBanner(offer: offer),
               ],

@@ -146,10 +146,14 @@ void main() {
     await offers.proposeCounter(mine(), 170);
     await settle(tester);
     expect(find.text('Le client propose 170 DH'), findsOneWidget);
+    // En haut de l'écran principal, dans sa propre rubrique.
+    expect(find.byKey(const Key('counter-section')), findsOneWidget);
+    expect(find.text('Un client propose un autre prix'), findsOneWidget);
     await tap(tester, find.byKey(const Key('accept-counter-proche')));
     expect(mine().price, 170);
     expect(mine().counterStatus, CounterStatus.accepted);
     expect(find.byKey(const Key('counter-banner-proche')), findsNothing);
+    expect(find.byKey(const Key('counter-section')), findsNothing);
     expect(find.text('Votre offre : 170 DH · 30 min'), findsOneWidget);
 
     // Nouvelle proposition à 150 DH : l'artisan garde son prix.

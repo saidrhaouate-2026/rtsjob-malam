@@ -2887,6 +2887,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vous gardez votre prix.'**
   String get counterKeptSnack;
+
+  /// No description provided for @counterSectionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Un client propose un autre prix} other{{count} clients proposent un autre prix}}'**
+  String counterSectionTitle(int count);
+
+  /// No description provided for @otherRequestsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autres demandes'**
+  String get otherRequestsTitle;
 }
 
 class _AppLocalizationsDelegate
