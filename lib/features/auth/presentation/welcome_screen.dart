@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/router/session_redirect.dart';
+import '../../../core/settings/app_settings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/app_logo.dart';
@@ -11,6 +12,7 @@ import '../../profile/domain/app_user.dart';
 import '../../profile/presentation/profile_providers.dart';
 import '../../profile/presentation/role_screen.dart';
 import 'auth_providers.dart';
+import 'intro_screen.dart';
 
 /// Premier écran : s'inscrire comme client (A) ou artisan (B), ou se connecter.
 class WelcomeScreen extends ConsumerWidget {
@@ -21,6 +23,12 @@ class WelcomeScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
+    // Tout premier lancement : courte présentation de Hand.
+    if (!ref.watch(introSeenProvider)) {
+      return IntroScreen(
+        onDone: () => ref.read(introSeenProvider.notifier).markSeen(),
+      );
+    }
 
     void start(UserRole? role) {
       ref.read(passwordResetProvider.notifier).set(false);

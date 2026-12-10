@@ -2641,6 +2641,156 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Voir la capture'**
   String get feedbackSeeScreenshot;
+
+  /// No description provided for @introSkip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passer'**
+  String get introSkip;
+
+  /// No description provided for @introNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivant'**
+  String get introNext;
+
+  /// No description provided for @introStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commencer'**
+  String get introStart;
+
+  /// No description provided for @intro1Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publiez votre besoin'**
+  String get intro1Title;
+
+  /// No description provided for @intro1Body.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plombier, électricien, peintre… Décrivez le problème avec une photo ou un message vocal, et proposez votre prix si vous voulez.'**
+  String get intro1Body;
+
+  /// No description provided for @intro2Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recevez des offres'**
+  String get intro2Title;
+
+  /// No description provided for @intro2Body.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les artisans proches vous répondent avec leur prix et leur délai. Comparez leurs notes et leurs interventions.'**
+  String get intro2Body;
+
+  /// No description provided for @intro3Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez et suivez'**
+  String get intro3Title;
+
+  /// No description provided for @intro3Body.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acceptez l\'offre qui vous convient, suivez l\'artisan jusqu\'à chez vous, payez en espèces puis notez-le.'**
+  String get intro3Body;
+
+  /// No description provided for @tabStats.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stats'**
+  String get tabStats;
+
+  /// No description provided for @statsUsers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inscrits'**
+  String get statsUsers;
+
+  /// No description provided for @statsRequests.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demandes publiées'**
+  String get statsRequests;
+
+  /// No description provided for @statsJobs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Interventions'**
+  String get statsJobs;
+
+  /// No description provided for @statsArtisans.
+  ///
+  /// In fr, this message translates to:
+  /// **'Artisans'**
+  String get statsArtisans;
+
+  /// No description provided for @statsToHandle.
+  ///
+  /// In fr, this message translates to:
+  /// **'À traiter'**
+  String get statsToHandle;
+
+  /// No description provided for @statsToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aujourd\'hui'**
+  String get statsToday;
+
+  /// No description provided for @stats7Days.
+  ///
+  /// In fr, this message translates to:
+  /// **'7 derniers jours'**
+  String get stats7Days;
+
+  /// No description provided for @statsTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total'**
+  String get statsTotal;
+
+  /// No description provided for @statsMatched.
+  ///
+  /// In fr, this message translates to:
+  /// **'Artisan choisi'**
+  String get statsMatched;
+
+  /// No description provided for @statsDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminées'**
+  String get statsDone;
+
+  /// No description provided for @statsOnline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponibles maintenant'**
+  String get statsOnline;
+
+  /// No description provided for @statsApproved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Validés'**
+  String get statsApproved;
+
+  /// No description provided for @statsPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get statsPending;
+
+  /// No description provided for @statsPullHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tirez vers le bas pour mettre à jour.'**
+  String get statsPullHint;
+
+  /// No description provided for @statsError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger les statistiques.'**
+  String get statsError;
 }
 
 class _AppLocalizationsDelegate

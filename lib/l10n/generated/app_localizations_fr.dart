@@ -1452,4 +1452,82 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get feedbackSeeScreenshot => 'Voir la capture';
+
+  @override
+  String get introSkip => 'Passer';
+
+  @override
+  String get introNext => 'Suivant';
+
+  @override
+  String get introStart => 'Commencer';
+
+  @override
+  String get intro1Title => 'Publiez votre besoin';
+
+  @override
+  String get intro1Body =>
+      'Plombier, électricien, peintre… Décrivez le problème avec une photo ou un message vocal, et proposez votre prix si vous voulez.';
+
+  @override
+  String get intro2Title => 'Recevez des offres';
+
+  @override
+  String get intro2Body =>
+      'Les artisans proches vous répondent avec leur prix et leur délai. Comparez leurs notes et leurs interventions.';
+
+  @override
+  String get intro3Title => 'Choisissez et suivez';
+
+  @override
+  String get intro3Body =>
+      'Acceptez l\'offre qui vous convient, suivez l\'artisan jusqu\'à chez vous, payez en espèces puis notez-le.';
+
+  @override
+  String get tabStats => 'Stats';
+
+  @override
+  String get statsUsers => 'Inscrits';
+
+  @override
+  String get statsRequests => 'Demandes publiées';
+
+  @override
+  String get statsJobs => 'Interventions';
+
+  @override
+  String get statsArtisans => 'Artisans';
+
+  @override
+  String get statsToHandle => 'À traiter';
+
+  @override
+  String get statsToday => 'Aujourd\'hui';
+
+  @override
+  String get stats7Days => '7 derniers jours';
+
+  @override
+  String get statsTotal => 'Total';
+
+  @override
+  String get statsMatched => 'Artisan choisi';
+
+  @override
+  String get statsDone => 'Terminées';
+
+  @override
+  String get statsOnline => 'Disponibles maintenant';
+
+  @override
+  String get statsApproved => 'Validés';
+
+  @override
+  String get statsPending => 'En attente';
+
+  @override
+  String get statsPullHint => 'Tirez vers le bas pour mettre à jour.';
+
+  @override
+  String get statsError => 'Impossible de charger les statistiques.';
 }

@@ -32,12 +32,13 @@ class AdminScreen extends ConsumerWidget {
       );
     }
     return DefaultTabController(
-      length: 4,
+      length: 5,
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.adminTitle),
           bottom: TabBar(
             tabs: [
+              Tab(key: const Key('tab-stats'), text: l10n.tabStats),
               Tab(key: const Key('tab-artisans'), text: l10n.tabArtisans),
               Tab(key: const Key('tab-requests'), text: l10n.tabRequests),
               Tab(key: const Key('tab-reports'), text: l10n.tabReports),
@@ -49,6 +50,7 @@ class AdminScreen extends ConsumerWidget {
         ),
         body: const TabBarView(
           children: [
+            _StatsTab(),
             _ArtisansTab(),
             _RequestsTab(),
             _ReportsTab(),
@@ -514,6 +516,114 @@ class _FeedbackTab extends ConsumerWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Chiffres clés : inscrits, demandes, mises en relation, artisans, retours.
+class _StatsTab extends ConsumerWidget {
+  const _StatsTab();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final stats = ref.watch(adminStatsProvider);
+    return RefreshIndicator(
+      onRefresh: () => ref.refresh(adminStatsProvider.future),
+      child: stats.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            Text(l10n.statsError),
+            Text(errorCode(e), style: text.bodySmall),
+          ],
+        ),
+        data: (s) => ListView(
+          key: const Key('admin-stats'),
+          padding: const EdgeInsets.all(16),
+          children: [
+            _StatsSection(l10n.statsUsers, [
+              (l10n.statsToday, s.usersToday),
+              (l10n.stats7Days, s.usersWeek),
+              (l10n.statsTotal, s.usersTotal),
+            ]),
+            _StatsSection(l10n.statsRequests, [
+              (l10n.statsToday, s.requestsToday),
+              (l10n.stats7Days, s.requestsWeek),
+            ]),
+            _StatsSection(l10n.statsJobs, [
+              (l10n.statsMatched, s.matchedTotal),
+              (l10n.statsDone, s.doneTotal),
+            ]),
+            _StatsSection(l10n.statsArtisans, [
+              (l10n.statsOnline, s.artisansOnline),
+              (l10n.statsApproved, s.artisansApproved),
+              (l10n.statsPending, s.artisansPending),
+            ]),
+            _StatsSection(l10n.statsToHandle, [
+              (l10n.tabFeedback, s.feedbackOpen),
+              (l10n.tabReports, s.reportsOpen),
+            ]),
+            const SizedBox(height: 8),
+            Text(l10n.statsPullHint, style: text.bodySmall),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StatsSection extends StatelessWidget {
+  const _StatsSection(this.title, this.values);
+
+  final String title;
+  final List<(String, int)> values;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: text.titleMedium),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              for (final (label, value) in values)
+                Expanded(
+                  child: Card(
+                    margin: const EdgeInsetsDirectional.only(end: 8),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '$value',
+                            style: text.headlineSmall?.copyWith(
+                              color: colors.primary,
+                            ),
+                          ),
+                          Text(
+                            label,
+                            style: text.bodySmall,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

@@ -81,6 +81,18 @@ void main() {
     await openMenuItem(tester, 'open-profile');
     await tap(tester, find.byKey(const Key('open-admin')));
     expect(find.text('Administration'), findsOneWidget);
+    // Premier onglet : les chiffres clés (2 inscrits, 1 artisan en attente).
+    expect(find.byKey(const Key('admin-stats')), findsOneWidget);
+    expect(find.text('Inscrits'), findsOneWidget);
+    expect(find.text('En attente'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('admin-stats')),
+        matching: find.text('2'),
+      ),
+      findsWidgets,
+    );
+    await tap(tester, find.byKey(const Key('tab-artisans')));
     expect(find.byKey(const Key('admin-artisan-haitam')), findsOneWidget);
     expect(find.text('Haitam'), findsOneWidget);
     expect(find.text('+212 6 00 00 00 02'), findsOneWidget);

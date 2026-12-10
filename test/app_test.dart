@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:malem/app.dart';
 import 'package:malem/core/dev/fake_repositories.dart';
+import 'package:malem/core/settings/app_settings.dart';
 import 'package:malem/features/artisan/presentation/artisan_providers.dart';
 import 'package:malem/features/auth/presentation/auth_providers.dart';
 import 'package:malem/features/feedback/data/feedback_repository.dart';
@@ -716,5 +717,61 @@ void main() {
     expect(storage.uploaded.keys, contains(f.photo));
     expect(find.textContaining('Merci !'), findsOneWidget);
     expect(find.byKey(const Key('feedback-message')), findsNothing);
+  });
+
+  testWidgets('premier lancement : présentation en 3 pages, puis l’accueil', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    final store = MemorySettingsStore();
+    Widget app() => ProviderScope(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+        settingsStoreProvider.overrideWithValue(store),
+        introEnabledProvider.overrideWithValue(true),
+      ],
+      child: const MalemApp(),
+    );
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    expect(find.text('Publiez votre besoin'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('intro-next')));
+    await tester.pumpAndSettle();
+    expect(find.text('Recevez des offres'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('intro-next')));
+    await tester.pumpAndSettle();
+    expect(find.text('Commencer'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('intro-next')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('welcome-client')), findsOneWidget);
+    expect(store.read('introSeen'), '1');
+
+    // Lancement suivant : directement l'accueil.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('intro-pages')), findsNothing);
+    expect(find.byKey(const Key('welcome-client')), findsOneWidget);
+  });
+
+  testWidgets('présentation : « Passer » mène à l’accueil', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
+          introEnabledProvider.overrideWithValue(true),
+        ],
+        child: const MalemApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('intro-skip')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('welcome-client')), findsOneWidget);
   });
 }

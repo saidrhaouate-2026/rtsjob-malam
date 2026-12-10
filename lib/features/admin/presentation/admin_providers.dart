@@ -10,6 +10,7 @@ import '../../requests/data/request_repository.dart';
 import '../../requests/domain/service_request.dart';
 import '../../requests/presentation/request_providers.dart';
 import '../data/admin_repository.dart';
+import '../domain/admin_stats.dart';
 
 final adminRepositoryProvider = Provider<AdminRepository>((ref) {
   final db = FirebaseFirestore.instance;
@@ -41,3 +42,8 @@ final adminRecentRequestsProvider = StreamProvider<List<ServiceRequest>>((ref) {
   final since = ref.read(clockProvider)().subtract(const Duration(hours: 24));
   return ref.watch(adminRepositoryProvider).watchRequestsSince(since);
 });
+
+/// Chiffres clés de l'onglet « Stats » (rechargés en tirant vers le bas).
+final adminStatsProvider = FutureProvider.autoDispose<AdminStats>(
+  (ref) => ref.watch(adminRepositoryProvider).stats(ref.read(clockProvider)()),
+);

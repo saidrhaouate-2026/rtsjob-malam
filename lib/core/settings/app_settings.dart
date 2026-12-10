@@ -108,3 +108,25 @@ class LocaleNotifier extends Notifier<Locale> {
 final localeProvider = NotifierProvider<LocaleNotifier, Locale>(
   LocaleNotifier.new,
 );
+
+/// Présentation (3 pages) au tout premier lancement. Activée dans main.dart
+/// seulement : les tests et la démo arrivent directement à l'accueil.
+final introEnabledProvider = Provider<bool>((ref) => false);
+
+class IntroSeenNotifier extends Notifier<bool> {
+  static const _key = 'introSeen';
+
+  @override
+  bool build() =>
+      !ref.watch(introEnabledProvider) ||
+      ref.read(settingsStoreProvider).read(_key) == '1';
+
+  void markSeen() {
+    state = true;
+    ref.read(settingsStoreProvider).write(_key, '1');
+  }
+}
+
+final introSeenProvider = NotifierProvider<IntroSeenNotifier, bool>(
+  IntroSeenNotifier.new,
+);

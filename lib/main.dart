@@ -1,3 +1,4 @@
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -16,6 +17,16 @@ Future<void> main() async {
   // Sur Android, la configuration vient de android/app/google-services.json
   // (fichier non publié sur GitHub).
   await Firebase.initializeApp();
+  // App Check : prouve à Firebase que les demandes viennent de la vraie
+  // application installée depuis Google Play (Play Integrity). Simple
+  // mesure pour l'instant : l'obligation s'active plus tard dans la console.
+  FirebaseAppCheck.instance
+      .activate(
+        providerAndroid: kDebugMode
+            ? const AndroidDebugProvider()
+            : const AndroidPlayIntegrityProvider(),
+      )
+      .catchError((Object _) {});
   // Rapports d'erreurs : chaque plantage est envoyé à Firebase Crashlytics
   // (sauf pendant le développement), pour pouvoir le corriger vite.
   final crashlytics = FirebaseCrashlytics.instance;
@@ -47,6 +58,7 @@ Future<void> main() async {
       overrides: [
         serverClockProvider.overrideWithValue(clock),
         settingsStoreProvider.overrideWithValue(PrefsSettingsStore(prefs)),
+        introEnabledProvider.overrideWithValue(true),
       ],
       child: const MalemApp(),
     ),

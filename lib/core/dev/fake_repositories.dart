@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../features/admin/data/admin_repository.dart';
+import '../../features/admin/domain/admin_stats.dart';
 import '../../features/artisan/data/artisan_repository.dart';
 import '../../features/artisan/domain/artisan_profile.dart';
 import '../../features/auth/data/auth_repository.dart';
@@ -808,6 +809,37 @@ class InMemoryAdminRepository implements AdminRepository {
     await for (final _ in requests._changes.stream) {
       yield _since(since);
     }
+  }
+
+  @override
+  Future<AdminStats> stats(DateTime now) async {
+    final p = statsPeriods(now);
+    bool since(DateTime? d, DateTime from) => d != null && !d.isBefore(from);
+    final allUsers = users._users.values;
+    final reqs = requests.requests.values;
+    final arts = artisans.artisans.values;
+    return AdminStats(
+      usersTotal: allUsers.length,
+      usersToday: allUsers.where((u) => since(u.createdAt, p.today)).length,
+      usersWeek: allUsers.where((u) => since(u.createdAt, p.week)).length,
+      requestsToday: reqs.where((r) => since(r.createdAt, p.today)).length,
+      requestsWeek: reqs.where((r) => since(r.createdAt, p.week)).length,
+      matchedTotal: reqs
+          .where((r) => matchedStatuses.contains(r.status.id))
+          .length,
+      doneTotal: reqs.where((r) => r.status == RequestStatus.done).length,
+      artisansApproved: arts
+          .where((a) => a.status == ArtisanStatus.approved)
+          .length,
+      artisansPending: arts
+          .where((a) => a.status == ArtisanStatus.pending)
+          .length,
+      artisansOnline: arts
+          .where((a) => a.status == ArtisanStatus.approved && a.online)
+          .length,
+      feedbackOpen: 0,
+      reportsOpen: 0,
+    );
   }
 }
 

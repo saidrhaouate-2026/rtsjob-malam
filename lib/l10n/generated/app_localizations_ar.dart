@@ -1424,4 +1424,82 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get feedbackSeeScreenshot => 'عرض اللقطة';
+
+  @override
+  String get introSkip => 'تخطي';
+
+  @override
+  String get introNext => 'التالي';
+
+  @override
+  String get introStart => 'ابدأ';
+
+  @override
+  String get intro1Title => 'انشر حاجتك';
+
+  @override
+  String get intro1Body =>
+      'سبّاك، كهربائي، صبّاغ… صف المشكلة بصورة أو رسالة صوتية، واقترح ثمنك إن أردت.';
+
+  @override
+  String get intro2Title => 'توصّل بالعروض';
+
+  @override
+  String get intro2Body =>
+      'يرد عليك الحرفيون القريبون بثمنهم ومدة وصولهم. قارن تقييماتهم وعدد تدخلاتهم.';
+
+  @override
+  String get intro3Title => 'اختر وتابع';
+
+  @override
+  String get intro3Body =>
+      'اقبل العرض الذي يناسبك، تابع الحرفي حتى يصل إليك، ادفع نقداً ثم قيّمه.';
+
+  @override
+  String get tabStats => 'إحصائيات';
+
+  @override
+  String get statsUsers => 'المسجلون';
+
+  @override
+  String get statsRequests => 'الطلبات المنشورة';
+
+  @override
+  String get statsJobs => 'التدخلات';
+
+  @override
+  String get statsArtisans => 'الحرفيون';
+
+  @override
+  String get statsToHandle => 'للمعالجة';
+
+  @override
+  String get statsToday => 'اليوم';
+
+  @override
+  String get stats7Days => 'آخر 7 أيام';
+
+  @override
+  String get statsTotal => 'المجموع';
+
+  @override
+  String get statsMatched => 'تم اختيار حرفي';
+
+  @override
+  String get statsDone => 'منتهية';
+
+  @override
+  String get statsOnline => 'متاحون الآن';
+
+  @override
+  String get statsApproved => 'مقبولون';
+
+  @override
+  String get statsPending => 'في الانتظار';
+
+  @override
+  String get statsPullHint => 'اسحب إلى الأسفل للتحديث.';
+
+  @override
+  String get statsError => 'تعذر تحميل الإحصائيات.';
 }
