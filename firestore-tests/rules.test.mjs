@@ -283,6 +283,53 @@ test('le client refuse une offre', async () => {
   await assertFails(updateDoc(doc(said(), 'requests/r1/offers/youssef'), { price: 10 }));
 });
 
+// ---------------- Contre-proposition du client ----------------
+const counter = (price, count) => ({
+  counterPrice: price, counterStatus: 'pending', counterCount: count, counterAt: serverTimestamp(),
+});
+
+test('le client propose un prix plus bas, l’artisan l’accepte', async () => {
+  await seed();
+  const mine = doc(youssef(), 'requests/r1/offers/youssef');
+  await setDoc(mine, offer());
+  const theirs = doc(said(), 'requests/r1/offers/youssef');
+  await assertSucceeds(updateDoc(theirs, counter(160, 1)));
+  // Une seule proposition à la fois.
+  await assertFails(updateDoc(theirs, counter(150, 2)));
+  // L’artisan accepte : son prix devient exactement celui du client.
+  await assertFails(updateDoc(mine, { price: 170, counterStatus: 'accepted' }));
+  await assertSucceeds(updateDoc(mine, { price: 160, counterStatus: 'accepted' }));
+});
+
+test('l’artisan garde son prix ; 3 propositions au plus', async () => {
+  await seed();
+  const mine = doc(youssef(), 'requests/r1/offers/youssef');
+  await setDoc(mine, offer());
+  const theirs = doc(said(), 'requests/r1/offers/youssef');
+  for (let n = 1; n <= 3; n++) {
+    await assertSucceeds(updateDoc(theirs, counter(150, n)));
+    await assertSucceeds(updateDoc(mine, { counterStatus: 'declined' }));
+  }
+  await assertFails(updateDoc(theirs, counter(150, 4)));
+});
+
+test('contre-proposition invalide refusée', async () => {
+  await seed();
+  const mine = doc(youssef(), 'requests/r1/offers/youssef');
+  await setDoc(mine, offer());
+  const theirs = doc(said(), 'requests/r1/offers/youssef');
+  // Pas plus haut que le prix de l’artisan, pas sous 10 DH, compteur juste.
+  await assertFails(updateDoc(theirs, counter(200, 1)));
+  await assertFails(updateDoc(theirs, counter(5, 1)));
+  await assertFails(updateDoc(theirs, counter(150, 2)));
+  // Le client ne peut pas changer le prix de l’artisan en même temps.
+  await assertFails(updateDoc(theirs, { ...counter(150, 1), price: 150 }));
+  // Un autre utilisateur ne peut pas proposer.
+  await assertFails(updateDoc(doc(other(), 'requests/r1/offers/youssef'), counter(150, 1)));
+  // L’artisan ne peut pas « accepter » sans proposition en attente.
+  await assertFails(updateDoc(mine, { counterStatus: 'accepted' }));
+});
+
 // ---------------- Étape 6 : suivi, code de début, avis ----------------
 async function assigned() {
   await seed();

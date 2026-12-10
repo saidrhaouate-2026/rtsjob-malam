@@ -500,15 +500,47 @@ service cloud.firestore {
           && request.resource.data.status == 'pending'
           && request.resource.data.createdAt == request.time;
 
+        // Réponse de l'artisan au prix proposé par le client : « accepted »
+        // (son prix devient celui du client) ou « declined » (il garde son prix
+        // ou en propose un autre). Seulement si une proposition est en attente.
+        function validCounterAnswer() {
+          return !('counterStatus' in request.resource.data.diff(resource.data).affectedKeys())
+            || (resource.data.get('counterStatus', null) == 'pending'
+                && (request.resource.data.counterStatus == 'declined'
+                    || (request.resource.data.counterStatus == 'accepted'
+                        && request.resource.data.price == resource.data.counterPrice)));
+        }
+
         // Modifier (prix, délai, message) ou retirer, tant qu'elle est en attente.
         allow update: if canOffer()
           && resource.data.status == 'pending'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
                'artisanName', 'price', 'etaMinutes', 'message', 'status',
                'artisanRatingSum', 'artisanRatingCount', 'artisanJobs',
-               'artisanVerified', 'artisanLocation', 'artisanPhone', 'artisanPhoto'])
+               'artisanVerified', 'artisanLocation', 'artisanPhone', 'artisanPhoto',
+               'counterStatus'])
           && validOffer(request.resource.data)
+          && validCounterAnswer()
           && request.resource.data.status in ['pending', 'withdrawn'];
+
+        // Le client propose un autre prix (plus bas que celui de l'artisan),
+        // 3 fois au plus par offre, une proposition à la fois, tant que la
+        // demande est ouverte.
+        allow update: if signedIn()
+          && parent().clientId == request.auth.uid
+          && parent().status == 'open'
+          && request.time < parent().createdAt + duration.value(30, 'm')
+          && resource.data.status == 'pending'
+          && resource.data.get('counterStatus', null) != 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+               'counterPrice', 'counterStatus', 'counterCount', 'counterAt'])
+          && request.resource.data.counterStatus == 'pending'
+          && request.resource.data.counterPrice is int
+          && request.resource.data.counterPrice >= 10
+          && request.resource.data.counterPrice < resource.data.price
+          && request.resource.data.counterCount == resource.data.get('counterCount', 0) + 1
+          && request.resource.data.counterCount <= 3
+          && request.resource.data.counterAt == request.time;
 
         // Le client refuse une offre, ou l'accepte (dans la transaction qui
         // attribue la demande à cet artisan).

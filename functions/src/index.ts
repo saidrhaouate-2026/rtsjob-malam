@@ -15,6 +15,7 @@ import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { logger } from 'firebase-functions';
 import {
   ArtisanCandidate,
+  counterEvent,
   EXTENDED_RADIUS_KM,
   Event,
   MAX_RELAUNCHES,
@@ -238,6 +239,38 @@ export const onOfferCreated = onDocumentCreated(
       [clientId],
       { kind: 'newOffer', artisanName: offer.artisanName ?? '', price: offer.price },
       `/client/request/${event.params.requestId}`,
+    );
+  },
+);
+
+/**
+ * Proposition de prix du client : l'artisan est prévenu ; puis le client
+ * reçoit la réponse (prix accepté ou gardé).
+ */
+export const onOfferUpdated = onDocumentUpdated(
+  'requests/{requestId}/offers/{artisanId}',
+  async (event) => {
+    const before = event.data?.before.data();
+    const after = event.data?.after.data();
+    if (!before || !after || after.status !== 'pending') return;
+    const kind = counterEvent(before.counterStatus, after.counterStatus);
+    if (!kind) return;
+    const requestId = event.params.requestId;
+    if (kind === 'counterOffer') {
+      await notify(
+        [event.params.artisanId],
+        { kind, price: after.counterPrice, offerPrice: after.price },
+        `/artisan/offer/${requestId}`,
+      );
+      return;
+    }
+    const req = await db.collection('requests').doc(requestId).get();
+    const clientId = req.get('clientId');
+    if (!clientId || req.get('status') !== 'open') return;
+    await notify(
+      [clientId],
+      { kind, artisanName: after.artisanName ?? '', price: after.price },
+      `/client/request/${requestId}`,
     );
   },
 );
