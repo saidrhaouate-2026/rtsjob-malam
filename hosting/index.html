@@ -3,21 +3,98 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hand</title>
+<title>Hand – artisans à Tanger | Hand App</title>
+<meta name="description" content="Hand est une application gratuite qui met en relation les clients et les artisans au Maroc : plombier, électricien, peintre… Publiez votre demande, recevez des offres, choisissez.">
+<link rel="icon" href="icone.png">
 <style>
-  :root { --bg:#F6F4EF; --ink:#17211E; --muted:#4D5A56; --accent:#1D4ED8; }
+  :root { --bg:#F6F4EF; --ink:#17211E; --muted:#4D5A56; --accent:#1D4ED8; --line:#E6E1D6; }
+  * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-  main { max-width:640px; margin:0 auto; padding:64px 16px; }
-  h1 { font-size:40px; margin:0; }
-  p { color:var(--muted); }
-  a { color:var(--accent); margin-inline-end:16px; }
+  main { max-width:760px; margin:0 auto; padding:40px 16px 64px; }
+  header { display:flex; align-items:center; gap:16px; }
+  header img { width:72px; height:72px; border-radius:16px; }
+  h1 { font-size:40px; margin:0; line-height:1.1; }
+  h2 { font-size:21px; margin:32px 0 8px; color:var(--accent); }
+  p, li { color:var(--ink); }
+  .muted { color:var(--muted); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:16px; padding:20px; margin-top:24px; }
+  .btn { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; padding:12px 20px; border-radius:14px; font-weight:600; margin:8px 0; }
+  a { color:var(--accent); }
+  nav a, footer a { margin-inline-end:16px; }
+  footer { margin-top:40px; border-top:1px solid var(--line); padding-top:16px; }
+  [dir=rtl] { font-family:"Segoe UI",Tahoma,system-ui,sans-serif; }
 </style>
 </head>
 <body>
 <main>
-<h1>Hand</h1>
-<p>Le bon artisan, au bon prix, près de chez vous. Publiez votre demande, recevez les offres des artisans proches, choisissez.</p>
-<p><a href="conditions">Conditions d'utilisation</a><a href="confidentialite">Politique de confidentialité</a><a href="suppression-compte">Supprimer mon compte</a></p>
+<nav><a href="#fr">Français</a><a href="#ar">العربية</a><a href="#en">English</a></nav>
+
+<section id="fr">
+<header>
+  <img src="icone.png" alt="Logo de Hand">
+  <div>
+    <h1>Hand</h1>
+    <p class="muted" style="margin:0">Le bon artisan, au bon prix, près de chez vous.</p>
+  </div>
+</header>
+
+<p><strong>Hand</strong> (publiée par RTSJOB, Tanger, Maroc) est une application mobile gratuite pour Android
+qui met en relation les <strong>clients</strong> qui ont besoin d'un dépannage ou de travaux à la maison et les
+<strong>artisans</strong> proches de chez eux : plombiers, électriciens, peintres, menuisiers, serruriers,
+climatisation, maçonnerie, etc. Lancement à Tanger.</p>
+
+<p><a class="btn" href="https://play.google.com/store/apps/details?id=ma.rtsjob.malem">Télécharger Hand sur Google Play</a></p>
+
+<h2>Comment ça marche</h2>
+<ol>
+  <li><strong>Le client publie une demande</strong> : métier, description, photos, message vocal, adresse, moment souhaité et, s'il le veut, le prix qu'il propose.</li>
+  <li><strong>Les artisans proches répondent</strong> avec leur prix et leur délai d'arrivée.</li>
+  <li><strong>Le client compare et choisit</strong> selon le prix, la note, le nombre d'interventions et la distance.</li>
+  <li><strong>Suivi de l'intervention</strong> : l'artisan est en route, puis sur place (code de début), puis travail terminé.</li>
+  <li><strong>Notation</strong> : le client et l'artisan se notent après l'intervention.</li>
+</ol>
+<p>Le paiement se fait en espèces, directement à l'artisan. Les artisans sont vérifiés par l'équipe Hand avant de pouvoir répondre aux demandes.</p>
+
+<h2>Connexion et données</h2>
+<p>On crée un compte avec son numéro de téléphone (vérifié par SMS) ou avec <strong>« Continuer avec Google »</strong>.
+Avec Google, l'application reçoit uniquement votre nom et votre adresse e-mail, pour vous connecter.
+Ces données ne sont ni vendues, ni utilisées pour de la publicité, ni pour entraîner une intelligence artificielle.
+Détails dans la <a href="confidentialite">politique de confidentialité</a>.</p>
+</section>
+
+<section id="ar" dir="rtl" lang="ar" class="card">
+<h2 style="margin-top:0">هاند (Hand)</h2>
+<p><strong>هاند</strong> تطبيق مجاني على أندرويد من RTSJOB (طنجة، المغرب) يربط الزبناء الذين يحتاجون إلى إصلاح أو أشغال في المنزل
+بالحرفيين القريبين منهم: سباك، كهربائي، صباغ، نجار، وغيرهم.</p>
+<ol>
+  <li>الزبون ينشر طلبه (الحرفة، الوصف، الصور، رسالة صوتية، العنوان، والسعر المقترح إن أراد).</li>
+  <li>الحرفيون القريبون يرسلون عروضهم بالسعر ووقت الوصول.</li>
+  <li>الزبون يقارن ويختار، ثم يتابع التدخل خطوة بخطوة، والدفع نقداً للحرفي.</li>
+</ol>
+<p>عند «المتابعة بحساب Google» نتوصل فقط باسمكم وبريدكم الإلكتروني لتسجيل الدخول. <a href="confidentialite#ar">سياسة الخصوصية</a></p>
+</section>
+
+<section id="en" lang="en" class="card">
+<h2 style="margin-top:0">Hand – find a trusted craftsman nearby</h2>
+<p><strong>Hand</strong> is a free Android app published by RTSJOB (Tangier, Morocco). It connects customers who need
+home repairs or small works with nearby craftsmen (plumbers, electricians, painters, carpenters, locksmiths…).</p>
+<ol>
+  <li>The customer posts a request (trade, description, photos, voice note, address, optional price).</li>
+  <li>Nearby verified craftsmen reply with their price and arrival time.</li>
+  <li>The customer compares offers, chooses one, follows the job step by step, pays cash and leaves a rating.</li>
+</ol>
+<p><strong>Sign-in with Google:</strong> the app only receives your name and email address from Google, to sign you in.
+This data is never sold, never used for advertising and never used to train or generate AI content.
+See our <a href="confidentialite#en">privacy policy</a>.</p>
+<p>This website is public and requires no login. Contact: <a href="mailto:hand.app.contact@gmail.com">hand.app.contact@gmail.com</a></p>
+</section>
+
+<footer>
+  <a href="confidentialite">Politique de confidentialité / Privacy policy</a>
+  <a href="conditions">Conditions d'utilisation / Terms</a>
+  <a href="suppression-compte">Supprimer mon compte</a>
+  <p class="muted">© 2026 RTSJOB — Tanger, Maroc — <a href="mailto:hand.app.contact@gmail.com">hand.app.contact@gmail.com</a></p>
+</footer>
 </main>
 </body>
 </html>
