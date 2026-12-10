@@ -1,1 +1,1 @@
-Nouveau : présentation de Hand au premier lancement et sécurité renforcée.
+Nouveau : le client peut proposer son prix à l'artisan, qui l'accepte ou garde le sien.
