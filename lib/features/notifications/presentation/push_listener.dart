@@ -22,6 +22,9 @@ final pushServiceProvider = Provider<PushService>((ref) {
   }
 });
 
+/// Durée d'affichage du bandeau d'une notification reçue application ouverte.
+const pushBannerDuration = Duration(seconds: 4);
+
 /// Pour afficher un bandeau depuis n'importe où (notification reçue).
 final scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
 
@@ -41,6 +44,7 @@ class _PushListenerState extends ConsumerState<PushListener> {
   final _subs = <StreamSubscription<Object?>>[];
   String? _registeredFor;
   String? _token;
+  Timer? _bannerTimer;
 
   @override
   void initState() {
@@ -59,6 +63,7 @@ class _PushListenerState extends ConsumerState<PushListener> {
 
   @override
   void dispose() {
+    _bannerTimer?.cancel();
     for (final s in _subs) {
       s.cancel();
     }
@@ -71,10 +76,23 @@ class _PushListenerState extends ConsumerState<PushListener> {
     final messenger = scaffoldMessengerKey.currentState;
     final ctx = scaffoldMessengerKey.currentContext;
     if (messenger == null || ctx == null) return;
-    messenger.showSnackBar(
+    messenger.hideCurrentSnackBar();
+    final banner = messenger.showSnackBar(
       SnackBar(
-        duration: const Duration(seconds: 6),
-        content: Text(p.body.isEmpty ? p.title : '${p.title}\n${p.body}'),
+        key: const ValueKey('push-banner'),
+        // Disparaît seul, même avec le bouton « Voir ».
+        duration: pushBannerDuration,
+        persist: false,
+        behavior: SnackBarBehavior.floating,
+        // Glisser à gauche ou à droite ferme le bandeau…
+        dismissDirection: DismissDirection.horizontal,
+        content: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          // … et aussi vers le haut ou vers le bas.
+          onVerticalDragEnd: (_) =>
+              messenger.hideCurrentSnackBar(reason: SnackBarClosedReason.swipe),
+          child: Text(p.body.isEmpty ? p.title : '${p.title}\n${p.body}'),
+        ),
         action: p.route == null
             ? null
             : SnackBarAction(
@@ -83,6 +101,9 @@ class _PushListenerState extends ConsumerState<PushListener> {
               ),
       ),
     );
+    // Compte à rebours exact (celui de Flutter peut démarrer en retard).
+    _bannerTimer?.cancel();
+    _bannerTimer = Timer(pushBannerDuration, banner.close);
   }
 
   /// Enregistre le jeton et la langue dans le profil.

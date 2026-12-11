@@ -1,1 +1,1 @@
-Nouveau : discussion entre client et artisan (texte, photos, messages vocaux), republier une demande annulée, reprendre une offre refusée, statut en ligne de l'artisan.
+Notifications plus discrètes : le bandeau disparaît après 4 secondes et se ferme en le glissant dans tous les sens ; les notifications sont effacées à l'ouverture de l'application.
