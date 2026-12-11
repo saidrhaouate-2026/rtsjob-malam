@@ -1605,4 +1605,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get artisanOffline => 'غير متصل';
+
+  @override
+  String get republishRequest => 'إعادة نشر الطلب';
+
+  @override
+  String get republishHint =>
+      'سيتم تحضير طلب جديد بنفس المعلومات. أضف صورك أو رسالتك الصوتية من جديد إن لزم.';
 }

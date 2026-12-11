@@ -98,6 +98,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               initialTrade: Trade.fromId(state.uri.queryParameters['trade']),
               urgent: state.uri.queryParameters['urgent'] == '1',
               initialDescription: state.uri.queryParameters['q'],
+              fromRequestId: state.uri.queryParameters['from'],
             ),
           ),
           GoRoute(path: 'map', builder: (_, _) => const ArtisansMapScreen()),

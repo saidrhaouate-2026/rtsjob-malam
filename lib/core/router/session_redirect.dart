@@ -60,12 +60,14 @@ abstract final class AppRoutes {
     String? trade,
     bool urgent = false,
     String? description,
+    String? from,
   }) => Uri(
     path: clientNewRequest,
     queryParameters: {
       'trade': ?trade,
       if (urgent) 'urgent': '1',
       'q': ?description,
+      'from': ?from,
     },
   ).toString();
 

@@ -283,6 +283,26 @@ class _Body extends StatelessWidget {
             ),
           ),
         ),
+        if (request.status == RequestStatus.cancelled) ...[
+          const SizedBox(height: 20),
+          FilledButton.icon(
+            key: const Key('republish-request'),
+            onPressed: () => context.push(
+              AppRoutes.newRequest(
+                trade: request.trade.id,
+                description: request.description,
+                from: request.id,
+              ),
+            ),
+            icon: const Icon(Icons.replay),
+            label: Text(l10n.republishRequest),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l10n.republishHint,
+            style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+          ),
+        ],
         if (MissionFlow.clientCanCancel(request.status)) ...[
           const SizedBox(height: 20),
           OutlinedButton.icon(

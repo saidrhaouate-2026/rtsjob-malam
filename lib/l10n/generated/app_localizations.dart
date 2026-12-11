@@ -2941,6 +2941,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Hors ligne'**
   String get artisanOffline;
+
+  /// No description provided for @republishRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Republier la demande'**
+  String get republishRequest;
+
+  /// No description provided for @republishHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une nouvelle demande est préparée avec les mêmes informations. Ajoutez à nouveau vos photos ou votre vocal si besoin.'**
+  String get republishHint;
 }
 
 class _AppLocalizationsDelegate

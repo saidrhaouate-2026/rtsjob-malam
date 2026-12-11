@@ -473,5 +473,7 @@
   "reconsiderOffer": "استرجاع هذا العرض",
   "offerReconsideredSnack": "تم استرجاع العرض: يمكنك قبوله أو اقتراح ثمنك.",
   "artisanOnline": "متاح",
-  "artisanOffline": "غير متصل"
+  "artisanOffline": "غير متصل",
+  "republishRequest": "إعادة نشر الطلب",
+  "republishHint": "سيتم تحضير طلب جديد بنفس المعلومات. أضف صورك أو رسالتك الصوتية من جديد إن لزم."
 }

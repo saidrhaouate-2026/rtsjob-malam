@@ -1634,4 +1634,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get artisanOffline => 'Hors ligne';
+
+  @override
+  String get republishRequest => 'Republier la demande';
+
+  @override
+  String get republishHint =>
+      'Une nouvelle demande est préparée avec les mêmes informations. Ajoutez à nouveau vos photos ou votre vocal si besoin.';
 }

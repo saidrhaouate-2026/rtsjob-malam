@@ -827,5 +827,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "republishRequest": "Republier la demande",
+  "republishHint": "Une nouvelle demande est préparée avec les mêmes informations. Ajoutez à nouveau vos photos ou votre vocal si besoin."
 }
