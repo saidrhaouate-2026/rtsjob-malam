@@ -312,16 +312,18 @@ async function main() {
   // ------------------------------------------------------------------
   title('6. Sara choisit Youssef (transaction)');
   const CODE = '4821';
-  await step('Acceptation : demande attribuée, code de début, téléphone partagé', () =>
-    assertSucceeds(runTransaction(db('sara'), async (tx) => {
-      const d = db('sara');
+  await step('Acceptation : demande attribuée, code de début, téléphone partagé', () => {
+    // Une seule connexion pour toute l'opération (comme l'application).
+    const d = db('sara');
+    return assertSucceeds(runTransaction(d, async (tx) => {
       const r = doc(d, 'requests/fuite');
       await tx.get(r);
       tx.update(r, { status: 'assigned', assignedArtisanId: 'youssef', acceptedOfferId: 'youssef', agreedPrice: 200 });
       tx.set(doc(d, 'requests/fuite/private/start'), { code: CODE });
       tx.set(doc(d, 'requests/fuite/contact/client'), { phone: P.sara.phone });
       tx.update(doc(d, 'requests/fuite/offers/youssef'), { status: 'accepted' });
-    })));
+    }));
+  });
   await step('Sara refuse les autres offres', async () => {
     for (const u of ['karim', 'hamza']) {
       await assertSucceeds(updateDoc(doc(db('sara'), `requests/fuite/offers/${u}`), { status: 'declined' }));
