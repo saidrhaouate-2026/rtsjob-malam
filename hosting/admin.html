@@ -47,6 +47,22 @@
   #login { max-width:420px; margin:40px auto; }
   .hidden { display:none !important; }
   a { color:var(--accent); }
+  dialog { border:none; border-radius:18px; padding:0; width:min(760px, calc(100vw - 32px)); max-height:calc(100vh - 32px); background:var(--bg); color:var(--ink); }
+  dialog::backdrop { background:rgba(23,33,30,.55); }
+  .dhead { position:sticky; top:0; background:var(--bg); display:flex; align-items:center; gap:12px; padding:16px; border-bottom:1px solid var(--line); z-index:1; }
+  .dhead h3 { margin:0; flex:1; font-size:18px; }
+  .dbody { padding:0 16px 20px; }
+  .dbody h4 { margin:20px 0 8px; font-size:15px; }
+  .photos { display:flex; gap:8px; flex-wrap:wrap; }
+  .photos img { width:120px; height:120px; object-fit:cover; border-radius:12px; border:1px solid var(--line); background:#fff; }
+  audio { width:100%; max-width:320px; height:40px; }
+  .chat { display:flex; flex-direction:column; gap:6px; }
+  .msg { max-width:80%; padding:8px 12px; border-radius:14px; background:#fff; border:1px solid var(--line); }
+  .msg.me { align-self:flex-end; background:#DBEAFE; border-color:#BFDBFE; }
+  .msg .t { font-size:12px; color:var(--muted); }
+  .msg img { width:180px; max-width:100%; border-radius:10px; display:block; margin:4px 0; }
+  .kv { display:grid; grid-template-columns:max-content 1fr; gap:4px 12px; }
+  .kv dt { color:var(--muted); } .kv dd { margin:0; }
 </style>
 </head>
 <body>
@@ -99,18 +115,24 @@
     <div id="tab-reports" class="tab hidden"><h2>Signalements à traiter</h2><div id="reports" class="list"></div></div>
     <div id="tab-feedback" class="tab hidden"><h2>Problèmes et idées envoyés depuis l'application</h2><div id="feedback" class="list"></div></div>
     <div id="tab-requests" class="tab hidden"><h2>Demandes des 7 derniers jours</h2><div class="card scroll"><table>
-      <thead><tr><th>Date</th><th>Métier</th><th>Description</th><th>Adresse</th><th>Prix</th><th>Statut</th></tr></thead>
+      <thead><tr><th>Date</th><th>Métier</th><th>Description</th><th>Adresse</th><th>Prix</th><th>Statut</th><th></th></tr></thead>
       <tbody id="requests"></tbody></table></div></div>
     <div id="tab-approved" class="tab hidden"><h2>Artisans validés</h2><div id="approved" class="list"></div></div>
   </section>
 </main>
 
+<dialog id="detail" aria-labelledby="dTitle">
+  <div class="dhead"><h3 id="dTitle">Détail de la demande</h3><button id="dClose">Fermer</button></div>
+  <div class="dbody" id="dBody"></div>
+</dialog>
+
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut, connectAuthEmulator } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import { getFirestore, doc, getDoc, collection, query, where, orderBy, limit, onSnapshot,
+import { getFirestore, doc, getDoc, getDocs, collection, query, where, orderBy, limit, onSnapshot,
   updateDoc, getCountFromServer, Timestamp, connectFirestoreEmulator } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import { getStorage, ref as sref, getDownloadURL, connectStorageEmulator } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -137,10 +159,12 @@ try {
 }
 const auth = getAuth(app);
 const db = getFirestore(app);
+const storage = getStorage(app);
 // Essais sur l'ordinateur du développeur : copie locale de Firebase.
 if (location.hostname === 'localhost') {
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
   connectFirestoreEmulator(db, '127.0.0.1', 8080);
+  connectStorageEmulator(storage, '127.0.0.1', 9199);
 }
 const unsubs = [];
 
@@ -158,6 +182,9 @@ $('loginForm').addEventListener('submit', async (e) => {
   try {
     await signInWithEmailAndPassword(auth, techEmail($('phone').value), $('pwd').value);
   } catch (err) {
+    $('loginErr').textContent = ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-email', 'auth/missing-password'].includes(err.code)
+      ? 'Numéro ou mot de passe incorrect.'
+      : 'Connexion impossible : ' + (err.code ?? err.message);
   }
 });
 $('google').addEventListener('click', async () => {
@@ -268,7 +295,7 @@ function watchArtisans(status, target, counter) {
   }, (e) => { $(target).innerHTML = `<p class="err">${esc(e.code)}</p>`; }));
 }
 
-function watchOpen(col, target, counter, render) {
+function watchOpen(col, target, counter, render, extra) {
   unsubs.push(onSnapshot(query(collection(db, col), where('status', '==', 'open')), async (snap) => {
     const docs = snap.docs.sort((a, b) => (b.data().createdAt?.toMillis?.() ?? 0) - (a.data().createdAt?.toMillis?.() ?? 0));
     const cards = await Promise.all(docs.map(async (d) => {
@@ -279,6 +306,7 @@ function watchOpen(col, target, counter, render) {
       b.textContent = 'Marquer comme traité';
       b.className = 'ok';
       b.onclick = () => act(b, () => updateDoc(doc(db, col, d.id), { status: 'resolved' }));
+      if (extra) extra(d.data(), el.querySelector('.actions'));
       el.querySelector('.actions').append(b);
       return el;
     }));
@@ -296,6 +324,14 @@ function watchLists() {
     return `<strong>${esc(REASONS[r.reason] ?? r.reason)}</strong> — visé : <strong>${esc(r.targetName)}</strong>
       <div class="muted">Par ${esc(from.name ?? r.fromUid)} (${esc(from.phone ?? '')}) · ${esc(when(r.createdAt))} · type : ${esc(r.kind)}</div>
       ${r.comment ? `<div>« ${esc(r.comment)} »</div>` : ''}`;
+  }, (r, actions) => {
+    // refId = identifiant de la demande (ou « demande_auteur » pour un avis).
+    const id = typeof r.refId === 'string' ? r.refId.split('_')[0] : '';
+    if (!id) return;
+    const b = document.createElement('button');
+    b.textContent = 'Voir la demande';
+    b.onclick = () => openDetail(id);
+    actions.append(b);
   });
   watchOpen('feedback', 'feedback', 'cFeedback', async (f) => {
     const from = await userOf(f.fromUid);
@@ -311,9 +347,91 @@ function watchLists() {
       const price = r.agreedPrice ?? r.clientPrice;
       return `<tr><td>${esc(when(r.createdAt))}</td><td>${esc(TRADES[r.trade] ?? r.trade)}</td>
         <td>${esc(r.description)}</td><td>${esc(r.address)}</td>
-        <td>${price != null ? esc(price) + ' DH' : '—'}</td><td><span class="pill ${cls}">${esc(label)}</span></td></tr>`;
-    }).join('') || '<tr><td colspan="6" class="muted">Aucune demande.</td></tr>';
-  }, (e) => { $('requests').innerHTML = `<tr><td colspan="6" class="err">${esc(e.code)}</td></tr>`; }));
+        <td>${price != null ? esc(price) + ' DH' : '—'}</td><td><span class="pill ${cls}">${esc(label)}</span></td>
+        <td><button data-detail="${esc(d.id)}">Voir</button></td></tr>`;
+    }).join('') || '<tr><td colspan="7" class="muted">Aucune demande.</td></tr>';
+  }, (e) => { $('requests').innerHTML = `<tr><td colspan="7" class="err">${esc(e.code)}</td></tr>`; }));
+}
+$('requests').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-detail]');
+  if (b) openDetail(b.dataset.detail);
+});
+
+// ---------- Détail d'une demande (lecture seule) ----------
+const OFFER = { pending:['En attente','n'], accepted:['Acceptée','g'], declined:['Refusée','r'], withdrawn:['Retirée','r'] };
+const WHEN = (w) => w === 'now' ? 'Maintenant' : w === 'today' ? 'Aujourd’hui' : w?.scheduledAt ? 'Planifiée : ' + when(w.scheduledAt) : '';
+const urlOf = (path) => path ? getDownloadURL(sref(storage, path)).catch(() => null) : Promise.resolve(null);
+const img = (u) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Photo"></a>` : '<span class="muted">photo indisponible</span>';
+const audio = (u) => u ? `<audio controls preload="none" src="${esc(u)}"></audio>` : '<span class="muted">vocal indisponible</span>';
+const dur = (s) => s ? ` (${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')})` : '';
+
+$('dClose').addEventListener('click', () => $('detail').close());
+$('detail').addEventListener('close', () => { $('dBody').innerHTML = ''; });
+
+async function openDetail(id) {
+  const body = $('dBody');
+  body.innerHTML = '<p class="muted">Chargement…</p>';
+  if (!$('detail').open) $('detail').showModal();
+  try {
+    const snap = await getDoc(doc(db, 'requests', id));
+    if (!snap.exists()) { body.innerHTML = '<p class="muted">Cette demande n’existe plus (effacée).</p>'; return; }
+    const r = snap.data();
+    const [client, artisan, offersSnap, chatsSnap, photos, voice] = await Promise.all([
+      userOf(r.clientId),
+      r.assignedArtisanId ? userOf(r.assignedArtisanId) : null,
+      getDocs(collection(db, 'requests', id, 'offers')),
+      getDocs(collection(db, 'requests', id, 'chats')),
+      Promise.all((r.photos ?? []).map(urlOf)),
+      urlOf(r.voiceUrl),
+    ]);
+    const [label, cls] = STATUS[r.status] ?? [r.status, 'n'];
+    let html = `<h4>${esc(TRADES[r.trade] ?? r.trade)} <span class="pill ${cls}">${esc(label)}</span></h4>
+      <dl class="kv">
+        <dt>Créée</dt><dd>${esc(when(r.createdAt))}</dd>
+        <dt>Client</dt><dd>${esc(client.name ?? '')} · ${esc(client.phone ?? '')}</dd>
+        <dt>Quand</dt><dd>${esc(WHEN(r.when))}</dd>
+        <dt>Adresse</dt><dd>${esc(r.address ?? '')}${r.location?.lat != null ? ` · <a href="https://maps.google.com/?q=${esc(r.location.lat)},${esc(r.location.lng)}" target="_blank" rel="noopener">carte</a>` : ''}</dd>
+        <dt>Prix client</dt><dd>${r.clientPrice != null ? esc(r.clientPrice) + ' DH' : '—'}</dd>
+        ${r.agreedPrice != null ? `<dt>Prix accepté</dt><dd>${esc(r.agreedPrice)} DH</dd>` : ''}
+        ${artisan ? `<dt>Artisan choisi</dt><dd>${esc(artisan.name ?? '')} · ${esc(artisan.phone ?? '')}</dd>` : ''}
+        ${r.doneAt ? `<dt>Terminée</dt><dd>${esc(when(r.doneAt))}</dd>` : ''}
+        <dt>Référence</dt><dd class="muted">${esc(id)}</dd>
+      </dl>
+      <h4>Description</h4><div>${esc(r.description) || '<span class="muted">—</span>'}</div>`;
+    if (photos.length) html += `<h4>Photos (${photos.length})</h4><div class="photos">${photos.map(img).join('')}</div>`;
+    if (r.voiceUrl) html += `<h4>Message vocal</h4>${audio(voice)}`;
+
+    const offers = offersSnap.docs.map((d) => d.data()).sort((a, b) => (a.createdAt?.toMillis?.() ?? 0) - (b.createdAt?.toMillis?.() ?? 0));
+    html += `<h4>Offres (${offers.length})</h4>`;
+    html += offers.length ? `<div class="card scroll"><table><thead><tr><th>Artisan</th><th>Prix</th><th>Délai</th><th>Message</th><th>Statut</th></tr></thead><tbody>${
+      offers.map((o) => { const [l, c] = OFFER[o.status] ?? [o.status, 'n'];
+        return `<tr><td>${esc(o.artisanName)}<div class="muted">${esc(o.artisanPhone ?? '')}</div></td><td>${esc(o.price)} DH</td>
+          <td>${esc(o.etaMinutes)} min</td><td>${esc(o.message ?? '')}</td><td><span class="pill ${c}">${esc(l)}</span></td></tr>`; }).join('')
+    }</tbody></table></div>` : '<p class="muted">Aucune offre.</p>';
+
+    html += `<h4>Discussions (${chatsSnap.size})</h4>`;
+    if (!chatsSnap.size) html += '<p class="muted">Aucune discussion.</p>';
+    body.innerHTML = html;
+
+    for (const c of chatsSnap.docs) {
+      const t = c.data();
+      const msgs = (await getDocs(query(collection(db, 'requests', id, 'chats', c.id, 'messages'), orderBy('createdAt'), limit(500)))).docs.map((d) => d.data());
+      const urls = await Promise.all(msgs.map((m) => urlOf(m.photo ?? m.voice)));
+      const box = document.createElement('div');
+      box.className = 'card';
+      box.style.marginBottom = '10px';
+      box.innerHTML = `<strong>${esc(client.name ?? 'Client')} ↔ ${esc(t.artisanName ?? 'Artisan')}</strong>
+        <div class="muted" style="margin-bottom:8px">${msgs.length} message(s) · à droite : le client</div>
+        <div class="chat">${msgs.map((m, i) => {
+          const who = m.from === r.clientId ? (client.name ?? 'Client') : (t.artisanName ?? 'Artisan');
+          const content = m.photo ? img(urls[i]) : m.voice ? audio(urls[i]) + `<span class="muted">${esc(dur(m.voiceSeconds))}</span>` : esc(m.text);
+          return `<div class="msg ${m.from === r.clientId ? 'me' : ''}"><div class="t">${esc(who)} · ${esc(when(m.createdAt))}</div>${content}</div>`;
+        }).join('') || '<span class="muted">Vide.</span>'}</div>`;
+      body.append(box);
+    }
+  } catch (e) {
+    body.innerHTML = `<p class="err">Lecture impossible : ${esc(e.code ?? e.message)}</p>`;
+  }
 }
 </script>
 </body>

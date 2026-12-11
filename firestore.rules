@@ -487,7 +487,7 @@ service cloud.firestore {
         }
 
         // L'artisan lit son offre ; le client lit les offres de sa demande.
-        allow read: if isSelf(artisanId)
+        allow read: if isSelf(artisanId) || isAdmin()
           || (signedIn() && parent().clientId == request.auth.uid);
 
         allow create: if canOffer()
@@ -649,7 +649,7 @@ service cloud.firestore {
           return artisanCanWrite() || clientCanWrite();
         }
 
-        allow read: if isSelf(artisanId) || isChatClient();
+        allow read: if isSelf(artisanId) || isChatClient() || isAdmin();
 
         allow create, update: if canWrite()
           && request.resource.data.keys().hasOnly([
@@ -672,7 +672,7 @@ service cloud.firestore {
             return request.resource.data;
           }
 
-          allow read: if isSelf(artisanId) || isChatClient();
+          allow read: if isSelf(artisanId) || isChatClient() || isAdmin();
 
           // Texte (1 000 caractères), photo ou vocal (60 s) rangés dans
           // chats/{requestId}/{artisanId}/ ; jamais modifiés ni effacés.

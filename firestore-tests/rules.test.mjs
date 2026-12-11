@@ -815,3 +815,20 @@ test('discussion : artisan bloqué, autre métier ou demande annulée → refus�
   await assertFails(sendChat(youssef(), 'youssef'));
   await assertFails(sendChat(said(), 'said'));
 });
+
+test('admin : lit les offres et les discussions (lecture seule)', async () => {
+  await seed();
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'admins/boss'), { note: 'créé dans la console' });
+  });
+  await setDoc(doc(youssef(), 'requests/r1/offers/youssef'), offer());
+  await assertSucceeds(sendChat(youssef(), 'youssef'));
+  await assertSucceeds(getDocs(collection(admin(), 'requests/r1/offers')));
+  await assertSucceeds(getDocs(collection(admin(), 'requests/r1/chats')));
+  await assertSucceeds(getDocs(collection(admin(), 'requests/r1/chats/youssef/messages')));
+  // L'admin n'écrit pas dans la discussion et ne modifie pas une offre.
+  await assertFails(sendChat(admin(), 'boss'));
+  await assertFails(updateDoc(doc(admin(), 'requests/r1/offers/youssef'), { price: 1 }));
+  // Un autre utilisateur ne lit toujours rien.
+  await assertFails(getDocs(collection(other(), 'requests/r1/offers')));
+});

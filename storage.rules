@@ -10,6 +10,11 @@ service firebase.storage {
       return firestore.get(/databases/(default)/documents/requests/$(requestId)).data;
     }
 
+    function isAdmin() {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+    }
+
     function approvedArtisanFor(r) {
       return firestore.exists(/databases/(default)/documents/artisans/$(request.auth.uid))
         && firestore.get(/databases/(default)/documents/artisans/$(request.auth.uid)).data.status == 'approved'
@@ -19,7 +24,7 @@ service firebase.storage {
     match /requests/{requestId}/{fileName} {
       // Lecture : le client, l'artisan choisi, ou un artisan validé du bon
       // métier tant que la demande est ouverte.
-      allow read: if request.auth != null
+      allow read: if isAdmin() || request.auth != null
         && (req(requestId).clientId == request.auth.uid
             || req(requestId).assignedArtisanId == request.auth.uid
             || (req(requestId).status == 'open' && approvedArtisanFor(req(requestId))));
@@ -72,7 +77,7 @@ service firebase.storage {
 
     // Photos et vocaux des discussions client / artisan : lus et envoyés
     // par l'artisan de la discussion et par le client de la demande
-    // (images ou sons de moins de 10 Mo).
+    // (images ou sons de moins de 10 Mo). L'admin peut les lire (litiges).
     match /chats/{requestId}/{artisanId}/{fileName} {
       function participant() {
         return request.auth != null
@@ -80,7 +85,7 @@ service firebase.storage {
               || req(requestId).clientId == request.auth.uid);
       }
 
-      allow read: if participant();
+      allow read: if participant() || isAdmin();
       allow create: if participant()
         && request.resource.size < 10 * 1024 * 1024
         && (request.resource.contentType.matches('image/.*')
