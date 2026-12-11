@@ -70,6 +70,24 @@ service firebase.storage {
       allow update, delete: if false;
     }
 
+    // Photos et vocaux des discussions client / artisan : lus et envoyés
+    // par l'artisan de la discussion et par le client de la demande
+    // (images ou sons de moins de 10 Mo).
+    match /chats/{requestId}/{artisanId}/{fileName} {
+      function participant() {
+        return request.auth != null
+          && (request.auth.uid == artisanId
+              || req(requestId).clientId == request.auth.uid);
+      }
+
+      allow read: if participant();
+      allow create: if participant()
+        && request.resource.size < 10 * 1024 * 1024
+        && (request.resource.contentType.matches('image/.*')
+            || request.resource.contentType.matches('audio/.*'));
+      allow update, delete: if false;
+    }
+
     // Tout le reste est fermé.
     match /{allPaths=**} {
       allow read, write: if false;

@@ -284,6 +284,33 @@ export const onOfferUpdated = onDocumentUpdated(
   },
 );
 
+/** Nouveau message dans une discussion → l'autre personne est prévenue. */
+export const onChatMessageCreated = onDocumentCreated(
+  'requests/{requestId}/chats/{artisanId}/messages/{messageId}',
+  async (event) => {
+    const m = event.data?.data();
+    if (!m) return;
+    const { requestId, artisanId } = event.params;
+    const chat = await db.doc(`requests/${requestId}/chats/${artisanId}`).get();
+    const clientId = chat.get('clientId') as string | undefined;
+    if (!clientId) return;
+    const fromArtisan = m.from === artisanId;
+    const media = m.voice ? 'voice' : m.photo ? 'photo' : null;
+    await notify(
+      [fromArtisan ? clientId : artisanId],
+      {
+        kind: 'chatMessage',
+        fromName: fromArtisan ? ((chat.get('artisanName') as string) || null) : null,
+        text: (m.text as string | undefined) ?? '',
+        media,
+      },
+      fromArtisan
+        ? `/client/chat/${requestId}/${artisanId}`
+        : `/artisan/chat/${requestId}`,
+    );
+  },
+);
+
 /** Changement de statut → l'artisan (acceptée, annulée) ou le client (suivi). */
 export const onRequestUpdated = onDocumentUpdated(
   'requests/{requestId}',
@@ -376,8 +403,8 @@ export const onDeletionRequested = onDocumentCreated(
 /**
  * Chaque nuit (3 h, heure du Maroc) : efface les demandes et les avis de plus
  * de 24 mois, comme annoncé dans la politique de confidentialité. Pour une
- * demande : offres, code de début, numéro du client et fichiers (photos,
- * vocal) sont effacés avec elle.
+ * demande : offres, discussions, code de début, numéro du client et
+ * fichiers (photos, vocaux) sont effacés avec elle.
  */
 export const purgeOldData = onSchedule(
   { schedule: '0 3 * * *', timeZone: 'Africa/Casablanca', timeoutSeconds: 540 },
@@ -393,9 +420,11 @@ export const purgeOldData = onSchedule(
       .limit(200)
       .get();
     for (const doc of old.docs) {
-      await bucket
-        .deleteFiles({ prefix: `requests/${doc.id}/` })
-        .catch((e) => logger.warn('fichiers', doc.id, e));
+      for (const prefix of [`requests/${doc.id}/`, `chats/${doc.id}/`]) {
+        await bucket
+          .deleteFiles({ prefix })
+          .catch((e) => logger.warn('fichiers', prefix, e));
+      }
       await db.recursiveDelete(doc.ref);
       requests++;
     }

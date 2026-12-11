@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  chatPreview,
   counterEvent,
   approxPoint,
   distanceKm,
@@ -108,4 +109,17 @@ test('« Personne n’a répondu » : relancer, ou nouvelle demande après 3 rel
   assert.match(fr.body, /Relancez/);
   const last = message({ kind: 'noOffer', trade: 'plomberie', relaunchesLeft: 0 }, 'ar');
   assert.match(last.body, /انشر طلباً جديداً/);
+});
+
+test('discussion : notification du message', () => {
+  const fromArtisan = message(
+    { kind: 'chatMessage', fromName: 'Youssef', text: 'Quel robinet ?', media: null },
+    'fr',
+  );
+  assert.equal(fromArtisan.title, 'Message de Youssef');
+  assert.equal(fromArtisan.body, 'Quel robinet ?');
+  const fromClient = message({ kind: 'chatMessage', fromName: null, text: '', media: 'voice' }, 'ar');
+  assert.equal(fromClient.title, 'رسالة من الزبون');
+  assert.equal(fromClient.body, 'رسالة صوتية');
+  assert.equal(chatPreview('x'.repeat(150)).length, 100);
 });

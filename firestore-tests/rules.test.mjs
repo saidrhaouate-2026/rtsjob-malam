@@ -739,3 +739,79 @@ test('position en direct : l’artisan choisi en route écrit, le client lit', a
   await assertFails(getDoc(t(other())));
   await assertFails(setDoc(t(youssef()), { ...pos, extra: 1 }));
 });
+
+// ---------------- Discussion client / artisan ----------------
+const chatSummary = (from, o = {}) => ({
+  artisanId: 'youssef', clientId: 'said', artisanName: 'Youssef',
+  lastText: 'Question', lastKind: 'text', lastFrom: from, lastAt: serverTimestamp(), ...o,
+});
+const chatMsg = (from, o = {}) => ({ from, text: 'Question', createdAt: serverTimestamp(), ...o });
+
+async function sendChat(db, from, msg = {}, summary = {}) {
+  const b = writeBatch(db);
+  b.set(doc(collection(db, 'requests/r1/chats/youssef/messages')), chatMsg(from, msg));
+  b.set(doc(db, 'requests/r1/chats/youssef'), chatSummary(from, summary), { merge: true });
+  return b.commit();
+}
+
+test('discussion : l’artisan pose une question, le client répond', async () => {
+  await seed();
+  // Le client ne peut pas écrire le premier à un artisan sans offre ni question.
+  await assertFails(sendChat(said(), 'said'));
+  await assertSucceeds(sendChat(youssef(), 'youssef'));
+  await assertSucceeds(sendChat(said(), 'said', { text: 'Réponse' }));
+  // Photo et vocal rangés au bon endroit.
+  await assertSucceeds(sendChat(youssef(), 'youssef',
+    { photo: 'chats/r1/youssef/photo_123.jpg' }, { lastKind: 'photo', lastText: '' }));
+  await assertSucceeds(sendChat(said(), 'said',
+    { voice: 'chats/r1/youssef/vocal_99.m4a', voiceSeconds: 12 }, { lastKind: 'voice' }));
+  // Les deux lisent ; personne d'autre.
+  await assertSucceeds(getDocs(collection(youssef(), 'requests/r1/chats/youssef/messages')));
+  await assertSucceeds(getDocs(collection(said(), 'requests/r1/chats')));
+  await assertFails(getDocs(collection(other(), 'requests/r1/chats/youssef/messages')));
+  await assertFails(getDoc(doc(other(), 'requests/r1/chats/youssef')));
+});
+
+test('discussion : messages invalides refusés', async () => {
+  await seed();
+  // Au nom d'un autre, vide, trop long, fichier mal rangé, vocal trop long.
+  await assertFails(sendChat(youssef(), 'said'));
+  await assertFails(sendChat(youssef(), 'youssef', { text: '' }));
+  await assertFails(sendChat(youssef(), 'youssef', { text: 'x'.repeat(1001) }));
+  await assertFails(sendChat(youssef(), 'youssef', { photo: 'requests/r1/photo_1.jpg' }));
+  await assertFails(sendChat(youssef(), 'youssef', { voice: 'chats/r1/youssef/vocal_1.m4a', voiceSeconds: 90 }));
+  // Un autre artisan ne peut pas écrire dans la discussion de Youssef.
+  await assertFails(sendChat(other(), 'other'));
+  // Message jamais modifié ni effacé.
+  const db = youssef();
+  const ref = doc(collection(db, 'requests/r1/chats/youssef/messages'));
+  const b = writeBatch(db);
+  b.set(ref, chatMsg('youssef'));
+  b.set(doc(db, 'requests/r1/chats/youssef'), chatSummary('youssef'));
+  await b.commit();
+  await assertFails(updateDoc(ref, { text: 'modifié' }));
+  await assertFails(deleteDoc(ref));
+});
+
+test('discussion : le client écrit à un artisan qui a fait une offre', async () => {
+  await seed();
+  await setDoc(doc(youssef(), 'requests/r1/offers/youssef'), offer());
+  await assertSucceeds(sendChat(said(), 'said'));
+});
+
+test('discussion : artisan bloqué, autre métier ou demande annulée → refusé', async () => {
+  await seed({ trades: ['peinture'] });
+  await assertFails(sendChat(youssef(), 'youssef'));
+  await seed();
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'blocks/said_youssef'),
+      { blockerUid: 'said', blockedUid: 'youssef', blockedName: 'Youssef', createdAt: Timestamp.now() });
+  });
+  await assertFails(sendChat(youssef(), 'youssef'));
+  await env.clearFirestore();
+  await seed();
+  await assertSucceeds(sendChat(youssef(), 'youssef'));
+  await updateDoc(doc(said(), 'requests/r1'), { status: 'cancelled' });
+  await assertFails(sendChat(youssef(), 'youssef'));
+  await assertFails(sendChat(said(), 'said'));
+});
