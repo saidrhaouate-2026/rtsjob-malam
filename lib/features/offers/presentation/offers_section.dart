@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
@@ -7,6 +8,7 @@ import '../../media/presentation/user_avatar.dart';
 import '../../moderation/presentation/moderation_providers.dart';
 import '../../moderation/presentation/moderation_widgets.dart';
 
+import '../../../core/router/session_redirect.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../../shared/widgets/error_snackbar.dart';
@@ -488,15 +490,28 @@ class _OfferCardState extends ConsumerState<OfferCard> {
                 ),
               ],
             ),
-            if (o.canCounter) ...[
-              const SizedBox(height: 6),
-              TextButton.icon(
-                key: Key('counter-${o.artisanId}'),
-                onPressed: _busy ? null : _counter,
-                icon: const Icon(Icons.handshake_outlined),
-                label: Text(l10n.counterOfferButton),
-              ),
-            ],
+            const SizedBox(height: 6),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 4,
+              children: [
+                if (o.canCounter)
+                  TextButton.icon(
+                    key: Key('counter-${o.artisanId}'),
+                    onPressed: _busy ? null : _counter,
+                    icon: const Icon(Icons.handshake_outlined),
+                    label: Text(l10n.counterOfferButton),
+                  ),
+                TextButton.icon(
+                  key: Key('message-${o.artisanId}'),
+                  onPressed: () => context.push(
+                    AppRoutes.clientChat(o.requestId, o.artisanId),
+                  ),
+                  icon: const Icon(Icons.chat_bubble_outline),
+                  label: Text(l10n.messageArtisan),
+                ),
+              ],
+            ),
           ],
         ),
       ),

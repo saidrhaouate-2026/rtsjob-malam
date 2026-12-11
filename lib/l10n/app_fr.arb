@@ -829,5 +829,31 @@
     }
   },
   "republishRequest": "Republier la demande",
-  "republishHint": "Une nouvelle demande est préparée avec les mêmes informations. Ajoutez à nouveau vos photos ou votre vocal si besoin."
+  "republishHint": "Une nouvelle demande est préparée avec les mêmes informations. Ajoutez à nouveau vos photos ou votre vocal si besoin.",
+  "chatWithClient": "Discussion avec le client",
+  "chatWithArtisan": "Discussion avec {name}",
+  "@chatWithArtisan": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "askClient": "Poser une question au client",
+  "messageArtisan": "Message",
+  "chatHint": "Écrire un message…",
+  "chatEmptyArtisan": "Besoin de précisions ? Posez vos questions au client : détails du problème, photos, accès…",
+  "chatEmptyClient": "Aucun message pour l'instant.",
+  "chatSend": "Envoyer",
+  "chatAddPhoto": "Envoyer une photo",
+  "chatRecordVoice": "Message vocal",
+  "chatCancelVoice": "Annuler",
+  "chatSendVoice": "Envoyer le vocal",
+  "chatPhoto": "Photo",
+  "chatVoice": "Message vocal",
+  "chatClosed": "Discussion fermée : cette demande n'est plus en cours.",
+  "chatUnavailable": "Cette demande n'est plus disponible.",
+  "chatSendError": "Message non envoyé. Vérifiez votre connexion.",
+  "chatSectionTitle": "Questions des artisans",
+  "chatNew": "Nouveau message"
 }

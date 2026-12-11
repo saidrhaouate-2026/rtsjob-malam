@@ -5,6 +5,9 @@ import 'package:malem/core/dev/fake_repositories.dart';
 import 'package:malem/features/artisan/domain/artisan_profile.dart';
 import 'package:malem/features/artisan/presentation/artisan_providers.dart';
 import 'package:malem/features/auth/presentation/auth_providers.dart';
+import 'package:malem/features/chat/data/chat_repository.dart';
+import 'package:malem/features/chat/presentation/chat_providers.dart';
+import 'package:malem/features/media/presentation/media_providers.dart';
 import 'package:malem/features/offers/domain/offer.dart';
 import 'package:malem/features/profile/domain/app_user.dart';
 import 'package:malem/features/profile/presentation/profile_providers.dart';
@@ -18,6 +21,8 @@ import '../../menu_helper.dart';
 late InMemoryArtisanRepository artisans;
 late InMemoryRequestRepository requests;
 late InMemoryOfferRepository offers;
+late InMemoryChatRepository chats;
+late InMemoryMediaStorage storage;
 late DateTime now;
 
 ServiceRequest demand(
@@ -96,6 +101,8 @@ Future<void> pumpArtisan(
     );
   offers = InMemoryOfferRepository();
   requests.offers = offers;
+  chats = InMemoryChatRepository(clock: () => now);
+  storage = InMemoryMediaStorage();
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -108,6 +115,9 @@ Future<void> pumpArtisan(
         offerRepositoryProvider.overrideWithValue(offers),
         locationServiceProvider.overrideWithValue(FakeLocationService()),
         clockProvider.overrideWithValue(() => now),
+        chatRepositoryProvider.overrideWithValue(chats),
+        mediaCaptureProvider.overrideWithValue(FakeMediaCapture()),
+        mediaStorageProvider.overrideWithValue(storage),
       ],
       child: const MalemApp(),
     ),
@@ -131,6 +141,57 @@ Future<void> tap(WidgetTester tester, Finder f) async {
 }
 
 void main() {
+  testWidgets('poser une question au client : texte, photo, vocal, réponse', (
+    tester,
+  ) async {
+    await pumpArtisan(tester);
+    await tap(tester, find.byKey(const Key('online-switch')));
+    expect(find.text('Poser une question au client'), findsWidgets);
+    await tap(tester, find.byKey(const Key('ask-proche')));
+    expect(find.byKey(const Key('chat-empty')), findsOneWidget);
+
+    // Texte.
+    await tester.enterText(
+      find.byKey(const Key('chat-input')),
+      'Le robinet est sous l’évier ?',
+    );
+    await settle(tester);
+    await tap(tester, find.byKey(const Key('chat-send')));
+    final key = InMemoryChatRepository.key('proche', 'youssef');
+    expect(chats.messages[key]!.single.text, 'Le robinet est sous l’évier ?');
+    expect(chats.threads[key]!.clientId, 'client');
+    expect(chats.threads[key]!.artisanName, 'Youssef');
+    expect(find.text('Le robinet est sous l’évier ?'), findsOneWidget);
+
+    // Photo (appareil photo).
+    await tap(tester, find.byKey(const Key('chat-photo')));
+    await tap(tester, find.byKey(const Key('chat-photo-camera')));
+    final photo = chats.messages[key]!.last.photo!;
+    expect(photo, startsWith('chats/proche/youssef/photo_'));
+    expect(storage.uploaded, contains(photo));
+
+    // Message vocal.
+    await tap(tester, find.byKey(const Key('chat-voice')));
+    await tester.pump(const Duration(seconds: 3));
+    await tap(tester, find.byKey(const Key('chat-voice-send')));
+    final voice = chats.messages[key]!.last;
+    expect(voice.voice, startsWith('chats/proche/youssef/vocal_'));
+    expect(voice.voiceSeconds, greaterThanOrEqualTo(1));
+    expect(chats.messages[key], hasLength(3));
+
+    // Le client répond : « Nouveau message » sur la carte.
+    await chats.send(
+      chats.threads[key]!,
+      from: 'client',
+      text: 'Oui, sous l’évier.',
+    );
+    await settle(tester);
+    expect(find.text('Oui, sous l’évier.'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await settle(tester);
+    expect(find.text('Nouveau message'), findsOneWidget);
+  });
+
   testWidgets('offre refusée par le client : message clair, plus d’envoi', (
     tester,
   ) async {

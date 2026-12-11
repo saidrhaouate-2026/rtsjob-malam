@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/chat/presentation/chat_screen.dart';
 import '../../features/feedback/presentation/feedback_screen.dart';
 import '../../features/admin/presentation/admin_screen.dart';
 import '../../features/artisan/profile/artisan_profile_screen.dart';
@@ -104,6 +105,13 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: 'map', builder: (_, _) => const ArtisansMapScreen()),
           GoRoute(path: 'history', builder: (_, _) => const MyRequestsScreen()),
           GoRoute(
+            path: 'chat/:requestId/:artisanId',
+            builder: (_, state) => ChatScreen(
+              requestId: state.pathParameters['requestId']!,
+              artisanId: state.pathParameters['artisanId'],
+            ),
+          ),
+          GoRoute(
             path: 'request/:id',
             builder: (_, state) =>
                 RequestStatusScreen(requestId: state.pathParameters['id']!),
@@ -119,6 +127,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (_, _) => const ArtisanProfileScreen(),
           ),
           GoRoute(path: 'history', builder: (_, _) => const MyJobsScreen()),
+          GoRoute(
+            path: 'chat/:id',
+            builder: (_, state) =>
+                ChatScreen(requestId: state.pathParameters['id']!),
+          ),
           GoRoute(
             path: 'mission/:id',
             builder: (_, state) =>

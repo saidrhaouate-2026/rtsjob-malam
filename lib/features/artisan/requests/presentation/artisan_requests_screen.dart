@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../chat/presentation/chat_entry_widgets.dart';
 import '../../../invite/presentation/invite.dart';
 import '../../../navigation/presentation/app_drawer.dart';
 import '../../../moderation/domain/moderation.dart';
@@ -491,6 +492,8 @@ class _RequestCard extends ConsumerWidget {
                 child: Text(l10n.proposeMyPrice),
               ),
             ],
+            const SizedBox(height: 4),
+            AskClientButton(requestId: request.id),
           ],
         ),
       ),

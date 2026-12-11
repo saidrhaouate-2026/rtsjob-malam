@@ -962,5 +962,18 @@ class InMemoryMediaStorage implements MediaStorage {
   }
 
   @override
+  Future<String> uploadChat(
+    String requestId,
+    String artisanId,
+    String name,
+    String localPath,
+    String contentType,
+  ) async {
+    final path = 'chats/$requestId/$artisanId/$name';
+    uploaded[path] = localPath;
+    return path;
+  }
+
+  @override
   Future<String> downloadUrl(String path) async => '';
 }

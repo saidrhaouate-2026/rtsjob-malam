@@ -1641,4 +1641,65 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get republishHint =>
       'Une nouvelle demande est préparée avec les mêmes informations. Ajoutez à nouveau vos photos ou votre vocal si besoin.';
+
+  @override
+  String get chatWithClient => 'Discussion avec le client';
+
+  @override
+  String chatWithArtisan(String name) {
+    return 'Discussion avec $name';
+  }
+
+  @override
+  String get askClient => 'Poser une question au client';
+
+  @override
+  String get messageArtisan => 'Message';
+
+  @override
+  String get chatHint => 'Écrire un message…';
+
+  @override
+  String get chatEmptyArtisan =>
+      'Besoin de précisions ? Posez vos questions au client : détails du problème, photos, accès…';
+
+  @override
+  String get chatEmptyClient => 'Aucun message pour l\'instant.';
+
+  @override
+  String get chatSend => 'Envoyer';
+
+  @override
+  String get chatAddPhoto => 'Envoyer une photo';
+
+  @override
+  String get chatRecordVoice => 'Message vocal';
+
+  @override
+  String get chatCancelVoice => 'Annuler';
+
+  @override
+  String get chatSendVoice => 'Envoyer le vocal';
+
+  @override
+  String get chatPhoto => 'Photo';
+
+  @override
+  String get chatVoice => 'Message vocal';
+
+  @override
+  String get chatClosed =>
+      'Discussion fermée : cette demande n\'est plus en cours.';
+
+  @override
+  String get chatUnavailable => 'Cette demande n\'est plus disponible.';
+
+  @override
+  String get chatSendError => 'Message non envoyé. Vérifiez votre connexion.';
+
+  @override
+  String get chatSectionTitle => 'Questions des artisans';
+
+  @override
+  String get chatNew => 'Nouveau message';
 }

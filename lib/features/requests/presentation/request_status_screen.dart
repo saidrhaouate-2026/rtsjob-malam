@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../chat/presentation/chat_entry_widgets.dart';
 import '../../../core/router/session_redirect.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -231,6 +232,8 @@ class _Body extends StatelessWidget {
         ],
         if (request.assignedArtisanId != null)
           AssignedSection(request: request),
+        // Questions posées par les artisans sur cette demande.
+        ChatThreadsSection(requestId: request.id),
         const SizedBox(height: 12),
 
         // ---------- Récapitulatif ----------
