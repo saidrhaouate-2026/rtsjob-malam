@@ -120,7 +120,8 @@ export type Event =
   | { kind: 'counterOffer'; price: number; offerPrice: number }
   | { kind: 'offerReconsidered'; price: number }
   | { kind: 'counterAccepted'; artisanName: string; price: number }
-  | { kind: 'counterDeclined'; artisanName: string; price: number };
+  | { kind: 'counterDeclined'; artisanName: string; price: number }
+  | { kind: 'chatMessage'; fromName: string | null; text: string; media: 'photo' | 'voice' | null };
 
 export function message(e: Event, lang: Lang): Message {
   const fr = lang === 'fr';
@@ -188,6 +189,19 @@ export function message(e: Event, lang: Lang): Message {
       return fr
         ? { title: `${e.artisanName} garde son prix`, body: `Son offre reste à ${e.price} DH.` }
         : { title: `${e.artisanName} احتفظ بثمنه`, body: `عرضه يبقى ${e.price} درهم.` };
+    case 'chatMessage': {
+      const who = e.fromName ?? (fr ? 'Le client' : 'الزبون');
+      const body =
+        e.media === 'photo'
+          ? fr ? 'Photo' : 'صورة'
+          : e.media === 'voice'
+            ? fr ? 'Message vocal' : 'رسالة صوتية'
+            : e.text;
+      return {
+        title: fr ? `Message de ${who}` : `رسالة من ${who}`,
+        body: chatPreview(body),
+      };
+    }
     case 'cancelled':
       return fr
         ? { title: 'Demande annulée', body: 'Le client a annulé cette intervention.' }
@@ -278,4 +292,10 @@ export function publicArtisan(
     // Zone d'environ 20 × 40 km, pour chercher « autour de moi ».
     cell: loc.geohash.slice(0, 4),
   };
+}
+
+/** Aperçu d'un message de discussion dans une notification (100 caractères). */
+export function chatPreview(text: string): string {
+  const t = text.trim();
+  return t.length <= 100 ? t : `${t.slice(0, 99)}…`;
 }

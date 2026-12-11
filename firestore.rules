@@ -607,6 +607,94 @@ service cloud.firestore {
 
         allow update, delete: if false;
       }
+
+      // ---------- requests/{requestId}/chats/{artisanId} ----------
+      // Discussion entre le client et un artisan (questions sur le problème) :
+      // résumé ici, messages (texte, photo, vocal) dans messages/.
+      match /chats/{artisanId} {
+        function creq() {
+          return get(/databases/$(database)/documents/requests/$(requestId)).data;
+        }
+
+        function isChatClient() {
+          return signedIn() && creq().clientId == request.auth.uid;
+        }
+
+        function chatActive() {
+          return creq().status in ['open', 'assigned', 'on_the_way', 'on_site'];
+        }
+
+        // L'artisan écrit sur une demande ouverte de ses métiers (validé, non
+        // bloqué par le client), ou sur l'intervention qu'il a obtenue.
+        function artisanCanWrite() {
+          return isSelf(artisanId)
+            && creq().clientId != artisanId
+            && chatActive()
+            && !exists(/databases/$(database)/documents/blocks/$(creq().clientId + '_' + artisanId))
+            && ((creq().status == 'open'
+                 && isApprovedArtisan()
+                 && creq().trade in myArtisan().trades)
+                || creq().assignedArtisanId == artisanId);
+        }
+
+        // Le client écrit à un artisan qui lui a écrit ou fait une offre.
+        function clientCanWrite() {
+          return isChatClient()
+            && chatActive()
+            && (exists(/databases/$(database)/documents/requests/$(requestId)/chats/$(artisanId))
+                || exists(/databases/$(database)/documents/requests/$(requestId)/offers/$(artisanId)));
+        }
+
+        function canWrite() {
+          return artisanCanWrite() || clientCanWrite();
+        }
+
+        allow read: if isSelf(artisanId) || isChatClient();
+
+        allow create, update: if canWrite()
+          && request.resource.data.keys().hasOnly([
+               'artisanId', 'clientId', 'artisanName', 'lastText', 'lastKind',
+               'lastFrom', 'lastAt'])
+          && request.resource.data.artisanId == artisanId
+          && request.resource.data.clientId == creq().clientId
+          && request.resource.data.artisanName is string
+          && request.resource.data.artisanName.size() <= 50
+          && request.resource.data.lastText is string
+          && request.resource.data.lastText.size() <= 100
+          && request.resource.data.lastKind in ['text', 'photo', 'voice']
+          && request.resource.data.lastFrom == request.auth.uid
+          && request.resource.data.lastAt == request.time;
+
+        allow delete: if false;
+
+        match /messages/{messageId} {
+          function m() {
+            return request.resource.data;
+          }
+
+          allow read: if isSelf(artisanId) || isChatClient();
+
+          // Texte (1 000 caractères), photo ou vocal (60 s) rangés dans
+          // chats/{requestId}/{artisanId}/ ; jamais modifiés ni effacés.
+          allow create: if canWrite()
+            && m().keys().hasOnly(['from', 'text', 'photo', 'voice', 'voiceSeconds', 'createdAt'])
+            && m().from == request.auth.uid
+            && m().createdAt == request.time
+            && ('text' in m() || 'photo' in m() || 'voice' in m())
+            && (!('text' in m())
+                || (m().text is string && m().text.size() >= 1 && m().text.size() <= 1000))
+            && (!('photo' in m())
+                || (m().photo is string
+                    && m().photo.matches('chats/' + requestId + '/' + artisanId + '/photo_[0-9]+[.]jpg')))
+            && (!('voice' in m())
+                || (m().voice is string
+                    && m().voice.matches('chats/' + requestId + '/' + artisanId + '/vocal_[0-9]+[.]m4a')))
+            && (!('voiceSeconds' in m())
+                || (m().voiceSeconds is int && m().voiceSeconds >= 1 && m().voiceSeconds <= 60));
+
+          allow update, delete: if false;
+        }
+      }
     }
 
     // ---------- reviews/{requestId_fromUid} ----------
