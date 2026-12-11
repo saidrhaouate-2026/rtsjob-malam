@@ -17,6 +17,11 @@ final nearbyArtisansProvider =
           ref.watch(nearbyArtisanRepositoryProvider).watchAround(center),
     );
 
+/// Statut en direct d'un artisan (vert = disponible, rouge = hors ligne).
+final artisanOnlineProvider = StreamProvider.family<bool, String>(
+  (ref, uid) => ref.watch(nearbyArtisanRepositoryProvider).watchOnline(uid),
+);
+
 /// Dessine la carte. Remplacée dans les tests et la démo web (la vraie carte
 /// Google a besoin du téléphone et d'une clé).
 typedef ArtisanMapBuilder = Widget Function(

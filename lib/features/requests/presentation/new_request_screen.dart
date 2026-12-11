@@ -26,6 +26,7 @@ class NewRequestScreen extends ConsumerStatefulWidget {
     this.initialTrade,
     this.urgent = false,
     this.initialDescription,
+    this.fromRequestId,
   });
 
   final Trade? initialTrade;
@@ -33,6 +34,9 @@ class NewRequestScreen extends ConsumerStatefulWidget {
 
   /// Texte tapé dans la recherche de l'accueil.
   final String? initialDescription;
+
+  /// Demande annulée à republier : on reprend son adresse et son prix.
+  final String? fromRequestId;
 
   @override
   ConsumerState<NewRequestScreen> createState() => _NewRequestScreenState();
@@ -57,6 +61,24 @@ class _NewRequestScreenState extends ConsumerState<NewRequestScreen> {
   bool _showTradeError = false;
   String? _addressError;
   String? _scheduleError;
+
+  @override
+  void initState() {
+    super.initState();
+    final from = widget.fromRequestId;
+    if (from != null) {
+      ref.read(requestProvider(from).future).then((old) {
+        if (old == null || !mounted) return;
+        setState(() {
+          _trade ??= old.trade;
+          if (_description.text.isEmpty) _description.text = old.description;
+          _address.text = old.address;
+          _location = old.location;
+          if (old.clientPrice != null) _price.text = '${old.clientPrice}';
+        });
+      });
+    }
+  }
 
   @override
   void dispose() {

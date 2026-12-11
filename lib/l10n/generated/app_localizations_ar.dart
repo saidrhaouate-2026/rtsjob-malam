@@ -1580,4 +1580,96 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get otherRequestsTitle => 'طلبات أخرى';
+
+  @override
+  String get offerAlreadyDeclined => 'عرضك مرفوض مسبقاً';
+
+  @override
+  String get offerAlreadyWithdrawn =>
+      'لقد سحبت عرضك: لا يمكن إرسال عرض جديد لهذا الطلب.';
+
+  @override
+  String declinedOffersTitle(int count) {
+    return 'العروض المرفوضة ($count)';
+  }
+
+  @override
+  String get reconsiderOffer => 'استرجاع هذا العرض';
+
+  @override
+  String get offerReconsideredSnack =>
+      'تم استرجاع العرض: يمكنك قبوله أو اقتراح ثمنك.';
+
+  @override
+  String get artisanOnline => 'متاح';
+
+  @override
+  String get artisanOffline => 'غير متصل';
+
+  @override
+  String get republishRequest => 'إعادة نشر الطلب';
+
+  @override
+  String get republishHint =>
+      'سيتم تحضير طلب جديد بنفس المعلومات. أضف صورك أو رسالتك الصوتية من جديد إن لزم.';
+
+  @override
+  String get chatWithClient => 'محادثة مع الزبون';
+
+  @override
+  String chatWithArtisan(String name) {
+    return 'محادثة مع $name';
+  }
+
+  @override
+  String get askClient => 'اطرح سؤالاً على الزبون';
+
+  @override
+  String get messageArtisan => 'رسالة';
+
+  @override
+  String get chatHint => 'اكتب رسالة…';
+
+  @override
+  String get chatEmptyArtisan =>
+      'تحتاج توضيحاً؟ اطرح أسئلتك على الزبون: تفاصيل المشكل، صور، طريقة الوصول…';
+
+  @override
+  String get chatEmptyClient => 'لا توجد رسائل بعد.';
+
+  @override
+  String get chatSend => 'إرسال';
+
+  @override
+  String get chatAddPhoto => 'إرسال صورة';
+
+  @override
+  String get chatRecordVoice => 'رسالة صوتية';
+
+  @override
+  String get chatCancelVoice => 'إلغاء';
+
+  @override
+  String get chatSendVoice => 'إرسال الصوت';
+
+  @override
+  String get chatPhoto => 'صورة';
+
+  @override
+  String get chatVoice => 'رسالة صوتية';
+
+  @override
+  String get chatClosed => 'المحادثة مغلقة: هذا الطلب لم يعد جارياً.';
+
+  @override
+  String get chatUnavailable => 'هذا الطلب لم يعد متاحاً.';
+
+  @override
+  String get chatSendError => 'لم تُرسل الرسالة. تحقق من الاتصال.';
+
+  @override
+  String get chatSectionTitle => 'أسئلة الحرفيين';
+
+  @override
+  String get chatNew => 'رسالة جديدة';
 }

@@ -687,6 +687,13 @@ class InMemoryOfferRepository implements OfferRepository {
       _setStatus(requestId, artisanId, OfferStatus.declined);
 
   @override
+  Future<void> reconsider(String requestId, String artisanId) async {
+    final o = offers[key(requestId, artisanId)];
+    if (o?.status != OfferStatus.declined) throw StateError('Pas refusée');
+    _setStatus(requestId, artisanId, OfferStatus.pending);
+  }
+
+  @override
   Future<void> proposeCounter(Offer offer, int price) async {
     final o = offers[key(offer.requestId, offer.artisanId)];
     if (o == null ||
@@ -950,6 +957,19 @@ class InMemoryMediaStorage implements MediaStorage {
     String localPath,
   ) async {
     final path = 'feedback/$uid/$name';
+    uploaded[path] = localPath;
+    return path;
+  }
+
+  @override
+  Future<String> uploadChat(
+    String requestId,
+    String artisanId,
+    String name,
+    String localPath,
+    String contentType,
+  ) async {
+    final path = 'chats/$requestId/$artisanId/$name';
     uploaded[path] = localPath;
     return path;
   }

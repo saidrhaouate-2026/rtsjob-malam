@@ -275,6 +275,24 @@ void main() {
     expect(requests.requests.values.single.status, RequestStatus.cancelled);
     expect(find.text('Annulée'), findsOneWidget);
     expect(find.byKey(const Key('cancel-request')), findsNothing);
+
+    // Republier : le formulaire est prérempli avec l'ancienne demande.
+    await tapVisible(tester, find.byKey(const Key('republish-request')));
+    await pumpFrames(tester);
+    expect(find.text('Robinet qui goutte'), findsOneWidget);
+    expect(find.text('Rue 1, Malabata'), findsOneWidget);
+    await tapVisible(
+      tester,
+      find.byKey(const Key('send-request')),
+      settle: false,
+    );
+    await pumpFrames(tester);
+    expect(requests.requests, hasLength(2));
+    final again = requests.requests.values.firstWhere(
+      (r) => r.status == RequestStatus.open,
+    );
+    expect(again.description, 'Robinet qui goutte');
+    expect(again.trade, Trade.plumbing);
   });
 
   testWidgets('photo + message vocal : envoyés avec la demande', (

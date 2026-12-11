@@ -60,16 +60,25 @@ abstract final class AppRoutes {
     String? trade,
     bool urgent = false,
     String? description,
+    String? from,
   }) => Uri(
     path: clientNewRequest,
     queryParameters: {
       'trade': ?trade,
       if (urgent) 'urgent': '1',
       'q': ?description,
+      'from': ?from,
     },
   ).toString();
 
   static String clientRequest(String id) => '/client/request/$id';
+
+  /// Discussion du client avec un artisan sur une demande.
+  static String clientChat(String requestId, String artisanId) =>
+      '/client/chat/$requestId/$artisanId';
+
+  /// Discussion de l'artisan connecté avec le client d'une demande.
+  static String artisanChat(String requestId) => '/artisan/chat/$requestId';
   static const clientMap = '/client/map';
   static const clientHistory = '/client/history';
   static const artisanHistory = '/artisan/history';

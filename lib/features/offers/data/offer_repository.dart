@@ -26,6 +26,9 @@ abstract class OfferRepository {
   /// Le client refuse une offre.
   Future<void> decline(String requestId, String artisanId);
 
+  /// Le client reconsidère une offre qu'il avait refusée.
+  Future<void> reconsider(String requestId, String artisanId);
+
   /// Le client propose un autre prix (plus bas) à l'artisan.
   Future<void> proposeCounter(Offer offer, int price);
 
@@ -162,6 +165,12 @@ class FirestoreOfferRepository implements OfferRepository {
       _offers(requestId)
           .doc(artisanId)
           .update({'status': OfferStatus.declined.name});
+
+  @override
+  Future<void> reconsider(String requestId, String artisanId) =>
+      _offers(requestId)
+          .doc(artisanId)
+          .update({'status': OfferStatus.pending.name});
 
   @override
   Future<void> proposeCounter(Offer offer, int price) =>

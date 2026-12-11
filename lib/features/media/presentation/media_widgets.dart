@@ -341,7 +341,7 @@ class RequestMediaView extends ConsumerWidget {
                   for (final path in request.photos)
                     Padding(
                       padding: const EdgeInsetsDirectional.only(end: 8),
-                      child: _RemotePhoto(path: path),
+                      child: RemotePhoto(path: path),
                     ),
                 ],
               ),
@@ -362,18 +362,20 @@ class RequestMediaView extends ConsumerWidget {
   }
 }
 
-class _RemotePhoto extends ConsumerWidget {
-  const _RemotePhoto({required this.path});
+/// Photo enregistrée dans Storage : vignette, agrandie au toucher.
+class RemotePhoto extends ConsumerWidget {
+  const RemotePhoto({super.key, required this.path, this.size = 72});
 
   final String path;
+  final double size;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).colorScheme;
     final url = ref.watch(mediaUrlProvider(path)).value ?? '';
     final placeholder = Container(
-      width: 72,
-      height: 72,
+      width: size,
+      height: size,
       color: colors.outline,
       child: const Icon(Icons.image_outlined),
     );
@@ -394,8 +396,8 @@ class _RemotePhoto extends ConsumerWidget {
             ? placeholder
             : Image.network(
                 url,
-                width: 72,
-                height: 72,
+                width: size,
+                height: size,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => placeholder,
               ),

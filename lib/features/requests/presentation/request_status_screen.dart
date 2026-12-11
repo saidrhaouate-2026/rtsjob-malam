@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../chat/presentation/chat_entry_widgets.dart';
 import '../../../core/router/session_redirect.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../l10n/generated/app_localizations.dart';
@@ -231,6 +232,8 @@ class _Body extends StatelessWidget {
         ],
         if (request.assignedArtisanId != null)
           AssignedSection(request: request),
+        // Questions posées par les artisans sur cette demande.
+        ChatThreadsSection(requestId: request.id),
         const SizedBox(height: 12),
 
         // ---------- Récapitulatif ----------
@@ -283,6 +286,26 @@ class _Body extends StatelessWidget {
             ),
           ),
         ),
+        if (request.status == RequestStatus.cancelled) ...[
+          const SizedBox(height: 20),
+          FilledButton.icon(
+            key: const Key('republish-request'),
+            onPressed: () => context.push(
+              AppRoutes.newRequest(
+                trade: request.trade.id,
+                description: request.description,
+                from: request.id,
+              ),
+            ),
+            icon: const Icon(Icons.replay),
+            label: Text(l10n.republishRequest),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            l10n.republishHint,
+            style: text.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+          ),
+        ],
         if (MissionFlow.clientCanCancel(request.status)) ...[
           const SizedBox(height: 20),
           OutlinedButton.icon(

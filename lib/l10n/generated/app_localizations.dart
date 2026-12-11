@@ -2899,6 +2899,174 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Autres demandes'**
   String get otherRequestsTitle;
+
+  /// No description provided for @offerAlreadyDeclined.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre offre déjà refusée'**
+  String get offerAlreadyDeclined;
+
+  /// No description provided for @offerAlreadyWithdrawn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez retiré votre offre : impossible d\'en envoyer une nouvelle pour cette demande.'**
+  String get offerAlreadyWithdrawn;
+
+  /// No description provided for @declinedOffersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offres refusées ({count})'**
+  String declinedOffersTitle(int count);
+
+  /// No description provided for @reconsiderOffer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre cette offre'**
+  String get reconsiderOffer;
+
+  /// No description provided for @offerReconsideredSnack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offre reprise : vous pouvez l\'accepter ou proposer votre prix.'**
+  String get offerReconsideredSnack;
+
+  /// No description provided for @artisanOnline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponible'**
+  String get artisanOnline;
+
+  /// No description provided for @artisanOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors ligne'**
+  String get artisanOffline;
+
+  /// No description provided for @republishRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Republier la demande'**
+  String get republishRequest;
+
+  /// No description provided for @republishHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une nouvelle demande est préparée avec les mêmes informations. Ajoutez à nouveau vos photos ou votre vocal si besoin.'**
+  String get republishHint;
+
+  /// No description provided for @chatWithClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discussion avec le client'**
+  String get chatWithClient;
+
+  /// No description provided for @chatWithArtisan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discussion avec {name}'**
+  String chatWithArtisan(String name);
+
+  /// No description provided for @askClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Poser une question au client'**
+  String get askClient;
+
+  /// No description provided for @messageArtisan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message'**
+  String get messageArtisan;
+
+  /// No description provided for @chatHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire un message…'**
+  String get chatHint;
+
+  /// No description provided for @chatEmptyArtisan.
+  ///
+  /// In fr, this message translates to:
+  /// **'Besoin de précisions ? Posez vos questions au client : détails du problème, photos, accès…'**
+  String get chatEmptyArtisan;
+
+  /// No description provided for @chatEmptyClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun message pour l\'instant.'**
+  String get chatEmptyClient;
+
+  /// No description provided for @chatSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get chatSend;
+
+  /// No description provided for @chatAddPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer une photo'**
+  String get chatAddPhoto;
+
+  /// No description provided for @chatRecordVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message vocal'**
+  String get chatRecordVoice;
+
+  /// No description provided for @chatCancelVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get chatCancelVoice;
+
+  /// No description provided for @chatSendVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer le vocal'**
+  String get chatSendVoice;
+
+  /// No description provided for @chatPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo'**
+  String get chatPhoto;
+
+  /// No description provided for @chatVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message vocal'**
+  String get chatVoice;
+
+  /// No description provided for @chatClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discussion fermée : cette demande n\'est plus en cours.'**
+  String get chatClosed;
+
+  /// No description provided for @chatUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette demande n\'est plus disponible.'**
+  String get chatUnavailable;
+
+  /// No description provided for @chatSendError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message non envoyé. Vérifiez votre connexion.'**
+  String get chatSendError;
+
+  /// No description provided for @chatSectionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Questions des artisans'**
+  String get chatSectionTitle;
+
+  /// No description provided for @chatNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau message'**
+  String get chatNew;
 }
 
 class _AppLocalizationsDelegate

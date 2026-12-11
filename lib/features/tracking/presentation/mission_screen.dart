@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../chat/presentation/chat_entry_widgets.dart';
 import '../../moderation/domain/moderation.dart';
 import '../domain/tracked_position.dart';
 import '../../moderation/presentation/moderation_widgets.dart';
@@ -264,6 +265,8 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
                     Text(l10n.clientLabel, style: text.titleMedium),
                     const SizedBox(height: 8),
                     ContactButtons(phone: clientPhone),
+                    const SizedBox(height: 4),
+                    AskClientButton(requestId: widget.requestId),
                   ],
                   if (price > 0) ...[
                     const Divider(height: 28),

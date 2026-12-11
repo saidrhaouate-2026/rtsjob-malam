@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../chat/presentation/chat_entry_widgets.dart';
 import '../../../invite/presentation/invite.dart';
 import '../../../navigation/presentation/app_drawer.dart';
 import '../../../moderation/domain/moderation.dart';
@@ -182,8 +183,9 @@ class _ArtisanRequestsScreenState extends ConsumerState<ArtisanRequestsScreen> {
                     )
                   : Icon(
                       Icons.circle,
+                      key: Key(online ? 'my-status-on' : 'my-status-off'),
                       size: 14,
-                      color: online ? colors.primary : colors.onSurfaceVariant,
+                      color: online ? AppColors.online : AppColors.offline,
                     ),
               title: Text(
                 _switching
@@ -443,17 +445,27 @@ class _RequestCard extends ConsumerWidget {
                 icon: const Icon(Icons.edit_outlined),
                 label: Text(l10n.editMyOffer),
               ),
-            ] else ...[
-              if (offer?.status == OfferStatus.withdrawn)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    l10n.offerWithdrawnLabel,
-                    style: text.bodyMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
+            ] else if (offer?.status == OfferStatus.declined ||
+                offer?.status == OfferStatus.withdrawn) ...[
+              // Plus d'offre possible sur cette demande.
+              Row(
+                key: Key('offer-closed-${request.id}'),
+                children: [
+                  Icon(Icons.block, size: 20, color: colors.error),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      offer!.status == OfferStatus.declined
+                          ? l10n.offerAlreadyDeclined
+                          : l10n.offerWithdrawnLabel,
+                      style: text.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
                   ),
-                ),
+                ],
+              ),
+            ] else ...[
               if (price != null)
                 FilledButton(
                   key: Key('accept-price-${request.id}'),
@@ -480,6 +492,8 @@ class _RequestCard extends ConsumerWidget {
                 child: Text(l10n.proposeMyPrice),
               ),
             ],
+            const SizedBox(height: 4),
+            AskClientButton(requestId: request.id),
           ],
         ),
       ),

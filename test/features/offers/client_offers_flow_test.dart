@@ -3,7 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:malem/app.dart';
 import 'package:malem/core/dev/fake_repositories.dart';
 import 'package:malem/features/artisan/presentation/artisan_providers.dart';
+import 'package:malem/features/map/data/nearby_repository.dart';
+import 'package:malem/features/map/domain/nearby_artisan.dart';
+import 'package:malem/features/map/presentation/map_providers.dart';
 import 'package:malem/features/auth/presentation/auth_providers.dart';
+import 'package:malem/features/chat/data/chat_repository.dart';
+import 'package:malem/features/chat/domain/chat.dart';
+import 'package:malem/features/chat/presentation/chat_providers.dart';
 import 'package:malem/features/moderation/data/moderation_repository.dart';
 import 'package:malem/features/moderation/domain/moderation.dart';
 import 'package:malem/features/moderation/presentation/moderation_providers.dart';
@@ -18,6 +24,7 @@ import 'package:material_ui/material_ui.dart';
 late InMemoryRequestRepository requests;
 late InMemoryOfferRepository offers;
 late InMemoryModerationRepository moderation;
+late InMemoryChatRepository chats;
 late DateTime now;
 
 Offer offerFrom(
@@ -79,6 +86,7 @@ Future<void> pumpClient(WidgetTester tester) async {
     ),
   );
   moderation = InMemoryModerationRepository();
+  chats = InMemoryChatRepository(clock: () => now);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -94,6 +102,18 @@ Future<void> pumpClient(WidgetTester tester) async {
         locationServiceProvider.overrideWithValue(FakeLocationService()),
         clockProvider.overrideWithValue(() => now),
         moderationRepositoryProvider.overrideWithValue(moderation),
+        chatRepositoryProvider.overrideWithValue(chats),
+        // Youssef est « Disponible » (fiche publique), les autres hors ligne.
+        nearbyArtisanRepositoryProvider.overrideWithValue(
+          InMemoryNearbyArtisanRepository(const [
+            NearbyArtisan(
+              uid: 'youssef',
+              firstName: 'Youssef',
+              trades: [Trade.plumbing],
+              location: GeoLocation(lat: 35.78, lng: -5.79),
+            ),
+          ]),
+        ),
       ],
       child: const MalemApp(),
     ),
@@ -116,6 +136,76 @@ Future<void> tap(WidgetTester tester, Finder f) async {
 }
 
 void main() {
+  testWidgets('question d’un artisan : la cliente la voit et répond', (
+    tester,
+  ) async {
+    await pumpClient(tester);
+    expect(find.byKey(const Key('chat-threads')), findsNothing);
+
+    // Karim (sans offre) pose une question.
+    await chats.send(
+      const ChatThread(
+        requestId: 'r1',
+        artisanId: 'karim',
+        clientId: 'sara',
+        artisanName: 'Karim',
+      ),
+      from: 'karim',
+      text: 'Quel modèle de robinet ?',
+    );
+    await settle(tester);
+    expect(find.byKey(const Key('chat-threads')), findsOneWidget);
+    expect(find.text('Questions des artisans'), findsOneWidget);
+    expect(find.text('Quel modèle de robinet ?'), findsOneWidget);
+    expect(find.text('Nouveau message'), findsOneWidget);
+
+    await tap(tester, find.byKey(const Key('chat-karim')));
+    expect(find.text('Discussion avec Karim'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('chat-input')),
+      'Un mitigeur Grohe',
+    );
+    await settle(tester);
+    await tap(tester, find.byKey(const Key('chat-send')));
+    final key = InMemoryChatRepository.key('r1', 'karim');
+    expect(chats.messages[key]!.last.from, 'sara');
+    expect(chats.threads[key]!.lastFrom, 'sara');
+
+    // Bouton « Message » sur une offre : discussion avec cet artisan.
+    await tester.tap(find.byType(BackButton));
+    await settle(tester);
+    expect(find.text('Nouveau message'), findsNothing);
+    offers.put(offerFrom('youssef', 'Youssef', 300));
+    await settle(tester);
+    await tap(tester, find.byKey(const Key('message-youssef')));
+    expect(find.text('Discussion avec Youssef'), findsOneWidget);
+    expect(find.byKey(const Key('chat-input')), findsOneWidget);
+  });
+
+  testWidgets('point vert / rouge ; reprendre une offre refusée', (
+    tester,
+  ) async {
+    await pumpClient(tester);
+    offers.put(offerFrom('youssef', 'Youssef', 300));
+    offers.put(offerFrom('karim', 'Karim', 280));
+    await settle(tester);
+    expect(find.byKey(const Key('status-on-youssef')), findsOneWidget);
+    expect(find.byKey(const Key('status-off-karim')), findsOneWidget);
+
+    // Le client refuse Youssef, puis change d'avis.
+    await tap(tester, find.byKey(const Key('decline-youssef')));
+    expect(find.byKey(const Key('offer-youssef')), findsNothing);
+    expect(find.text('Offres refusées (1)'), findsOneWidget);
+    await tap(tester, find.text('Offres refusées (1)'));
+    await tap(tester, find.byKey(const Key('reconsider-youssef')));
+    expect(
+      offers.offers[InMemoryOfferRepository.key('r1', 'youssef')]!.status,
+      OfferStatus.pending,
+    );
+    expect(find.byKey(const Key('offer-youssef')), findsOneWidget);
+    expect(find.byKey(const Key('declined-offers')), findsNothing);
+  });
+
   testWidgets('le client propose son prix ; l’artisan accepte', (tester) async {
     await pumpClient(tester);
     offers.put(offerFrom('youssef', 'Youssef', 500));
