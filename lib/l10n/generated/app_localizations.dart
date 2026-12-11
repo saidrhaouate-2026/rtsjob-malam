@@ -2903,7 +2903,7 @@ abstract class AppLocalizations {
   /// No description provided for @offerAlreadyDeclined.
   ///
   /// In fr, this message translates to:
-  /// **'Votre offre a déjà été refusée par le client.'**
+  /// **'Votre offre déjà refusée'**
   String get offerAlreadyDeclined;
 
   /// No description provided for @offerAlreadyWithdrawn.

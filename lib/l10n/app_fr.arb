@@ -814,6 +814,6 @@
       }
     }
   },
-  "offerAlreadyDeclined": "Votre offre a déjà été refusée par le client.",
+  "offerAlreadyDeclined": "Votre offre déjà refusée",
   "offerAlreadyWithdrawn": "Vous avez retiré votre offre : impossible d'en envoyer une nouvelle pour cette demande."
 }

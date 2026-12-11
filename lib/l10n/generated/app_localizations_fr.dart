@@ -1611,8 +1611,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get otherRequestsTitle => 'Autres demandes';
 
   @override
-  String get offerAlreadyDeclined =>
-      'Votre offre a déjà été refusée par le client.';
+  String get offerAlreadyDeclined => 'Votre offre déjà refusée';
 
   @override
   String get offerAlreadyWithdrawn =>

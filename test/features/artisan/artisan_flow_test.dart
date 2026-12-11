@@ -143,7 +143,7 @@ void main() {
 
     expect(find.byKey(const Key('offer-closed-proche')), findsOneWidget);
     expect(
-      find.text('Votre offre a déjà été refusée par le client.'),
+      find.text('Votre offre déjà refusée'),
       findsOneWidget,
     );
     expect(find.byKey(const Key('accept-price-proche')), findsNothing);
