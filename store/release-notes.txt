@@ -1,1 +1,1 @@
-Nouveau : le client peut proposer son prix à l'artisan, qui l'accepte ou garde le sien.
+Nouveau : discussion entre client et artisan (texte, photos, messages vocaux), republier une demande annulée, reprendre une offre refusée, statut en ligne de l'artisan.
