@@ -50,6 +50,8 @@ test('proposition de prix du client → notifications', () => {
   assert.equal(fr.title, 'Le client propose 350 DH');
   const ar = message({ kind: 'counterAccepted', artisanName: 'Haitam', price: 350 }, 'ar');
   assert.equal(ar.title, 'Haitam قبل 350 درهم');
+  const again = message({ kind: 'offerReconsidered', price: 500 }, 'fr');
+  assert.equal(again.title, 'Le client reconsidère votre offre');
 });
 
 test('changements de statut → notification', () => {

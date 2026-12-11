@@ -283,6 +283,23 @@ test('le client refuse une offre', async () => {
   await assertFails(updateDoc(doc(said(), 'requests/r1/offers/youssef'), { price: 10 }));
 });
 
+test('le client reconsidère une offre refusée', async () => {
+  await seed();
+  const mine = doc(youssef(), 'requests/r1/offers/youssef');
+  await setDoc(mine, offer());
+  const theirs = doc(said(), 'requests/r1/offers/youssef');
+  await updateDoc(theirs, { status: 'declined' });
+  // L'artisan ne peut pas se « reprendre » lui-même.
+  await assertFails(updateDoc(mine, { status: 'pending' }));
+  // Un autre utilisateur non plus ; le client, oui (statut seulement).
+  await assertFails(updateDoc(doc(other(), 'requests/r1/offers/youssef'), { status: 'pending' }));
+  await assertFails(updateDoc(theirs, { status: 'pending', price: 10 }));
+  await assertSucceeds(updateDoc(theirs, { status: 'pending' }));
+  // Retirée par l'artisan : le client ne peut pas la réactiver.
+  await updateDoc(mine, { status: 'withdrawn' });
+  await assertFails(updateDoc(theirs, { status: 'pending' }));
+});
+
 // ---------------- Contre-proposition du client ----------------
 const counter = (price, count) => ({
   counterPrice: price, counterStatus: 'pending', counterCount: count, counterAt: serverTimestamp(),

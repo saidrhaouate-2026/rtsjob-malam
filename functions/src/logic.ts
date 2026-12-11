@@ -118,6 +118,7 @@ export type Event =
   | { kind: 'cancelled' }
   | { kind: 'noOffer'; trade: string; relaunchesLeft: number }
   | { kind: 'counterOffer'; price: number; offerPrice: number }
+  | { kind: 'offerReconsidered'; price: number }
   | { kind: 'counterAccepted'; artisanName: string; price: number }
   | { kind: 'counterDeclined'; artisanName: string; price: number };
 
@@ -175,6 +176,10 @@ export function message(e: Event, lang: Lang): Message {
       return fr
         ? { title: `Le client propose ${e.price} DH`, body: `Votre offre : ${e.offerPrice} DH. Acceptez son prix ou gardez le vôtre.` }
         : { title: `الزبون يقترح ${e.price} درهم`, body: `عرضك: ${e.offerPrice} درهم. اقبل ثمنه أو احتفظ بثمنك.` };
+    case 'offerReconsidered':
+      return fr
+        ? { title: 'Le client reconsidère votre offre', body: `Votre offre de ${e.price} DH est de nouveau en attente.` }
+        : { title: 'الزبون يعيد النظر في عرضك', body: `عرضك (${e.price} درهم) عاد في انتظار الرد.` };
     case 'counterAccepted':
       return fr
         ? { title: `${e.artisanName} accepte ${e.price} DH`, body: "Choisissez-le pour confirmer l'intervention." }
