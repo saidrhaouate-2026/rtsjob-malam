@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../map/presentation/map_providers.dart';
 import '../../media/presentation/user_avatar.dart';
 import '../../moderation/presentation/moderation_providers.dart';
 import '../../moderation/presentation/moderation_widgets.dart';
@@ -37,42 +38,197 @@ class OffersSection extends ConsumerWidget {
         if (o.status == OfferStatus.pending && !blocked.contains(o.artisanId))
           o,
     ];
-
-    if (pending.isEmpty) {
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Icon(Icons.local_offer_outlined, color: colors.onSurfaceVariant),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  l10n.offersAppearHere,
-                  style: text.bodyMedium?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
+    // Offres refusées : le client peut les reprendre tant que la demande
+    // est ouverte.
+    final declined = [
+      if (request.status == RequestStatus.open)
+        for (final o in all)
+          if (o.status == OfferStatus.declined &&
+              !blocked.contains(o.artisanId))
+            o,
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          '${l10n.offersReceived} (${pending.length})',
-          style: text.titleMedium,
-        ),
-        const SizedBox(height: 10),
-        for (final o in pending) ...[
-          OfferCard(request: request, offer: o),
+        if (pending.isEmpty)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.local_offer_outlined,
+                    color: colors.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      l10n.offersAppearHere,
+                      style: text.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          )
+        else ...[
+          Text(
+            '${l10n.offersReceived} (${pending.length})',
+            style: text.titleMedium,
+          ),
           const SizedBox(height: 10),
+          for (final o in pending) ...[
+            OfferCard(request: request, offer: o),
+            const SizedBox(height: 10),
+          ],
+        ],
+        if (declined.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          _DeclinedOffers(offers: declined),
         ],
       ],
+    );
+  }
+}
+
+/// Photo de l'artisan avec un point vert (disponible) ou rouge (hors ligne).
+class ArtisanStatusAvatar extends ConsumerWidget {
+  const ArtisanStatusAvatar({
+    super.key,
+    required this.uid,
+    required this.name,
+    this.photoPath,
+    this.radius = 22,
+  });
+
+  final String uid;
+  final String name;
+  final String? photoPath;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final online = ref.watch(artisanOnlineProvider(uid)).value;
+    final dot = radius * 0.55;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        UserAvatar(name: name, photoPath: photoPath, radius: radius),
+        if (online != null)
+          PositionedDirectional(
+            end: -1,
+            bottom: -1,
+            child: Semantics(
+              label: online ? l10n.artisanOnline : l10n.artisanOffline,
+              child: Container(
+                key: Key('status-${online ? 'on' : 'off'}-$uid'),
+                width: dot,
+                height: dot,
+                decoration: BoxDecoration(
+                  color: online ? AppColors.online : AppColors.offline,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.surface,
+                    width: 2,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// « Offres refusées (n) » : repliée, avec « Reprendre cette offre ».
+class _DeclinedOffers extends ConsumerStatefulWidget {
+  const _DeclinedOffers({required this.offers});
+
+  final List<Offer> offers;
+
+  @override
+  ConsumerState<_DeclinedOffers> createState() => _DeclinedOffersState();
+}
+
+class _DeclinedOffersState extends ConsumerState<_DeclinedOffers> {
+  String? _busy;
+
+  Future<void> _reconsider(Offer o) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = o.artisanId);
+    try {
+      await ref
+          .read(offerRepositoryProvider)
+          .reconsider(o.requestId, o.artisanId);
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.offerReconsideredSnack)),
+      );
+    } catch (e) {
+      showErrorSnackBar(messenger, l10n.saveError, e);
+    } finally {
+      if (mounted) setState(() => _busy = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      key: const Key('declined-offers'),
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        shape: const Border(),
+        title: Text(
+          l10n.declinedOffersTitle(widget.offers.length),
+          style: text.titleSmall,
+        ),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        children: [
+          for (final o in widget.offers)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      ArtisanStatusAvatar(
+                        uid: o.artisanId,
+                        name: o.artisanName,
+                        photoPath: o.artisanPhoto,
+                        radius: 18,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(o.artisanName, style: text.titleSmall),
+                      ),
+                      Text(
+                        l10n.priceInDirhams(o.price),
+                        style: text.titleMedium?.copyWith(
+                          color: colors.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    key: Key('reconsider-${o.artisanId}'),
+                    onPressed: _busy == null ? () => _reconsider(o) : null,
+                    icon: const Icon(Icons.undo),
+                    label: Text(l10n.reconsiderOffer),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -192,7 +348,11 @@ class _OfferCardState extends ConsumerState<OfferCard> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                UserAvatar(name: o.artisanName, photoPath: o.artisanPhoto),
+                ArtisanStatusAvatar(
+                  uid: o.artisanId,
+                  name: o.artisanName,
+                  photoPath: o.artisanPhoto,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

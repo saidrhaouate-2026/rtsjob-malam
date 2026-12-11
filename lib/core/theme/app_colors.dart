@@ -25,6 +25,10 @@ abstract final class AppColors {
 
   // Commun
   static const danger = Color(0xFFC2412D);
+
+  // Statut de l'artisan : vert = disponible, rouge = hors ligne.
+  static const online = Color(0xFF22C55E);
+  static const offline = Color(0xFFEF4444);
 }
 
 /// Rayons d'arrondi et tailles communes.

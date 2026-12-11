@@ -468,5 +468,10 @@
   "counterSectionTitle": "{count, plural, =1{زبون يقترح ثمناً آخر} other{{count} زبناء يقترحون ثمناً آخر}}",
   "otherRequestsTitle": "طلبات أخرى",
   "offerAlreadyDeclined": "عرضك مرفوض مسبقاً",
-  "offerAlreadyWithdrawn": "لقد سحبت عرضك: لا يمكن إرسال عرض جديد لهذا الطلب."
+  "offerAlreadyWithdrawn": "لقد سحبت عرضك: لا يمكن إرسال عرض جديد لهذا الطلب.",
+  "declinedOffersTitle": "العروض المرفوضة ({count})",
+  "reconsiderOffer": "استرجاع هذا العرض",
+  "offerReconsideredSnack": "تم استرجاع العرض: يمكنك قبوله أو اقتراح ثمنك.",
+  "artisanOnline": "متاح",
+  "artisanOffline": "غير متصل"
 }

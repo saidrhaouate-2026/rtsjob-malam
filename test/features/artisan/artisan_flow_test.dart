@@ -135,17 +135,17 @@ void main() {
     tester,
   ) async {
     await pumpArtisan(tester);
+    // Voyant rouge hors ligne, vert une fois disponible.
+    expect(find.byKey(const Key('my-status-off')), findsOneWidget);
     await tap(tester, find.byKey(const Key('online-switch')));
+    expect(find.byKey(const Key('my-status-on')), findsOneWidget);
     await tap(tester, find.byKey(const Key('accept-price-proche')));
     await tap(tester, find.byKey(const Key('send-offer')));
     await offers.decline('proche', 'youssef');
     await settle(tester);
 
     expect(find.byKey(const Key('offer-closed-proche')), findsOneWidget);
-    expect(
-      find.text('Votre offre déjà refusée'),
-      findsOneWidget,
-    );
+    expect(find.text('Votre offre déjà refusée'), findsOneWidget);
     expect(find.byKey(const Key('accept-price-proche')), findsNothing);
     expect(find.byKey(const Key('propose-proche')), findsNothing);
   });

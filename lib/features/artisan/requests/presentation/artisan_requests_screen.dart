@@ -182,8 +182,9 @@ class _ArtisanRequestsScreenState extends ConsumerState<ArtisanRequestsScreen> {
                     )
                   : Icon(
                       Icons.circle,
+                      key: Key(online ? 'my-status-on' : 'my-status-off'),
                       size: 14,
-                      color: online ? colors.primary : colors.onSurfaceVariant,
+                      color: online ? AppColors.online : AppColors.offline,
                     ),
               title: Text(
                 _switching

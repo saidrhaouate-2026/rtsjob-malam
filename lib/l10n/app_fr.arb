@@ -815,5 +815,17 @@
     }
   },
   "offerAlreadyDeclined": "Votre offre déjà refusée",
-  "offerAlreadyWithdrawn": "Vous avez retiré votre offre : impossible d'en envoyer une nouvelle pour cette demande."
+  "offerAlreadyWithdrawn": "Vous avez retiré votre offre : impossible d'en envoyer une nouvelle pour cette demande.",
+  "declinedOffersTitle": "Offres refusées ({count})",
+  "reconsiderOffer": "Reprendre cette offre",
+  "offerReconsideredSnack": "Offre reprise : vous pouvez l'accepter ou proposer votre prix.",
+  "artisanOnline": "Disponible",
+  "artisanOffline": "Hors ligne",
+  "@declinedOffersTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

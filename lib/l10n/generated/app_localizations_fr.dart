@@ -1616,4 +1616,22 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get offerAlreadyWithdrawn =>
       'Vous avez retiré votre offre : impossible d\'en envoyer une nouvelle pour cette demande.';
+
+  @override
+  String declinedOffersTitle(int count) {
+    return 'Offres refusées ($count)';
+  }
+
+  @override
+  String get reconsiderOffer => 'Reprendre cette offre';
+
+  @override
+  String get offerReconsideredSnack =>
+      'Offre reprise : vous pouvez l\'accepter ou proposer votre prix.';
+
+  @override
+  String get artisanOnline => 'Disponible';
+
+  @override
+  String get artisanOffline => 'Hors ligne';
 }

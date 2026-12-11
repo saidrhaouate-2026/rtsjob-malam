@@ -2911,6 +2911,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vous avez retiré votre offre : impossible d\'en envoyer une nouvelle pour cette demande.'**
   String get offerAlreadyWithdrawn;
+
+  /// No description provided for @declinedOffersTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offres refusées ({count})'**
+  String declinedOffersTitle(int count);
+
+  /// No description provided for @reconsiderOffer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprendre cette offre'**
+  String get reconsiderOffer;
+
+  /// No description provided for @offerReconsideredSnack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offre reprise : vous pouvez l\'accepter ou proposer votre prix.'**
+  String get offerReconsideredSnack;
+
+  /// No description provided for @artisanOnline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponible'**
+  String get artisanOnline;
+
+  /// No description provided for @artisanOffline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hors ligne'**
+  String get artisanOffline;
 }
 
 class _AppLocalizationsDelegate

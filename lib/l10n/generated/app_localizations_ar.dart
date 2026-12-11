@@ -1587,4 +1587,22 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get offerAlreadyWithdrawn =>
       'لقد سحبت عرضك: لا يمكن إرسال عرض جديد لهذا الطلب.';
+
+  @override
+  String declinedOffersTitle(int count) {
+    return 'العروض المرفوضة ($count)';
+  }
+
+  @override
+  String get reconsiderOffer => 'استرجاع هذا العرض';
+
+  @override
+  String get offerReconsideredSnack =>
+      'تم استرجاع العرض: يمكنك قبوله أو اقتراح ثمنك.';
+
+  @override
+  String get artisanOnline => 'متاح';
+
+  @override
+  String get artisanOffline => 'غير متصل';
 }
