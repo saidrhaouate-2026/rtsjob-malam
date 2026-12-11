@@ -813,5 +813,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "offerAlreadyDeclined": "Votre offre a déjà été refusée par le client.",
+  "offerAlreadyWithdrawn": "Vous avez retiré votre offre : impossible d'en envoyer une nouvelle pour cette demande."
 }

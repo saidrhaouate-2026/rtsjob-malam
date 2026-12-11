@@ -443,17 +443,27 @@ class _RequestCard extends ConsumerWidget {
                 icon: const Icon(Icons.edit_outlined),
                 label: Text(l10n.editMyOffer),
               ),
-            ] else ...[
-              if (offer?.status == OfferStatus.withdrawn)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    l10n.offerWithdrawnLabel,
-                    style: text.bodyMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
+            ] else if (offer?.status == OfferStatus.declined ||
+                offer?.status == OfferStatus.withdrawn) ...[
+              // Plus d'offre possible sur cette demande.
+              Row(
+                key: Key('offer-closed-${request.id}'),
+                children: [
+                  Icon(Icons.block, size: 20, color: colors.error),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      offer!.status == OfferStatus.declined
+                          ? l10n.offerAlreadyDeclined
+                          : l10n.offerWithdrawnLabel,
+                      style: text.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
                   ),
-                ),
+                ],
+              ),
+            ] else ...[
               if (price != null)
                 FilledButton(
                   key: Key('accept-price-${request.id}'),

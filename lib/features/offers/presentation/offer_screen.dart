@@ -139,7 +139,12 @@ class _OfferScreenState extends ConsumerState<OfferScreen> {
     _prefill(request, existing);
     final price = _price!;
     final editing = existing != null && existing.isEditable;
-    final open = request.acceptsOffers(now);
+    // Offre refusée par le client ou retirée : plus possible d'en renvoyer une.
+    final closed =
+        existing != null &&
+        (existing.status == OfferStatus.declined ||
+            existing.status == OfferStatus.withdrawn);
+    final open = request.acceptsOffers(now) && !closed;
 
     Widget section(String title) => Padding(
       padding: const EdgeInsets.only(top: 22, bottom: 10),
@@ -197,7 +202,31 @@ class _OfferScreenState extends ConsumerState<OfferScreen> {
                   },
                 ),
               ),
-            if (!open)
+            if (closed)
+              Container(
+                key: const Key('offer-closed'),
+                margin: const EdgeInsets.only(top: 16),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: colors.error.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.block, color: colors.error),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        existing.status == OfferStatus.declined
+                            ? l10n.offerAlreadyDeclined
+                            : l10n.offerAlreadyWithdrawn,
+                        style: text.bodyLarge,
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else if (!open)
               Padding(
                 padding: const EdgeInsets.only(top: 16),
                 child: Text(

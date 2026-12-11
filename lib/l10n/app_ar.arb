@@ -466,5 +466,7 @@
   "counterAcceptedSnack": "تم قبول الثمن. يمكن للزبون الآن اختيارك.",
   "counterKeptSnack": "احتفظت بثمنك.",
   "counterSectionTitle": "{count, plural, =1{زبون يقترح ثمناً آخر} other{{count} زبناء يقترحون ثمناً آخر}}",
-  "otherRequestsTitle": "طلبات أخرى"
+  "otherRequestsTitle": "طلبات أخرى",
+  "offerAlreadyDeclined": "سبق للزبون أن رفض عرضك.",
+  "offerAlreadyWithdrawn": "لقد سحبت عرضك: لا يمكن إرسال عرض جديد لهذا الطلب."
 }

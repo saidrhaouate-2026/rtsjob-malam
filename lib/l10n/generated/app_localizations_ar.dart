@@ -1580,4 +1580,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get otherRequestsTitle => 'طلبات أخرى';
+
+  @override
+  String get offerAlreadyDeclined => 'سبق للزبون أن رفض عرضك.';
+
+  @override
+  String get offerAlreadyWithdrawn =>
+      'لقد سحبت عرضك: لا يمكن إرسال عرض جديد لهذا الطلب.';
 }

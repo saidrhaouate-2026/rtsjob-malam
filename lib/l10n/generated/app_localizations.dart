@@ -2899,6 +2899,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Autres demandes'**
   String get otherRequestsTitle;
+
+  /// No description provided for @offerAlreadyDeclined.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre offre a déjà été refusée par le client.'**
+  String get offerAlreadyDeclined;
+
+  /// No description provided for @offerAlreadyWithdrawn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous avez retiré votre offre : impossible d\'en envoyer une nouvelle pour cette demande.'**
+  String get offerAlreadyWithdrawn;
 }
 
 class _AppLocalizationsDelegate

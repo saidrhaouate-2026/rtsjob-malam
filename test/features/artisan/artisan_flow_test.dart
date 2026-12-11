@@ -131,6 +131,25 @@ Future<void> tap(WidgetTester tester, Finder f) async {
 }
 
 void main() {
+  testWidgets('offre refusée par le client : message clair, plus d’envoi', (
+    tester,
+  ) async {
+    await pumpArtisan(tester);
+    await tap(tester, find.byKey(const Key('online-switch')));
+    await tap(tester, find.byKey(const Key('accept-price-proche')));
+    await tap(tester, find.byKey(const Key('send-offer')));
+    await offers.decline('proche', 'youssef');
+    await settle(tester);
+
+    expect(find.byKey(const Key('offer-closed-proche')), findsOneWidget);
+    expect(
+      find.text('Votre offre a déjà été refusée par le client.'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('accept-price-proche')), findsNothing);
+    expect(find.byKey(const Key('propose-proche')), findsNothing);
+  });
+
   testWidgets('le client propose un prix : accepter, puis garder le sien', (
     tester,
   ) async {
