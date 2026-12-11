@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "firebase emulators:exec --config ../firebase.json --only firestore --project demo-malem \"node --test rules.test.mjs\""
+    "test": "firebase emulators:exec --config ../firebase.json --only firestore --project demo-malem \"node --test rules.test.mjs\"",
+    "simulation": "firebase emulators:exec --config ../firebase.json --only firestore,storage,functions --project demo-malem \"node simulation.mjs\""
   },
   "dependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",
