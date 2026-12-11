@@ -109,6 +109,7 @@
       <button data-tab="feedback">Problèmes signalés <span id="cFeedback"></span></button>
       <button data-tab="requests">Demandes (7 jours)</button>
       <button data-tab="approved">Artisans validés</button>
+      <button data-tab="clients">Clients inscrits <span id="cClients"></span></button>
     </div>
 
     <div id="tab-pending" class="tab"><h2>Artisans en attente de validation</h2><div id="pending" class="list"></div></div>
@@ -117,6 +118,12 @@
     <div id="tab-requests" class="tab hidden"><h2>Demandes des 7 derniers jours</h2><div class="card scroll"><table>
       <thead><tr><th>Date</th><th>Métier</th><th>Description</th><th>Adresse</th><th>Prix</th><th>Statut</th><th></th></tr></thead>
       <tbody id="requests"></tbody></table></div></div>
+    <div id="tab-clients" class="tab hidden"><h2>Clients inscrits</h2>
+      <p><input id="clientSearch" type="search" placeholder="Rechercher un nom, un numéro, un quartier…" aria-label="Rechercher un client"></p>
+      <div class="card scroll"><table>
+      <thead><tr><th>Nom</th><th>Téléphone</th><th>Ville / quartier</th><th>Inscrit le</th><th></th></tr></thead>
+      <tbody id="clients"></tbody></table></div>
+      <p class="muted" id="clientsInfo"></p></div>
     <div id="tab-approved" class="tab hidden"><h2>Artisans validés</h2><div id="approved" class="list"></div></div>
   </section>
 </main>
@@ -316,7 +323,61 @@ function watchOpen(col, target, counter, render, extra) {
   }, (e) => { $(target).innerHTML = `<p class="err">${esc(e.code)}</p>`; }));
 }
 
+// ---------- Clients inscrits ----------
+let clients = [];
+function renderClients() {
+  const q = $('clientSearch').value.trim().toLowerCase();
+  const digits = q.replace(/[^0-9]/g, '');
+  const list = clients.filter(({ u }) => !q
+    || [u.name, u.city, u.district].some((v) => String(v ?? '').toLowerCase().includes(q))
+    || (digits.length >= 3 && String(u.phone ?? '').replace(/[^0-9]/g, '').includes(digits.replace(/^0/, ''))));
+  $('clients').innerHTML = list.map(({ id, u }) => `<tr>
+      <td><strong>${esc(u.name ?? '(sans nom)')}</strong></td>
+      <td>${u.phone ? `<a href="tel:${esc(u.phone)}">${esc(u.phone)}</a>` : ''}</td>
+      <td>${esc(u.city ?? '')} ${esc(u.district ?? '')}</td>
+      <td>${esc(when(u.createdAt))}</td>
+      <td><button data-client="${esc(id)}">Ses demandes</button></td></tr>`).join('')
+    || `<tr><td colspan="5" class="muted">${clients.length ? 'Aucun client ne correspond.' : 'Aucun client inscrit.'}</td></tr>`;
+  $('clientsInfo').textContent = q ? `${list.length} sur ${clients.length} client(s)` : `${clients.length} client(s)`;
+}
+$('clientSearch').addEventListener('input', renderClients);
+$('clients').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-client]');
+  if (b) openClient(b.dataset.client);
+});
+
+async function openClient(uid) {
+  const body = $('dBody');
+  body.innerHTML = '<p class="muted">Chargement…</p>';
+  $('dTitle').textContent = 'Demandes du client';
+  if (!$('detail').open) $('detail').showModal();
+  try {
+    const [u, snap] = await Promise.all([userOf(uid), getDocs(query(collection(db, 'requests'), where('clientId', '==', uid), limit(200)))]);
+    const reqs = snap.docs.sort((a, b) => (b.data().createdAt?.toMillis?.() ?? 0) - (a.data().createdAt?.toMillis?.() ?? 0));
+    body.innerHTML = `<h4>${esc(u.name ?? '')} · ${esc(u.phone ?? '')}</h4>
+      <p class="muted">${esc(u.city ?? '')} ${esc(u.district ?? '')} · inscrit le ${esc(when(u.createdAt))} · ${reqs.length} demande(s)</p>
+      ${reqs.length ? `<div class="card scroll"><table><thead><tr><th>Date</th><th>Métier</th><th>Description</th><th>Prix</th><th>Statut</th><th></th></tr></thead><tbody>${
+        reqs.map((d) => { const r = d.data(); const [l, c] = STATUS[r.status] ?? [r.status, 'n']; const price = r.agreedPrice ?? r.clientPrice;
+          return `<tr><td>${esc(when(r.createdAt))}</td><td>${esc(TRADES[r.trade] ?? r.trade)}</td><td>${esc(r.description)}</td>
+            <td>${price != null ? esc(price) + ' DH' : '—'}</td><td><span class="pill ${c}">${esc(l)}</span></td>
+            <td><button data-detail="${esc(d.id)}">Voir</button></td></tr>`; }).join('')}</tbody></table></div>`
+      : '<p class="muted">Aucune demande pour le moment.</p>'}`;
+  } catch (e) {
+    body.innerHTML = `<p class="err">Lecture impossible : ${esc(e.code ?? e.message)}</p>`;
+  }
+}
+$('dBody').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-detail]');
+  if (b) openDetail(b.dataset.detail);
+});
+
 function watchLists() {
+  unsubs.push(onSnapshot(query(collection(db, 'users'), where('role', '==', 'client')), (snap) => {
+    clients = snap.docs.map((d) => ({ id: d.id, u: d.data() }))
+      .sort((a, b) => (b.u.createdAt?.toMillis?.() ?? 0) - (a.u.createdAt?.toMillis?.() ?? 0));
+    $('cClients').textContent = `(${clients.length})`;
+    renderClients();
+  }, (e) => { $('clients').innerHTML = `<tr><td colspan="5" class="err">${esc(e.code)}</td></tr>`; }));
   watchArtisans('pending', 'pending', 'cPending');
   watchArtisans('approved', 'approved');
   watchOpen('reports', 'reports', 'cReports', async (r) => {
@@ -370,6 +431,7 @@ $('detail').addEventListener('close', () => { $('dBody').innerHTML = ''; });
 
 async function openDetail(id) {
   const body = $('dBody');
+  $('dTitle').textContent = 'Détail de la demande';
   body.innerHTML = '<p class="muted">Chargement…</p>';
   if (!$('detail').open) $('detail').showModal();
   try {
