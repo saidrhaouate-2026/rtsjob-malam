@@ -553,6 +553,16 @@ service cloud.firestore {
                   && getAfter(/databases/$(database)/documents/requests/$(requestId)).data.status == 'assigned'
                   && getAfter(/databases/$(database)/documents/requests/$(requestId)).data.acceptedOfferId == artisanId));
 
+        // Le client reconsidère une offre qu'il avait refusée (tant que la
+        // demande est ouverte) : elle redevient « en attente ».
+        allow update: if signedIn()
+          && parent().clientId == request.auth.uid
+          && parent().status == 'open'
+          && request.time < parent().createdAt + duration.value(30, 'm')
+          && resource.data.status == 'declined'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && request.resource.data.status == 'pending';
+
         allow delete: if false;
       }
 

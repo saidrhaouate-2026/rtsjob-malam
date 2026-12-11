@@ -253,6 +253,15 @@ export const onOfferUpdated = onDocumentUpdated(
     const before = event.data?.before.data();
     const after = event.data?.after.data();
     if (!before || !after || after.status !== 'pending') return;
+    // Offre refusée puis reprise par le client : l'artisan est prévenu.
+    if (before.status === 'declined') {
+      await notify(
+        [event.params.artisanId],
+        { kind: 'offerReconsidered', price: after.price },
+        `/artisan/offer/${event.params.requestId}`,
+      );
+      return;
+    }
     const kind = counterEvent(before.counterStatus, after.counterStatus);
     if (!kind) return;
     const requestId = event.params.requestId;
