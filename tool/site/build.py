@@ -79,7 +79,7 @@ def dl_band():
 
 def faq(items):
     return '<div class="faq">' + ''.join(
-        f'<details>{t(qa, qf, "summary")}{t(aa, af, "p")}</details>' for qa, qf, aa, af in items) + '</div>'
+        f'<details><summary>{t(qa, qf)}</summary>{t(aa, af, "p")}</details>' for qa, qf, aa, af in items) + '</div>'
 
 ICONS = {
  'drop': 'M12 2c-5.33 4.55-8 8.48-8 11.8 0 4.98 3.8 8.2 8 8.2s8-3.22 8-8.2c0-3.32-2.67-7.25-8-11.8z',
