@@ -868,3 +868,32 @@ test('avis du site : envoyé par un visiteur, caché jusqu’à la validation de
   await assertFails(deleteDoc(doc(anon(), 'siteReviews/a')));
   await assertSucceeds(deleteDoc(doc(admin(), 'siteReviews/b')));
 });
+
+// ---------------- Messages envoyés par la page « Contact » du site ----------------
+const siteMessage = (o = {}) => ({
+  name: 'Youssef', contact: '+212600000000', topic: 'question',
+  message: 'Bonjour, quand sortira la version iPhone ?', lang: 'fr',
+  status: 'new', createdAt: serverTimestamp(), ...o,
+});
+
+test('message du site : tout le monde envoie, seul l’admin lit', async () => {
+  await seedAdmin();
+  const anon = () => env.unauthenticatedContext().firestore();
+  await assertSucceeds(setDoc(doc(anon(), 'siteMessages/a'), siteMessage()));
+  await assertSucceeds(setDoc(doc(said(), 'siteMessages/b'), siteMessage({ topic: 'artisan', lang: 'ar', contact: 'ali@example.com' })));
+  await assertFails(setDoc(doc(anon(), 'siteMessages/c'), siteMessage({ status: 'done' })));
+  await assertFails(setDoc(doc(anon(), 'siteMessages/d'), siteMessage({ contact: '' })));
+  await assertFails(setDoc(doc(anon(), 'siteMessages/e'), siteMessage({ topic: 'spam' })));
+  await assertFails(setDoc(doc(anon(), 'siteMessages/f'), siteMessage({ message: 'x'.repeat(1001) })));
+  await assertFails(setDoc(doc(anon(), 'siteMessages/g'), siteMessage({ extra: true })));
+  // personne d'autre que l'admin ne lit les messages (numéros, e-mails)
+  await assertFails(getDoc(doc(anon(), 'siteMessages/a')));
+  await assertFails(getDoc(doc(said(), 'siteMessages/b')));
+  await assertFails(getDocs(collection(anon(), 'siteMessages')));
+  await assertSucceeds(getDoc(doc(admin(), 'siteMessages/a')));
+  await assertFails(updateDoc(doc(said(), 'siteMessages/b'), { status: 'done' }));
+  await assertFails(updateDoc(doc(admin(), 'siteMessages/a'), { message: 'modifié' }));
+  await assertSucceeds(updateDoc(doc(admin(), 'siteMessages/a'), { status: 'done' }));
+  await assertFails(deleteDoc(doc(anon(), 'siteMessages/a')));
+  await assertSucceeds(deleteDoc(doc(admin(), 'siteMessages/a')));
+});

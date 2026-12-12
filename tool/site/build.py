@@ -10,7 +10,7 @@ def t(ar, fr, tag='span', attrs=''):
     return f'<{tag} class="ar"{attrs}>{ar}</{tag}><{tag} class="fr"{attrs}>{fr}</{tag}>'
 
 PAGES = [('index.html', 'الرئيسية', 'Accueil'), ('clients.html', 'للزبناء', 'Clients'),
-         ('artisans.html', 'للحرفيين', 'Artisans'), ('avis.html', 'الآراء', 'Avis')]
+         ('artisans.html', 'للحرفيين', 'Artisans'), ('avis.html', 'الآراء', 'Avis'), ('contact.html', 'اتصل بنا', 'Contact')]
 
 def page(file, title, desc, search, body, extra_head='', extra_js=''):
     links = ''.join(f'<a href="{f}"{" aria-current=page" if f == file else ""}>{t(a, b)}</a>' for f, a, b in PAGES)
@@ -24,6 +24,15 @@ def page(file, title, desc, search, body, extra_head='', extra_js=''):
 {verif}<title>{title}</title>
 <meta name="claude:search" content="{search}">
 <meta name="description" content="{desc}">
+<link rel="canonical" href="https://malam-a1f50.web.app/{'' if file == 'index.html' else file[:-5]}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hand">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:image" content="https://malam-a1f50.web.app/img/partage.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2563EB">
 <link rel="icon" href="icone.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -117,6 +126,17 @@ clients_body = f'''<header class="phero">
 </header>
 
 <section class="band">
+  <div class="wrap pband">
+    <img src="img/ai/cliente.webp" alt="" loading="lazy">
+    <div>
+      {t('من الكنبة ديالك، فدقيقة', 'Depuis votre canapé, en une minute', 'h2')}
+      {t('ما بقاش خصك تقلب على نمرة ديال حرفي ولا تسول الجيران. نشر الطلب، والعروض كتوصلك واحد بواحد: الثمن، وقت الوصول، التقييم، وعدد الخدمات اللي دار كل حرفي.', 'Plus besoin de chercher un numéro ou de demander aux voisins. Publiez votre demande, les offres arrivent une à une : le prix, le délai d’arrivée, la note et le nombre d’interventions de chaque artisan.', 'p', ' class="lead"')}
+      {t('صورة توضيحية', 'Photo d’illustration', 'p', ' class="ill" style="margin-top:14px"')}
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
   <div class="wrap">
     {t('التطبيق، شاشة بشاشة', "L'application, écran par écran", 'h2')}
     {t('هادو تصاور حقيقيين من التطبيق.', "Ce sont de vraies captures de l'application.", 'p', ' style="color:var(--muted);margin:10px 0 0"')}
@@ -196,8 +216,14 @@ artisans_body = f'''<header class="phero dark">
 
 <section class="band" style="background:#fff;border-block:1px solid var(--line)">
   <div class="wrap">
-    {t('بيّن الخدمة ديالك', 'Montrez votre travail', 'h2')}
-    {t('فالبروفيل ديالك، تقدر تزيد حتى 6 تصاور ديال الخدمات اللي درتي. التصاور والتقييمات الزوينة كيطمّنو الزبناء.', "Dans votre profil, ajoutez jusqu'à 6 photos de vos réalisations. Les photos et les bonnes notes rassurent les clients.", 'p', ' class="lead"')}
+    <div class="pband">
+      <div>
+        {t('بيّن الخدمة ديالك', 'Montrez votre travail', 'h2')}
+        {t('فالبروفيل ديالك، تقدر تزيد حتى 6 تصاور ديال الخدمات اللي درتي. التصاور والتقييمات الزوينة كيطمّنو الزبناء.', "Dans votre profil, ajoutez jusqu'à 6 photos de vos réalisations. Les photos et les bonnes notes rassurent les clients.", 'p', ' class="lead"')}
+        {t('صورة توضيحية', 'Photo d’illustration', 'p', ' class="ill" style="margin-top:14px"')}
+      </div>
+      <img src="img/ai/menuisier.webp" alt="" loading="lazy">
+    </div>
     {t('أسئلة كيطرحوها الحرفيين', 'Questions fréquentes des artisans', 'h2', ' style="margin-top:48px"')}
     {faq([
       ('شكون اللي كيحدد الثمن؟', 'Qui fixe le prix ?', 'الزبون يقدر يقترح ثمن. نتا تقدر تقبلو، ولا تقترح الثمن ديالك بالأزرار −/+ ولا تكتبو.', 'Le client peut proposer un prix. Vous pouvez l’accepter, ou proposer le vôtre avec les boutons −/+ ou en le tapant.'),
@@ -346,6 +372,104 @@ avis = page('avis.html', 'Hand – avis des utilisateurs',
   "Page d'avis du site Hand : note moyenne, avis publiés après relecture et formulaire pour donner son avis avec des étoiles. Bleu et blanc, en arabe et en français. Page de témoignages et commentaires.",
   avis_body, extra_js=avis_js)
 
-for name, html in [('index.html', index), ('clients.html', clients), ('artisans.html', artisans), ('avis.html', avis)]:
+
+# ------------------------------------------------------------------ Contact
+contact_body = f"""<header class="phero">
+  <div class="wrap">
+    <div>
+      {t('تواصل معانا', 'Contactez-nous', 'h1')}
+      {t('سؤال، اقتراح، ولا بغيتي تولي شريك؟ كتب لينا، وفريق Hand كيجاوبك فأقرب وقت.', 'Une question, une idée, un partenariat ? Écrivez-nous, l’équipe Hand vous répond rapidement.', 'p')}
+    </div>
+    <div>
+      <p style="margin:0 0 8px">{t('ولا مباشرة بالإيميل:', 'Ou directement par e-mail :')}</p>
+      <p style="margin:0"><a style="color:#fff;font-weight:800" href="mailto:hand.app.contact@gmail.com">hand.app.contact@gmail.com</a></p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap pband" style="align-items:start">
+    <form class="form" id="f" novalidate style="grid-template-columns:1fr">
+      <label>{t('الاسم', 'Prénom et nom')}<input id="fName" maxlength="40" autocomplete="name" required></label>
+      <label>{t('الهاتف ولا الإيميل (باش نجاوبوك)', 'Téléphone ou e-mail (pour vous répondre)')}<input id="fContact" maxlength="80" autocomplete="tel" required></label>
+      <label>{t('الموضوع', 'Sujet')}<select id="fTopic">
+        <option value="question">Question · سؤال</option><option value="artisan">Je suis artisan · أنا حرفي</option>
+        <option value="partner">Partenariat · شراكة</option><option value="other">Autre · حاجة أخرى</option></select></label>
+      <label>{t('الرسالة', 'Message')}<textarea id="fMsg" maxlength="1000" required></textarea></label>
+      <label class="hp" aria-hidden="true">Site web<input id="fWeb" tabindex="-1" autocomplete="off"></label>
+      <button class="btn b-bl" type="submit" id="fSend">{t('صيفط الرسالة', 'Envoyer le message')}</button>
+      <p class="msg" id="fMsgOut" role="status"></p>
+    </form>
+    <div>
+      <img src="img/ai/electricien.webp" alt="" loading="lazy">
+      {t('المعلومات ديالك كيشوفها غير فريق Hand، وكنستعملوها غير باش نجاوبوك.', 'Vos coordonnées sont lues uniquement par l’équipe Hand, pour vous répondre.', 'p', ' class="ill" style="margin-top:14px"')}
+    </div>
+  </div>
+</section>
+{dl_band()}"""
+
+contact_js = """
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const lang = () => document.documentElement.lang;
+const T = {
+  ar: { sent: 'شكراً! توصلنا بالرسالة ديالك وغادي نجاوبوك فأقرب وقت.', bad: 'كتب الاسم، رقم الهاتف ولا الإيميل، ورسالة فيها 10 حروف على الأقل.',
+        fail: 'ما قدرناش نصيفطو الرسالة. عاود من بعد، ولا كتب لينا بالإيميل.', offline: 'الفورمولير كيخدم غير فالسيت المنشور على الإنترنت.' },
+  fr: { sent: 'Merci ! Votre message a bien été reçu, nous vous répondrons rapidement.', bad: 'Indiquez votre nom, un téléphone ou un e-mail, et un message d’au moins 10 caractères.',
+        fail: 'Envoi impossible. Réessayez plus tard ou écrivez-nous par e-mail.', offline: 'Le formulaire fonctionne uniquement sur le site en ligne.' },
+};
+let db = null, fs = null;
+$('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const L = T[lang()] ?? T.fr, out = $('fMsgOut');
+  out.className = 'msg'; out.textContent = '';
+  if ($('fWeb').value) return;
+  const name = $('fName').value.trim(), contact = $('fContact').value.trim(), msg = $('fMsg').value.trim();
+  if (name.length < 2 || contact.length < 6 || msg.length < 10) { out.className = 'msg err'; out.textContent = L.bad; return; }
+  if (!db) { out.className = 'msg err'; out.textContent = L.offline; return; }
+  $('fSend').disabled = true;
+  try {
+    await fs.addDoc(fs.collection(db, 'siteMessages'), {
+      name: name.slice(0, 40), contact: contact.slice(0, 80), topic: $('fTopic').value,
+      message: msg.slice(0, 1000), lang: lang() === 'ar' ? 'ar' : 'fr', status: 'new', createdAt: fs.serverTimestamp(),
+    });
+    $('f').reset();
+    out.className = 'msg ok'; out.textContent = L.sent;
+  } catch (err) { out.className = 'msg err'; out.textContent = L.fail; }
+  finally { $('fSend').disabled = false; }
+});
+try {
+  const cfg = await (await fetch('/__/firebase/init.json')).json();
+  const { initializeApp } = await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js');
+  fs = await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
+  db = fs.getFirestore(initializeApp(cfg));
+} catch (e) { /* aperçu hors ligne */ }
+</script>"""
+contact = page('contact.html', 'Hand – contact',
+  "Contactez l'équipe Hand : question, idée ou partenariat. Application de mise en relation clients et artisans à Tanger.",
+  "Page contact du site Hand avec formulaire (nom, téléphone ou e-mail, sujet, message) et adresse e-mail. Bleu et blanc, en arabe et en français.",
+  contact_body, extra_js=contact_js)
+
+# ------------------------------------------------------------------ 404
+nf_body = f"""<header class="phero" style="min-height:60vh;display:flex;align-items:center">
+  <div class="wrap" style="grid-template-columns:1fr;text-align:center">
+    <div>
+      <div class="big">404</div>
+      {t('هاد الصفحة ما كايناش', 'Cette page n’existe pas', 'h1')}
+      {t('يمكن تبدل الرابط. رجع للصفحة الرئيسية.', 'Le lien a peut-être changé. Revenez à l’accueil.', 'p')}
+      <p style="margin-top:24px"><a class="btn b-or" href="/">{t('الصفحة الرئيسية', 'Accueil')}</a></p>
+    </div>
+  </div>
+</header>"""
+nf = page('404.html', 'Hand – page introuvable', 'Page introuvable.', 'Page 404 du site Hand.', nf_body)
+import re
+nf = re.sub(r'(href|src)="(?!https?:|mailto:|/|#)', r'\1="/', nf)
+
+SITE = 'https://malam-a1f50.web.app/'
+(OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  ''.join(f'  <url><loc>{SITE}{u}</loc></url>\n' for u in ['', 'clients', 'artisans', 'avis', 'contact', 'confidentialite', 'conditions', 'suppression-compte']) +
+  '</urlset>\n', encoding='utf-8')
+(OUT / 'robots.txt').write_text(f'User-agent: *\nDisallow: /admin\nSitemap: {SITE}sitemap.xml\n', encoding='utf-8')
+for name, html in [('index.html', index), ('clients.html', clients), ('artisans.html', artisans), ('avis.html', avis), ('contact.html', contact), ('404.html', nf)]:
     (OUT / name).write_text(html, encoding='utf-8')
 print('ok')

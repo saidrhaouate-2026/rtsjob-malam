@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /admin
+Sitemap: https://malam-a1f50.web.app/sitemap.xml
