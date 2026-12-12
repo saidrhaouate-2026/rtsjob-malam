@@ -799,6 +799,20 @@ service cloud.firestore {
         && request.resource.data.status in ['new', 'done'];
     }
 
+    // ---------- siteWaitlist/{id} : « Prévenez-moi » du site (avant la sortie sur Google Play) ----------
+    // Tout visiteur laisse un téléphone ou un e-mail ; seul l'admin lit et supprime.
+    match /siteWaitlist/{entryId} {
+      allow create: if request.resource.data.keys().hasOnly(['contact', 'role', 'lang', 'createdAt'])
+        && request.resource.data.contact is string
+        && request.resource.data.contact.size() >= 6
+        && request.resource.data.contact.size() <= 80
+        && request.resource.data.role in ['client', 'artisan']
+        && request.resource.data.lang in ['ar', 'fr']
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if isAdmin();
+      allow update: if false;
+    }
+
     // Tout le reste est fermé pour l'instant.
     match /{document=**} {
       allow read, write: if false;

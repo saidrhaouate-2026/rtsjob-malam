@@ -1,0 +1,241 @@
+// Prépare le site pour la mise en ligne (lancé automatiquement par « firebase deploy »).
+//
+// Les pages de hosting/ restent bilingues : on les modifie à la main comme avant.
+// Ce script fabrique dans dist-site/ la version publiée, pensée pour Google (SEO) :
+//   - une page par langue : /clients en arabe, /fr-clients en français (l'autre langue est retirée) ;
+//   - titre, description et liens « hreflang » dans la bonne langue ;
+//   - données structurées schema.org (organisation, FAQ, guide vidéo avec chapitres, fil d'Ariane) ;
+//   - textes alternatifs des images, sitemap.xml avec les deux langues, cache des fichiers CSS / JS.
+// Aucun module à installer : Node seul suffit.
+// Lancement à la main : node tool/site/publier.mjs
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const SRC = path.join(ROOT, 'hosting');
+const OUT = path.join(ROOT, 'dist-site');
+const SITE = 'https://handmaroc.com/';
+const TODAY = new Date().toISOString().slice(0, 10);
+
+// Adresse de chaque page dans chaque langue (sans « .html » : Firebase « cleanUrls »).
+const URL = {
+  ar: { 'index.html': '', 'clients.html': 'clients', 'artisans.html': 'artisans', 'avis.html': 'avis', 'contact.html': 'contact' },
+  fr: { 'index.html': 'fr', 'clients.html': 'fr-clients', 'artisans.html': 'fr-artisans', 'avis.html': 'fr-avis', 'contact.html': 'fr-contact' },
+};
+const LEGAL = ['confidentialite', 'conditions', 'suppression-compte'];
+
+// Titres (≈ 60 caractères) et descriptions (≈ 155 caractères) vus dans Google.
+const META = {
+  'index.html': {
+    ar: ['Hand – حرفي قريب منك في طنجة بالسعر الذي تختاره',
+      'Hand تطبيق مجاني يربطك بحرفيين قريبين منك في طنجة: سبّاك، كهربائي، صبّاغ، نجّار، تقني تكييف. انشر طلبك، تصلك العروض في دقائق، واختر السعر المناسب.'],
+    fr: ['Hand – Trouvez un artisan à Tanger au prix que vous choisissez',
+      'Plombier, électricien, peintre, menuisier à Tanger : publiez votre demande gratuitement sur Hand, recevez les offres des artisans proches en quelques minutes et choisissez.'],
+  },
+  'clients.html': {
+    ar: ['اطلب حرفياً في طنجة وقارن العروض – Hand',
+      'تحتاج سبّاكاً أو كهربائياً أو صبّاغاً في طنجة؟ صف المشكلة في Hand، اقترح سعرك، قارن عروض الحرفيين القريبين منك واختر. التطبيق مجاني للزبائن.'],
+    fr: ['Demander un artisan à Tanger et comparer les offres – Hand',
+      'Besoin d’un plombier, d’un électricien ou d’un peintre à Tanger ? Décrivez le problème sur Hand, proposez votre prix, comparez les offres des artisans proches et choisissez.'],
+  },
+  'artisans.html': {
+    ar: ['حرفي في طنجة؟ اعثر على زبائن قريبين منك – Hand',
+      'سبّاك أو كهربائي أو صبّاغ أو نجّار في طنجة؟ سجّل مجاناً في Hand، استقبل طلبات الزبائن القريبين منك، واقترح سعرك ومدة وصولك.'],
+    fr: ['Artisans à Tanger : trouvez des clients près de chez vous – Hand',
+      'Plombier, électricien, peintre ou menuisier à Tanger ? Inscrivez-vous gratuitement sur Hand, recevez les demandes des clients proches et proposez votre prix.'],
+  },
+  'avis.html': {
+    ar: ['آراء مستعملي تطبيق Hand في طنجة',
+      'آراء حقيقية لزبائن وحرفيين استعملوا تطبيق Hand في طنجة. شاركنا رأيك أنت أيضاً.'],
+    fr: ['Avis des utilisateurs de l’application Hand à Tanger',
+      'Avis réels de clients et d’artisans qui utilisent l’application Hand à Tanger. Donnez votre avis vous aussi.'],
+  },
+  'contact.html': {
+    ar: ['اتصل بفريق Hand',
+      'سؤال أو اقتراح أو شراكة؟ راسل فريق Hand، تطبيق الربط بين الزبائن والحرفيين في طنجة.'],
+    fr: ['Contacter l’équipe Hand',
+      'Une question, une idée ou un partenariat ? Écrivez à l’équipe Hand, l’application qui met en relation clients et artisans à Tanger.'],
+  },
+};
+const CRUMB = { 'clients.html': ['للزبائن', 'Clients'], 'artisans.html': ['للحرفيين', 'Artisans'], 'avis.html': ['الآراء', 'Avis'], 'contact.html': ['اتصل بنا', 'Contact'] };
+
+// Textes alternatifs des images (clé = chemin sans « img/ », sans « fr/ » et sans extension).
+const ALT = {
+  c_home: ['الشاشة الرئيسية للزبون في تطبيق Hand', 'Écran d’accueil client de l’application Hand'],
+  c_new: ['شاشة «طلب جديد» في تطبيق Hand', 'Écran « Nouvelle demande » de l’application Hand'],
+  c_offers: ['العروض التي تصل الزبون في الوقت الفعلي', 'Offres des artisans reçues en temps réel par le client'],
+  c_map: ['تتبع الحرفي على الخريطة', 'Suivi de l’artisan sur la carte'],
+  a_requests: ['الطلبات القريبة عند الحرفي', 'Demandes à proximité côté artisan'],
+  a_offer: ['الحرفي يقترح سعره', 'L’artisan propose son prix'],
+  a_mission: ['متابعة التدخل عند الحرفي', 'Suivi de l’intervention côté artisan'],
+  'ai/plombier': ['سبّاك أثناء العمل (صورة توضيحية)', 'Plombier au travail (photo d’illustration)'],
+  'ai/electricien': ['كهربائي أثناء العمل (صورة توضيحية)', 'Électricien au travail (photo d’illustration)'],
+  'ai/peintre': ['صبّاغ أثناء العمل (صورة توضيحية)', 'Peintre en bâtiment au travail (photo d’illustration)'],
+  'ai/clim': ['تقني تكييف أثناء العمل (صورة توضيحية)', 'Technicien en climatisation (photo d’illustration)'],
+  'ai/menuisier': ['نجّار في ورشته (صورة توضيحية)', 'Menuisier dans son atelier (photo d’illustration)'],
+  'ai/cliente': ['زبونة تطلب حرفياً من هاتفها (صورة توضيحية)', 'Cliente qui demande un artisan sur son téléphone (photo d’illustration)'],
+};
+
+// Guide vidéo : titre, description, durée en secondes.
+const VIDEO = {
+  fr: ['Comment utiliser Hand : guide vidéo client et artisan',
+    'Guide pas à pas de l’application Hand : inscription, demande, offres, suivi et note, côté client puis côté artisan.', 168],
+  ar: ['كيف تستعمل Hand: دليل الاستعمال بالفيديو للزبون والحرفي',
+    'دليل خطوة بخطوة لتطبيق Hand: التسجيل، الطلب، العروض، التتبع والتقييم، للزبون ثم للحرفي.', 178],
+};
+
+// ---------------------------------------------------------------- outils
+const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
+const TOKEN = /<!--[\s\S]*?-->|<(script|style)\b(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/\1\s*>|<(\/?)([a-zA-Z][\w-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
+const hasClass = (attrs, c) => {
+  const m = /\bclass\s*=\s*"([^"]*)"/.exec(attrs || '');
+  return !!m && m[1].split(/\s+/).includes(c);
+};
+
+// Retire tous les éléments portant la classe `cls` (et leur contenu).
+function removeClass(html, cls) {
+  let out = '', last = 0, skip = null, m;
+  TOKEN.lastIndex = 0;
+  while ((m = TOKEN.exec(html))) {
+    const [, , close, name, attrs] = m;
+    if (!name) continue; // commentaire, script ou style
+    const tag = name.toLowerCase();
+    if (skip) {
+      if (tag === skip.tag) skip.depth += close ? -1 : (attrs.trim().endsWith('/') ? 0 : 1);
+      if (skip.depth === 0) { out += html.slice(last, skip.start); last = TOKEN.lastIndex; skip = null; }
+      continue;
+    }
+    if (!close && hasClass(attrs, cls)) {
+      if (VOID.has(tag) || attrs.trim().endsWith('/')) { out += html.slice(last, m.index); last = TOKEN.lastIndex; }
+      else skip = { tag, depth: 1, start: m.index };
+    }
+  }
+  if (skip) throw new Error(`balise <${skip.tag} class="${cls}"> jamais fermée`);
+  return out + html.slice(last);
+}
+
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", apos: "'", nbsp: ' ' };
+const text = (h) => h.replace(/<[^>]*>/g, ' ').replace(/&(#?\w+);/g, (x, e) => ENT[e] ?? x).replace(/\s+/g, ' ').trim();
+const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+function setTag(html, re, value, label) {
+  re.lastIndex = 0;
+  if (!re.test(html)) throw new Error(`${label} introuvable`);
+  return html.replace(re, value);
+}
+const hash = (f) => crypto.createHash('md5').update(fs.readFileSync(path.join(SRC, f))).digest('hex').slice(0, 8);
+const VER = { 'site.css': hash('site.css'), 'site.js': hash('site.js') };
+
+// ---------------------------------------------------------------- une page dans une langue
+function localize(file, src, lang) {
+  const other = lang === 'ar' ? 'fr' : 'ar';
+  const [title, desc] = META[file][lang];
+  const self = SITE + URL[lang][file];
+  const home = SITE + URL[lang]['index.html'];
+  let h = removeClass(src, other);
+
+  h = setTag(h, /<html\b[^>]*>/, `<html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" data-page="1">`, '<html>');
+  h = setTag(h, /<title>[\s\S]*?<\/title>/, `<title>${title}</title>`, '<title>');
+  h = setTag(h, /<meta name="description" content="[^"]*">/, `<meta name="description" content="${attr(desc)}">`, 'description');
+  h = setTag(h, /<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${attr(title)}">`, 'og:title');
+  h = setTag(h, /<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${attr(desc)}">`, 'og:description');
+  h = h.replace(/<meta name="claude:search" content="[^"]*">\n?/, '');
+  h = setTag(h, /<link rel="canonical" href="[^"]*">/, [
+    `<link rel="canonical" href="${self}">`,
+    `<link rel="alternate" hreflang="ar" href="${SITE + URL.ar[file]}">`,
+    `<link rel="alternate" hreflang="fr" href="${SITE + URL.fr[file]}">`,
+    `<link rel="alternate" hreflang="x-default" href="${SITE + URL.ar[file]}">`,
+    `<meta property="og:url" content="${self}">`,
+    `<meta property="og:locale" content="${lang === 'ar' ? 'ar_MA' : 'fr_MA'}">`,
+    `<meta property="og:locale:alternate" content="${lang === 'ar' ? 'fr_MA' : 'ar_MA'}">`,
+  ].join('\n'), 'canonical');
+
+  // Bouton de langue → lien vers la même page dans l'autre langue.
+  h = setTag(h, /<button class="lang" id="lang"[^>]*>[\s\S]*?<\/button>/,
+    `<a class="lang" id="lang" href="${URL[other][file] || './'}" hreflang="${other}" lang="${other}">${lang === 'ar' ? 'Français' : 'العربية'}</a>`, 'bouton de langue');
+
+  // Liens internes : adresses propres, dans la même langue.
+  h = h.replace(/href="([\w-]+)\.html(#[^"]*)?"/g, (x, base, frag = '') => {
+    const u = URL[lang][base + '.html'];
+    return u === undefined ? x : `href="${u || './'}${frag}"`;
+  });
+  h = h.replace(new RegExp(`href="(${LEGAL.join('|')})"`, 'g'), `href="$1#${lang}"`);
+
+  // Textes alternatifs.
+  h = h.replace(/<img\b[^>]*>/g, (tag) => {
+    const k = /src="img\/(?:fr\/)?([\w/]+)\.\w+"/.exec(tag)?.[1];
+    if (!k || !ALT[k]) return tag;
+    const alt = attr(ALT[k][lang === 'ar' ? 0 : 1]);
+    return /\balt="/.test(tag) ? tag.replace(/\balt="[^"]*"/, `alt="${alt}"`) : tag.replace(/^<img/, `<img alt="${alt}"`);
+  });
+
+  // CSS / JS : numéro de version (le navigateur peut les garder en cache longtemps).
+  for (const f of Object.keys(VER)) h = h.replaceAll(`"${f}"`, `"${f}?v=${VER[f]}"`);
+
+  // Données structurées.
+  const graph = [];
+  if (file === 'index.html') {
+    graph.push(
+      { '@type': 'Organization', '@id': SITE + '#org', name: 'Hand', alternateName: 'هاند', url: SITE, logo: SITE + 'icone.png',
+        email: 'hand.app.contact@gmail.com', address: { '@type': 'PostalAddress', addressLocality: 'Tanger', addressCountry: 'MA' } },
+      { '@type': 'WebSite', '@id': SITE + '#site', name: 'Hand', url: SITE, inLanguage: ['ar', 'fr'], publisher: { '@id': SITE + '#org' } });
+    h = h.replace('<link rel="icon"', '<link rel="preload" as="image" href="img/ai/hero.webp" fetchpriority="high">\n<link rel="icon"');
+    const marks = [...h.matchAll(/<button[^>]*data-t="([\d.]+)"[^>]*>([\s\S]*?)<\/button>/g)]
+      .map(([, t, inner]) => [Math.floor(+t), text(inner.replace(/<i>[\s\S]*?<\/i>/, ''))]);
+    if (marks.length) {
+      const [name, description, dur] = VIDEO[lang];
+      graph.push({
+        '@type': 'VideoObject', name, description, inLanguage: lang,
+        thumbnailUrl: `${SITE}img/guide-${lang}.webp`, contentUrl: `${SITE}video/guide-${lang}.mp4`, embedUrl: `${home}#guide`,
+        uploadDate: '2026-12-12T12:00:00+01:00', duration: `PT${Math.floor(dur / 60)}M${dur % 60}S`, publisher: { '@id': SITE + '#org' },
+        hasPart: marks.map(([t, n], i) => ({ '@type': 'Clip', name: n, startOffset: t, endOffset: marks[i + 1]?.[0] ?? dur, url: `${home}#t=${t}` })),
+      });
+    }
+  } else {
+    graph.push({ '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Hand', item: home },
+      { '@type': 'ListItem', position: 2, name: CRUMB[file][lang === 'ar' ? 0 : 1], item: self }] });
+  }
+  const qa = [...h.matchAll(/<details\b[^>]*>\s*<summary\b[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)]
+    .map(([, q, a]) => [text(q), text(a)]).filter(([q, a]) => q && a);
+  if (qa.length && file !== 'index.html') graph.push({ '@type': 'FAQPage', inLanguage: lang,
+    mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+  const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('</', '<\\/');
+  return h.replace('</head>', `<script type="application/ld+json">${ld}</script>\n</head>`);
+}
+
+// ---------------------------------------------------------------- fabrication
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.cpSync(SRC, OUT, { recursive: true });
+const report = [];
+for (const file of Object.keys(URL.ar)) {
+  const src = fs.readFileSync(path.join(SRC, file), 'utf8');
+  for (const lang of ['ar', 'fr']) {
+    const name = (URL[lang][file] || 'index') + '.html';
+    const html = localize(file, src, lang);
+    fs.writeFileSync(path.join(OUT, name), html);
+    report.push(`${name.padEnd(18)} ${META[file][lang][0]}`);
+  }
+}
+// Page 404 : bilingue, jamais indexée.
+const nf = path.join(OUT, '404.html');
+if (fs.existsSync(nf)) {
+  let h = fs.readFileSync(nf, 'utf8');
+  if (!h.includes('name="robots"')) h = h.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">');
+  for (const f of Object.keys(VER)) h = h.replaceAll(`"/${f}"`, `"/${f}?v=${VER[f]}"`).replaceAll(`"${f}"`, `"/${f}?v=${VER[f]}"`);
+  fs.writeFileSync(nf, h);
+}
+
+let sm = '';
+for (const file of Object.keys(URL.ar)) {
+  const alts = ['ar', 'fr'].map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${SITE + URL[l][file]}"/>`).join('')
+    + `<xhtml:link rel="alternate" hreflang="x-default" href="${SITE + URL.ar[file]}"/>`;
+  for (const l of ['ar', 'fr']) sm += `  <url><loc>${SITE + URL[l][file]}</loc><lastmod>${TODAY}</lastmod>${alts}</url>\n`;
+}
+for (const u of LEGAL) sm += `  <url><loc>${SITE + u}</loc><lastmod>${TODAY}</lastmod></url>\n`;
+fs.writeFileSync(path.join(OUT, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n'
+  + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + sm + '</urlset>\n');
+fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nDisallow: /admin\nSitemap: ${SITE}sitemap.xml\n`);
+
+console.log('Site prêt dans dist-site/ :\n' + report.join('\n'));

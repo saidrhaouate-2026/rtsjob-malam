@@ -1,16 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url><loc>https://malam-a1f50.web.app/</loc><lastmod>2026-12-12</lastmod><xhtml:link rel="alternate" hreflang="ar" href="https://malam-a1f50.web.app/"/><xhtml:link rel="alternate" hreflang="fr" href="https://malam-a1f50.web.app/fr"/><xhtml:link rel="alternate" hreflang="x-default" href="https://malam-a1f50.web.app/"/></url>
-  <url><loc>https://malam-a1f50.web.app/fr</loc><lastmod>2026-12-12</lastmod><xhtml:link rel="alternate" hreflang="ar" href="https://malam-a1f50.web.app/"/><xhtml:link rel="alternate" hreflang="fr" href="https://malam-a1f50.web.app/fr"/><xhtml:link rel="alternate" hreflang="x-default" href="https://malam-a1f50.web.app/"/></url>
-  <url><loc>https://malam-a1f50.web.app/clients</loc><lastmod>2026-12-12</lastmod><xhtml:link rel="alternate" hreflang="ar" href="https://malam-a1f50.web.app/clients"/><xhtml:link rel="alternate" hreflang="fr" href="https://malam-a1f50.web.app/fr-clients"/><xhtml:link rel="alternate" hreflang="x-default" href="https://malam-a1f50.web.app/clients"/></url>
-  <url><loc>https://malam-a1f50.web.app/fr-clients</loc><lastmod>2026-12-12</lastmod><xhtml:link rel="alternate" hreflang="ar" href="https://malam-a1f50.web.app/clients"/><xhtml:link rel="alternate" hreflang="fr" href="https://malam-a1f50.web.app/fr-clients"/><xhtml:link rel="alternate" hreflang="x-default" href="https://malam-a1f50.web.app/clients"/></url>
-  <url><loc>https://malam-a1f50.web.app/artisans</loc><lastmod>2026-12-12</lastmod><xhtml:link rel="alternate" hreflang="ar" href="https://malam-a1f50.web.app/artisans"/><xhtml:link rel="alternate" hreflang="fr" href="https://malam-a1f50.web.app/fr-artisans"/><xhtml:link rel="alternate" hreflang="x-default" href="https://malam-a1f50.web.app/artisans"/></url>
-  <url><loc>https://malam-a1f50.web.app/fr-artisans</loc><lastmod>2026-12-12</lastmod><xhtml:link rel="alternate" hreflang="ar" href="https://malam-a1f50.web.app/artisans"/><xhtml:link rel="alternate" hreflang="fr" href="https://malam-a1f50.web.app/fr-artisans"/><xhtml:link rel="alternate" hreflang="x-default" href="https://malam-a1f50.web.app/artisans"/></url>
-  <url><loc>https://malam-a1f50.web.app/avis</loc><lastmod>2026-12-12</lastmod><xhtml:link rel="alternate" hreflang="ar" href="https://malam-a1f50.web.app/avis"/><xhtml:link rel="alternate" hreflang="fr" href="https://malam-a1f50.web.app/fr-avis"/><xhtml:link rel="alternate" hreflang="x-default" href="https://malam-a1f50.web.app/avis"/></url>
-  <url><loc>https://malam-a1f50.web.app/fr-avis</loc><lastmod>2026-12-12</lastmod><xhtml:link rel="alternate" hreflang="ar" href="https://malam-a1f50.web.app/avis"/><xhtml:link rel="alternate" hreflang="fr" href="https://malam-a1f50.web.app/fr-avis"/><xhtml:link rel="alternate" hreflang="x-default" href="https://malam-a1f50.web.app/avis"/></url>
-  <url><loc>https://malam-a1f50.web.app/contact</loc><lastmod>2026-12-12</lastmod><xhtml:link rel="alternate" hreflang="ar" href="https://malam-a1f50.web.app/contact"/><xhtml:link rel="alternate" hreflang="fr" href="https://malam-a1f50.web.app/fr-contact"/><xhtml:link rel="alternate" hreflang="x-default" href="https://malam-a1f50.web.app/contact"/></url>
-  <url><loc>https://malam-a1f50.web.app/fr-contact</loc><lastmod>2026-12-12</lastmod><xhtml:link rel="alternate" hreflang="ar" href="https://malam-a1f50.web.app/contact"/><xhtml:link rel="alternate" hreflang="fr" href="https://malam-a1f50.web.app/fr-contact"/><xhtml:link rel="alternate" hreflang="x-default" href="https://malam-a1f50.web.app/contact"/></url>
-  <url><loc>https://malam-a1f50.web.app/confidentialite</loc><lastmod>2026-12-12</lastmod></url>
-  <url><loc>https://malam-a1f50.web.app/conditions</loc><lastmod>2026-12-12</lastmod></url>
-  <url><loc>https://malam-a1f50.web.app/suppression-compte</loc><lastmod>2026-12-12</lastmod></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://handmaroc.com/</loc></url>
+  <url><loc>https://handmaroc.com/clients</loc></url>
+  <url><loc>https://handmaroc.com/artisans</loc></url>
+  <url><loc>https://handmaroc.com/avis</loc></url>
+  <url><loc>https://handmaroc.com/contact</loc></url>
+  <url><loc>https://handmaroc.com/confidentialite</loc></url>
+  <url><loc>https://handmaroc.com/conditions</loc></url>
+  <url><loc>https://handmaroc.com/suppression-compte</loc></url>
 </urlset>

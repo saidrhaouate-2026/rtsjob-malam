@@ -20,6 +20,7 @@ nav .links{display:flex;gap:22px;margin-inline-start:auto;font-weight:600}
 nav .links a{text-decoration:none;opacity:.9}
 nav .links a:hover{opacity:1;text-decoration:underline}
 .lang{flex:none;min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;border:2px solid #ffffff80;background:transparent;color:#fff;font:700 16px Cairo,sans-serif;cursor:pointer}
+a.lang{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .lang:focus-visible,.btn:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 @media(max-width:760px){nav .links{display:none}.lang{margin-inline-start:auto}}
 
@@ -68,7 +69,7 @@ h2{font-size:clamp(32px,4vw,46px);font-weight:800}
 /* métiers */
 .trades{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 .trades span{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 16px;font-weight:600}
-.trades span:nth-child(-n+6){background:var(--blue);color:#fff;border-color:var(--blue)}
+
 
 /* artisans */
 .pro{background:var(--night);color:#fff}
@@ -312,3 +313,65 @@ html[dir=rtl] .ctr .bar s{margin-inline-start:0;background:linear-gradient(270de
 .cl.art button.on{background:var(--orange);border-color:var(--orange);color:var(--night)}
 .cl.art button.on i{color:#4a3510}
 @media(max-width:860px){.guide .wrap{grid-template-columns:1fr;gap:32px}.gphone{position:static;width:min(100%,300px)}}
+
+/* ---- Améliorations décembre 2026 ---- */
+/* En-tête accueil sur téléphone : un bouton principal, un lien artisan, sans étiquettes */
+@media(max-width:860px){
+  .vhero .chips,.vhero .b-guide{display:none}
+  .vhero .cta{align-items:center}
+  .vhero .b-art{background:none;border:0;backdrop-filter:none;min-height:44px;padding:6px 4px;text-decoration:underline;text-underline-offset:4px}
+}
+/* « Pourquoi Hand » : histoire repliée */
+.more{margin-top:6px}
+.more summary{cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue2);font-weight:800;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"+";font-size:20px;line-height:1}
+.more[open] summary{margin-bottom:18px}
+.more[open] summary::after{content:"−"}
+/* Hand en bref */
+.ctr .num{white-space:nowrap}
+.ctr span{font-size:16px}
+/* Guide vidéo : onglets Client / Artisan */
+.ctabs{display:inline-flex;gap:6px;padding:5px;border-radius:999px;background:#fff;border:1px solid var(--line);margin:22px 0 14px}
+.ctabs button{min-height:44px;padding:6px 20px;border-radius:999px;border:0;background:none;font:700 16px Cairo,sans-serif;color:var(--muted);cursor:pointer}
+.ctabs button.on{background:var(--blue);color:#fff}
+.ctabs button[data-p=a].on{background:var(--orange);color:var(--night)}
+.chap h3{display:none}
+.chap .cl.art{display:none}
+.chap.show-a .cl.art{display:flex}
+.chap.show-a .cl:not(.art){display:none}
+/* Compte et données : bloc discret */
+.datab{padding-block:40px}
+.small-h{font-size:22px!important}
+.datab .data{gap:14px;margin-top:18px}
+.datab .data section{padding:16px;font-size:14px;color:var(--muted);border-radius:16px}
+.datab .data h3{font-size:15px;color:var(--ink)}
+/* Téléchargement : « Prévenez-moi » et QR code */
+.anchor{display:block;position:relative;top:-90px;visibility:hidden}
+.wl{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) auto;gap:12px;align-items:end;max-width:760px;margin:8px auto 0;text-align:start;background:#ffffff14;border:1px solid #ffffff38;border-radius:22px;padding:18px}
+.wl label{display:grid;gap:6px;font-weight:700;color:#fff;font-size:15px}
+.wl input,.wl select{font:16px Cairo,system-ui,sans-serif;padding:10px 14px;border:0;border-radius:12px;background:#fff;color:var(--ink);min-height:50px;width:100%}
+.wl input:focus,.wl select:focus{outline:3px solid var(--orange)}
+.wl .btn{border:0;cursor:pointer;font-family:Cairo,sans-serif;min-height:50px}
+.wl .msg{grid-column:1/-1}
+.dl .wl .msg.ok{color:#BBF7D0}.dl .wl .msg.err{color:#FFE4E6}
+.wl-note{font-size:14px!important;color:#C9D7FF!important;margin:12px auto 0!important}
+.wl-note a{color:#fff}
+.qrbox{display:none}
+@media(min-width:861px){.qrbox{display:inline-flex;align-items:center;gap:16px;margin-top:28px;padding:14px 20px 14px 14px;border-radius:20px;background:#fff;color:var(--ink);font-weight:700;max-width:420px;text-align:start}.qrbox .qr{width:112px;height:112px;flex:none}}
+@media(max-width:700px){.wl{grid-template-columns:1fr}.wl .btn{justify-content:center}}
+/* Pied de page : menu */
+.fnav{display:flex;flex-wrap:wrap;gap:6px 18px;width:100%;order:-1;padding-bottom:12px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+footer .brand{order:-2}
+.fnav a{color:var(--ink);font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+@media(min-width:861px){.fnav{width:auto;order:0;border:0;padding:0;margin:0 auto 0 12px}}
+.wl .msg:empty{display:none}
+.b-wa{background:#25D366;color:#0B2E17;margin-bottom:6px}
+.b-wa:hover{background:#1FBF5B}
+.fwa{font-weight:700}
+.social{display:flex;gap:8px}
+.social a{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--cream);border:1px solid var(--line);color:var(--ink)}
+.social a:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.social svg{width:20px;height:20px}
+.social.on-blue{margin-top:16px}
+.social.on-blue a{background:#ffffff1f;border-color:#ffffff55;color:#fff}

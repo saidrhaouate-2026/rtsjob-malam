@@ -1,6 +1,7 @@
 // Langue du site (arabe / français).
-// Pages principales : une adresse par langue (/clients en arabe, /fr-clients en français) ;
-// le bouton de langue est un lien. Le choix est gardé pour les visites suivantes.
+// Site en ligne : une adresse par langue (/clients en arabe, /fr-clients en français, fabriquées par
+// tool/site/publier.mjs) ; le bouton de langue y est un lien. Pages bilingues de hosting/ (aperçu) :
+// le bouton change la langue dans la page. Le choix est gardé pour les visites suivantes.
 {
   const root = document.documentElement;
   const sw = document.getElementById('lang');
@@ -8,20 +9,32 @@
   try { saved = localStorage.getItem('hand-lang'); } catch (e) {}
   const save = (l) => { try { localStorage.setItem('hand-lang', l); } catch (e) {} };
   const hash = location.hash === '#fr' ? 'fr' : location.hash === '#ar' ? 'ar' : null;
+  const browser = (navigator.language || '').startsWith('fr') ? 'fr' : null;
   if (root.dataset.page) {
     if (hash) save(hash);
-    const want = hash || saved || ((navigator.language || '').startsWith('fr') ? 'fr' : null);
+    const want = hash || saved || browser;
     if (want && want !== root.lang && sw) location.replace(sw.href);
     if (sw) sw.addEventListener('click', () => save(sw.getAttribute('hreflang')));
   } else {
-    // Page 404 : les deux langues dans la même page.
     const set = (l) => {
       root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr';
       save(l);
       document.dispatchEvent(new CustomEvent('hand-lang', { detail: l }));
     };
-    set(hash || saved || ((navigator.language || '').startsWith('fr') ? 'fr' : 'ar'));
+    set(hash || saved || browser || 'ar');
     if (sw) sw.addEventListener('click', () => set(root.lang === 'ar' ? 'fr' : 'ar'));
+  }
+}
+
+// Lien « #t=120 » (chapitres du guide affichés par Google) : ouvrir le guide vidéo à ce moment.
+{
+  const m = location.hash.match(/^#t=(\d+)$/);
+  const v = m && [...document.querySelectorAll('#guide video')].find((x) => x.offsetParent !== null);
+  if (v) {
+    v.preload = 'metadata';
+    v.addEventListener('loadedmetadata', () => { v.currentTime = +m[1]; }, { once: true });
+    v.load();
+    document.getElementById('guide').scrollIntoView();
   }
 }
 
