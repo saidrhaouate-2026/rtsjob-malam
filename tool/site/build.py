@@ -9,7 +9,7 @@ PLAY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColo
 def t(ar, fr, tag='span', attrs=''):
     return f'<{tag} class="ar"{attrs}>{ar}</{tag}><{tag} class="fr"{attrs}>{fr}</{tag}>'
 
-PAGES = [('index.html', 'الرئيسية', 'Accueil'), ('clients.html', 'للزبناء', 'Clients'),
+PAGES = [('index.html', 'الرئيسية', 'Accueil'), ('clients.html', 'للزبائن', 'Clients'),
          ('artisans.html', 'للحرفيين', 'Artisans'), ('avis.html', 'الآراء', 'Avis'), ('contact.html', 'اتصل بنا', 'Contact')]
 
 def page(file, title, desc, search, body, extra_head='', extra_js=''):
@@ -71,8 +71,8 @@ def dl_band():
     return f'''<section class="band dl">
   <div class="wrap">
     <img src="icone.png" alt="Hand">
-    {t('حمّل Hand دابا', 'Téléchargez Hand', 'h2')}
-    {t('مجاني على أندرويد. التسجيل برقم الهاتف ولا بحساب Google.', 'Gratuit sur Android. Inscription avec votre numéro de téléphone ou votre compte Google.', 'p')}
+    {t('حمّل Hand الآن', 'Téléchargez Hand', 'h2')}
+    {t('مجاني على أندرويد. التسجيل برقم الهاتف أو بحساب Google.', 'Gratuit sur Android. Inscription avec votre numéro de téléphone ou votre compte Google.', 'p')}
     <a class="btn b-or" href="{PLAY}">{PLAY_ICON} Google Play</a>
   </div>
 </section>'''
@@ -99,12 +99,12 @@ index = page('index.html', 'Hand – artisans à Tanger | Hand App',
 
 # ------------------------------------------------------------------ Clients
 REQS = [
- ('drop', 'الترصيص', 'Plomberie', 'تسرب الماء تحت مغسلة المطبخ، الماء كيسيل بلا توقف.', "Fuite d'eau sous l'évier de la cuisine, ça coule sans arrêt.", 'ملاباطا', 'Malabata', 'دابا', 'Maintenant', '200 درهم', '200 DH'),
- ('bolt', 'الكهرباء', 'Électricité', 'البريزات ديال الصالون ما بقاوش خدامين من الصباح.', 'Les prises du salon ne marchent plus depuis ce matin.', 'بني مكادة', 'Beni Makada', 'اليوم', "Aujourd'hui", '150 درهم', '150 DH'),
- ('brush', 'الصباغة', 'Peinture', 'صباغة بيت ديال 12 متر، الحيوط والسقف.', 'Repeindre une chambre de 12 m², murs et plafond.', 'إيبيريا', 'Iberia', 'موعد مبرمج', 'Rendez-vous planifié', 'الحرفيين يقترحو', 'Les artisans proposent'),
- ('key', 'الأقفال', 'Serrurerie', 'الباب تسد والساروت بقا لداخل.', 'Porte claquée, clés restées à l’intérieur.', 'وسط المدينة', 'Centre-ville', 'دابا', 'Maintenant', '150 درهم', '150 DH'),
- ('wind', 'التكييف', 'Climatisation', 'تنظيف وشحن الكليماتيزور قبل الصيف.', "Nettoyage et recharge d'un climatiseur avant l'été.", 'مرشان', 'Marshan', 'اليوم', "Aujourd'hui", '250 درهم', '250 DH'),
- ('wrench', 'الأجهزة المنزلية', 'Électroménager', 'الماشينة ديال التصبين ما بقاتش كتخرج الما.', "La machine à laver ne vidange plus l'eau.", 'مسنانة', 'Mesnana', 'اليوم', "Aujourd'hui", 'الحرفيين يقترحو', 'Les artisans proposent'),
+ ('drop', 'السباكة', 'Plomberie', 'تسرّب الماء تحت مغسلة المطبخ، والماء يسيل دون توقف.', "Fuite d'eau sous l'évier de la cuisine, ça coule sans arrêt.", 'ملاباطا', 'Malabata', 'الآن', 'Maintenant', '200 درهم', '200 DH'),
+ ('bolt', 'الكهرباء', 'Électricité', 'مقابس الكهرباء في الصالون لا تعمل منذ الصباح.', 'Les prises du salon ne marchent plus depuis ce matin.', 'بني مكادة', 'Beni Makada', 'اليوم', "Aujourd'hui", '150 درهم', '150 DH'),
+ ('brush', 'الصباغة', 'Peinture', 'طلاء غرفة مساحتها 12 متراً مربعاً، الجدران والسقف.', 'Repeindre une chambre de 12 m², murs et plafond.', 'إيبيريا', 'Iberia', 'موعد محدد', 'Rendez-vous planifié', 'الحرفيون يقترحون', 'Les artisans proposent'),
+ ('key', 'الأقفال', 'Serrurerie', 'انغلق الباب وبقي المفتاح في الداخل.', 'Porte claquée, clés restées à l’intérieur.', 'وسط المدينة', 'Centre-ville', 'الآن', 'Maintenant', '150 درهم', '150 DH'),
+ ('wind', 'التكييف', 'Climatisation', 'تنظيف المكيّف وشحنه بالغاز قبل الصيف.', "Nettoyage et recharge d'un climatiseur avant l'été.", 'مرشان', 'Marshan', 'اليوم', "Aujourd'hui", '250 درهم', '250 DH'),
+ ('wrench', 'الأجهزة المنزلية', 'Électroménager', 'آلة الغسيل لم تعد تُصرّف الماء.', "La machine à laver ne vidange plus l'eau.", 'مسنانة', 'Mesnana', 'اليوم', "Aujourd'hui", 'الحرفيون يقترحون', 'Les artisans proposent'),
 ]
 reqs_html = '<div class="reqs">' + ''.join(f'''<article class="req">
   <div class="t"><i><svg viewBox="0 0 24 24"><path fill="currentColor" d="{ICONS[ic]}"/></svg></i>{t(ta, tf)}</div>
@@ -115,8 +115,8 @@ reqs_html = '<div class="reqs">' + ''.join(f'''<article class="req">
 clients_body = f'''<header class="phero">
   <div class="wrap">
     <div>
-      {t('للزبناء: حرفي فدارك، بلا ما تقلب', 'Pour les clients : un artisan chez vous, sans chercher', 'h1')}
-      {t('كتنشر الطلب فدقيقة، والحرفيين القريبين منك هوما اللي كيجيو عندك بالعروض ديالهم. نتا كتقارن وكتختار.', 'Vous publiez votre demande en une minute, et ce sont les artisans proches qui viennent à vous avec leurs offres. Vous comparez et vous choisissez.', 'p')}
+      {t('للزبائن: حرفي في منزلك، دون عناء البحث', 'Pour les clients : un artisan chez vous, sans chercher', 'h1')}
+      {t('تنشر طلبك في دقيقة، والحرفيون القريبون منك هم من يأتونك بعروضهم. أنت تقارن وتختار.', 'Vous publiez votre demande en une minute, et ce sont les artisans proches qui viennent à vous avec leurs offres. Vous comparez et vous choisissez.', 'p')}
       <p style="margin-top:24px"><a class="btn b-or" href="{PLAY}">{PLAY_ICON}{t('حمّل من Google Play', 'Télécharger sur Google Play')}</a></p>
     </div>
     <div class="stage" style="height:clamp(360px,36vw,460px)" aria-hidden="true">
@@ -129,8 +129,8 @@ clients_body = f'''<header class="phero">
   <div class="wrap pband">
     <img src="img/ai/cliente.webp" alt="" loading="lazy">
     <div>
-      {t('من الكنبة ديالك، فدقيقة', 'Depuis votre canapé, en une minute', 'h2')}
-      {t('ما بقاش خصك تقلب على نمرة ديال حرفي ولا تسول الجيران. نشر الطلب، والعروض كتوصلك واحد بواحد: الثمن، وقت الوصول، التقييم، وعدد الخدمات اللي دار كل حرفي.', 'Plus besoin de chercher un numéro ou de demander aux voisins. Publiez votre demande, les offres arrivent une à une : le prix, le délai d’arrivée, la note et le nombre d’interventions de chaque artisan.', 'p', ' class="lead"')}
+      {t('من أريكتك، في دقيقة واحدة', 'Depuis votre canapé, en une minute', 'h2')}
+      {t('لم تعد بحاجة إلى البحث عن رقم حرفي أو سؤال الجيران. انشر طلبك، وستصلك العروض واحداً تلو الآخر: السعر، ووقت الوصول، والتقييم، وعدد الخدمات التي أنجزها كل حرفي.', 'Plus besoin de chercher un numéro ou de demander aux voisins. Publiez votre demande, les offres arrivent une à une : le prix, le délai d’arrivée, la note et le nombre d’interventions de chaque artisan.', 'p', ' class="lead"')}
       {t('صورة توضيحية', 'Photo d’illustration', 'p', ' class="ill" style="margin-top:14px"')}
     </div>
   </div>
@@ -138,35 +138,35 @@ clients_body = f'''<header class="phero">
 
 <section class="band" style="padding-top:0">
   <div class="wrap">
-    {t('التطبيق، شاشة بشاشة', "L'application, écran par écran", 'h2')}
-    {t('هادو تصاور حقيقيين من التطبيق.', "Ce sont de vraies captures de l'application.", 'p', ' style="color:var(--muted);margin:10px 0 0"')}
+    {t('التطبيق، شاشة تلو الأخرى', "L'application, écran par écran", 'h2')}
+    {t('هذه صور حقيقية من التطبيق.', "Ce sont de vraies captures de l'application.", 'p', ' style="color:var(--muted);margin:10px 0 0"')}
     <div class="shots">
-      <figure>{ph('c_home')}<figcaption>{t('1. اختار الحرفة', '1. Choisissez le métier')}</figcaption></figure>
-      <figure>{ph('c_new')}<figcaption>{t('2. وصف المشكل', '2. Décrivez le problème')}</figcaption></figure>
+      <figure>{ph('c_home')}<figcaption>{t('1. اختر الحرفة', '1. Choisissez le métier')}</figcaption></figure>
+      <figure>{ph('c_new')}<figcaption>{t('2. صِف المشكلة', '2. Décrivez le problème')}</figcaption></figure>
       <figure>{ph('c_offers')}<figcaption>{t('3. قارن العروض', '3. Comparez les offres')}</figcaption></figure>
-      <figure>{ph('c_map')}<figcaption>{t('4. الحرفيين القريبين', '4. Les artisans proches')}</figcaption></figure>
+      <figure>{ph('c_map')}<figcaption>{t('4. الحرفيون القريبون', '4. Les artisans proches')}</figcaption></figure>
     </div>
   </div>
 </section>
 
 <section class="band" style="background:#fff;border-block:1px solid var(--line)">
   <div class="wrap">
-    {t('شنو يقدر يطلب الزبون؟', 'Quelles demandes publier ?', 'h2')}
-    {t('أمثلة باش تفهم كيفاش كيكون الطلب. الأثمنة غير أمثلة: نتا اللي كتقترح الثمن، ولا كتخلي الحرفيين يقترحو.', "Des exemples pour vous montrer à quoi ressemble une demande. Les prix sont des exemples : c'est vous qui proposez votre prix, ou vous laissez les artisans proposer.", 'p', ' class="note"')}
+    {t('ماذا يمكن للزبون أن يطلب؟', 'Quelles demandes publier ?', 'h2')}
+    {t('أمثلة توضّح شكل الطلب. الأسعار مجرد أمثلة: أنت من يقترح السعر، أو تترك الحرفيون يقترحونن.', "Des exemples pour vous montrer à quoi ressemble une demande. Les prix sont des exemples : c'est vous qui proposez votre prix, ou vous laissez les artisans proposer.", 'p', ' class="note"')}
     {reqs_html}
   </div>
 </section>
 
 <section class="band">
   <div class="wrap">
-    {t('أسئلة كيطرحوها الزبناء', 'Questions fréquentes des clients', 'h2')}
+    {t('أسئلة شائعة لدى الزبائن', 'Questions fréquentes des clients', 'h2')}
     {faq([
-      ('كيفاش كنخلص الحرفي؟', 'Comment je paie l’artisan ?', 'نقداً، مباشرة للحرفي من بعد الخدمة. ما كاين حتى خلاص فالتطبيق.', 'En espèces, directement à l’artisan après l’intervention. Aucun paiement dans l’application.'),
-      ('الثمن فيه القطع؟', 'Le prix comprend-il les pièces ?', 'لا. الثمن اللي كتتفقو عليه هو ديال اليد. القطع (روبيني، فيل، بريزة…) كتخلصهم بوحدهم.', 'Non. Le prix convenu correspond à la main-d’œuvre. Les pièces (robinet, câble, prise…) sont payées à part.'),
-      ('شحال كيبقى الطلب مفتوح؟', 'Combien de temps ma demande reste ouverte ?', '30 دقيقة. إلى ما عجبك حتى عرض، تقدر تعاود تنشرو حتى 3 مرات.', '30 minutes. Si aucune offre ne vous convient, vous pouvez la relancer jusqu’à 3 fois.'),
-      ('شنو هو رمز البداية؟', 'C’est quoi le code de début ?', 'رقم ديال 4 أرقام كيبان ليك فالتطبيق. كتعطيه للحرفي ملي يوصل لدارك، وبيه كتبدا الخدمة. هكا كتأكد أنه هو الحرفي اللي اخترتي.', 'Un code à 4 chiffres affiché dans votre application. Vous le donnez à l’artisan quand il arrive chez vous : c’est ce qui lance l’intervention, et ça prouve que c’est bien l’artisan choisi.'),
-      ('واش الحرفيين موثوقين؟', 'Les artisans sont-ils vérifiés ?', 'فريق Hand كيراجع كل حرفي قبل ما يقدر يجاوب على الطلبات. ومن بعد كل خدمة، التقييمات كتعاونك تختار.', 'L’équipe Hand valide chaque artisan avant qu’il puisse répondre aux demandes. Ensuite, les notes laissées après chaque intervention vous aident à choisir.'),
-      ('نقدر نلغي؟', 'Je peux annuler ?', 'إيه، تقدر تلغي الطلب من شاشة التتبع.', 'Oui, vous pouvez annuler la demande depuis l’écran de suivi.'),
+      ('كيف أدفع للحرفي؟', 'Comment je paie l’artisan ?', 'نقداً، مباشرة للحرفي بعد الخدمة. لا يوجد أي دفع داخل التطبيق.', 'En espèces, directement à l’artisan après l’intervention. Aucun paiement dans l’application.'),
+      ('هل يشمل السعر قطع الغيار؟', 'Le prix comprend-il les pièces ?', 'لا. السعر المتفق عليه هو مقابل اليد العاملة. أما القطع (صنبور، سلك، مقبس…) فتُدفع على حدة.', 'Non. Le prix convenu correspond à la main-d’œuvre. Les pièces (robinet, câble, prise…) sont payées à part.'),
+      ('كم يبقى الطلب مفتوحاً؟', 'Combien de temps ma demande reste ouverte ?', '30 دقيقة. إذا لم يناسبك أي عرض، يمكنك إعادة نشره حتى 3 مرات.', '30 minutes. Si aucune offre ne vous convient, vous pouvez la relancer jusqu’à 3 fois.'),
+      ('ما هو رمز البدء؟', 'C’est quoi le code de début ?', 'رمز من 4 أرقام يظهر لك في التطبيق. تعطيه للحرفي عند وصوله إلى منزلك، وبه تبدأ الخدمة. هكذا تتأكد أنه الحرفي الذي اخترته.', 'Un code à 4 chiffres affiché dans votre application. Vous le donnez à l’artisan quand il arrive chez vous : c’est ce qui lance l’intervention, et ça prouve que c’est bien l’artisan choisi.'),
+      ('هل الحرفيون موثوقون؟', 'Les artisans sont-ils vérifiés ?', 'يراجع فريق Hand كل حرفي قبل أن يتمكن من الرد على الطلبات. وبعد كل خدمة، تساعدك التقييمات على الاختيار.', 'L’équipe Hand valide chaque artisan avant qu’il puisse répondre aux demandes. Ensuite, les notes laissées après chaque intervention vous aident à choisir.'),
+      ('هل يمكنني الإلغاء؟', 'Je peux annuler ?', 'نعم، يمكنك إلغاء الطلب من شاشة التتبع.', 'Oui, vous pouvez annuler la demande depuis l’écran de suivi.'),
     ])}
   </div>
 </section>
@@ -180,8 +180,8 @@ clients = page('clients.html', 'Hand – pour les clients',
 artisans_body = f'''<header class="phero dark">
   <div class="wrap">
     <div>
-      {t('نتا حرفي فطنجة؟ زبناء جداد قراب منك', 'Artisan à Tanger ? De nouveaux clients près de chez vous', 'h1')}
-      {t('Hand كيوصلك بالناس اللي محتاجين الخدمة ديالك فالحومة ديالك. نتا كتشوف الطلب، كتقترح الثمن ديالك، والزبون كيختار.', 'Hand vous met en relation avec les gens qui ont besoin de vous, dans votre quartier. Vous voyez la demande, vous proposez votre prix, le client choisit.', 'p', ' style="color:#C9D2CF"')}
+      {t('هل أنت حرفي في طنجة؟ زبائن جدد بالقرب منك', 'Artisan à Tanger ? De nouveaux clients près de chez vous', 'h1')}
+      {t('Hand يربطك بالأشخاص الذين يحتاجون خدمتك في حيّك. ترى الطلب، وتقترح سعرك، والزبون يختار.', 'Hand vous met en relation avec les gens qui ont besoin de vous, dans votre quartier. Vous voyez la demande, vous proposez votre prix, le client choisit.', 'p', ' style="color:#C9D2CF"')}
       <p style="margin-top:24px"><a class="btn b-or" href="{PLAY}">{PLAY_ICON}{t('سجّل كحرفي', "S'inscrire comme artisan")}</a></p>
     </div>
     <div class="stage" style="height:clamp(360px,36vw,460px)" aria-hidden="true">
@@ -192,23 +192,23 @@ artisans_body = f'''<header class="phero dark">
 
 <section class="band pro" style="padding-top:0">
   <div class="wrap" style="display:block">
-    {t('كيفاش تبدا فـ 4 خطوات', 'Commencer en 4 étapes', 'h2')}
+    {t('ابدأ في 4 خطوات', 'Commencer en 4 étapes', 'h2')}
     <div class="reg">
       <div><i>1</i>{t('حمّل التطبيق', "Téléchargez l'application", 'b')}{t('من Google Play، مجاناً.', 'Sur Google Play, gratuitement.')}</div>
-      <div><i>2</i>{t('اختار «حرفي»', 'Choisissez « Artisan »', 'b')}{t('سجّل برقم الهاتف ديالك واختار الحرف ديالك (16 حرفة).', 'Inscrivez-vous avec votre numéro et choisissez vos métiers (16 au choix).')}</div>
-      <div><i>3</i>{t('التوثيق', 'Validation', 'b')}{t('فريق Hand كيراجع الحساب ديالك وكيوثقو.', "L'équipe Hand vérifie et valide votre compte.")}</div>
-      <div><i>4</i>{t('ولّي متاح', 'Passez « Disponible »', 'b')}{t('شعل «متاح» وتوصّل بالطلبات اللي قريبة منك.', 'Activez « Disponible » et recevez les demandes proches.')}</div>
+      <div><i>2</i>{t('اختر «حرفي»', 'Choisissez « Artisan »', 'b')}{t('سجّل برقم هاتفك واختر حرفتك (16 حرفة).', 'Inscrivez-vous avec votre numéro et choisissez vos métiers (16 au choix).')}</div>
+      <div><i>3</i>{t('التوثيق', 'Validation', 'b')}{t('يراجع فريق Hand حسابك ويوثّقه.', "L'équipe Hand vérifie et valide votre compte.")}</div>
+      <div><i>4</i>{t('كن متاحاً', 'Passez « Disponible »', 'b')}{t('فعّل «متاح» واستقبل الطلبات القريبة منك.', 'Activez « Disponible » et recevez les demandes proches.')}</div>
     </div>
   </div>
 </section>
 
 <section class="band">
   <div class="wrap">
-    {t('التطبيق ديال الحرفي', "L'application côté artisan", 'h2')}
-    {t('تصاور حقيقيين من التطبيق.', "De vraies captures de l'application.", 'p', ' style="color:var(--muted);margin:10px 0 0"')}
+    {t('تطبيق الحرفي', "L'application côté artisan", 'h2')}
+    {t('صور حقيقية من التطبيق.', "De vraies captures de l'application.", 'p', ' style="color:var(--muted);margin:10px 0 0"')}
     <div class="shots" style="grid-template-columns:repeat(3,minmax(0,1fr))">
       <figure>{ph('a_requests')}<figcaption>{t('الطلبات القريبة والمداخيل', 'Demandes proches et gains')}</figcaption></figure>
-      <figure>{ph('a_offer')}<figcaption>{t('اقترح الثمن ووقت الوصول', 'Votre prix et votre délai')}</figcaption></figure>
+      <figure>{ph('a_offer')}<figcaption>{t('اقترح السعر ووقت الوصول', 'Votre prix et votre délai')}</figcaption></figure>
       <figure>{ph('a_mission')}<figcaption>{t('تتبع المهمة', 'Suivi de la mission')}</figcaption></figure>
     </div>
   </div>
@@ -218,19 +218,19 @@ artisans_body = f'''<header class="phero dark">
   <div class="wrap">
     <div class="pband">
       <div>
-        {t('بيّن الخدمة ديالك', 'Montrez votre travail', 'h2')}
-        {t('فالبروفيل ديالك، تقدر تزيد حتى 6 تصاور ديال الخدمات اللي درتي. التصاور والتقييمات الزوينة كيطمّنو الزبناء.', "Dans votre profil, ajoutez jusqu'à 6 photos de vos réalisations. Les photos et les bonnes notes rassurent les clients.", 'p', ' class="lead"')}
+        {t('اعرض أعمالك', 'Montrez votre travail', 'h2')}
+        {t('في ملفك الشخصي، يمكنك إضافة حتى 6 صور لأعمالك المنجزة. الصور والتقييمات الجيدة تطمئن الزبائن.', "Dans votre profil, ajoutez jusqu'à 6 photos de vos réalisations. Les photos et les bonnes notes rassurent les clients.", 'p', ' class="lead"')}
         {t('صورة توضيحية', 'Photo d’illustration', 'p', ' class="ill" style="margin-top:14px"')}
       </div>
       <img src="img/ai/menuisier.webp" alt="" loading="lazy">
     </div>
-    {t('أسئلة كيطرحوها الحرفيين', 'Questions fréquentes des artisans', 'h2', ' style="margin-top:48px"')}
+    {t('أسئلة شائعة لدى الحرفيين', 'Questions fréquentes des artisans', 'h2', ' style="margin-top:48px"')}
     {faq([
-      ('شكون اللي كيحدد الثمن؟', 'Qui fixe le prix ?', 'الزبون يقدر يقترح ثمن. نتا تقدر تقبلو، ولا تقترح الثمن ديالك بالأزرار −/+ ولا تكتبو.', 'Le client peut proposer un prix. Vous pouvez l’accepter, ou proposer le vôtre avec les boutons −/+ ou en le tapant.'),
-      ('شحال من عرض نقدر نصيفط؟', 'Combien d’offres puis-je envoyer ?', 'عرض واحد لكل طلب. تقدر تبدلو مادام الزبون باقي ما جاوبش.', 'Une offre par demande. Vous pouvez la modifier tant que le client n’a pas répondu.'),
-      ('كيفاش كنتخلص؟', 'Comment suis-je payé ?', 'الزبون كيخلصك نقداً مباشرة من بعد الخدمة. القطع كتحسبهم بوحدهم.', 'Le client vous paie en espèces, directement, après l’intervention. Les pièces sont comptées à part.'),
-      ('شنو هو رمز البداية؟', 'C’est quoi le code de début ?', 'ملي توصل عند الزبون، كيعطيك رمز ديال 4 أرقام. كتكتبو فالتطبيق باش تبدا الخدمة.', 'Quand vous arrivez chez le client, il vous donne un code à 4 chiffres. Vous le saisissez dans l’application pour commencer l’intervention.'),
-      ('واش ضروري نكون ديما متاح؟', 'Dois-je être toujours disponible ?', 'لا. نتا اللي كتشعل ولا كتطفي «متاح» ملي بغيتي.', 'Non. Vous activez ou désactivez « Disponible » quand vous voulez.'),
+      ('من يحدد السعر؟', 'Qui fixe le prix ?', 'يمكن للزبون أن يقترح سعراً. يمكنك قبوله، أو اقتراح سعرك بالأزرار −/+ أو بكتابته.', 'Le client peut proposer un prix. Vous pouvez l’accepter, ou proposer le vôtre avec les boutons −/+ ou en le tapant.'),
+      ('كم عرضاً يمكنني إرساله؟', 'Combien d’offres puis-je envoyer ?', 'عرض واحد لكل طلب. يمكنك تعديله ما دام الزبون لم يردّ بعد.', 'Une offre par demande. Vous pouvez la modifier tant que le client n’a pas répondu.'),
+      ('كيف أحصل على أجري؟', 'Comment suis-je payé ?', 'يدفع لك الزبون نقداً مباشرة بعد الخدمة. وتُحسب القطع على حدة.', 'Le client vous paie en espèces, directement, après l’intervention. Les pièces sont comptées à part.'),
+      ('ما هو رمز البدء؟', 'C’est quoi le code de début ?', 'عند وصولك إلى الزبون، يعطيك رمزاً من 4 أرقام. تكتبه في التطبيق لبدء الخدمة.', 'Quand vous arrivez chez le client, il vous donne un code à 4 chiffres. Vous le saisissez dans l’application pour commencer l’intervention.'),
+      ('هل يجب أن أكون متاحاً دائماً؟', 'Dois-je être toujours disponible ?', 'لا. أنت من يفعّل «متاح» أو يوقفه متى شئت.', 'Non. Vous activez ou désactivez « Disponible » quand vous voulez.'),
     ])}
   </div>
 </section>
@@ -245,13 +245,13 @@ stars_btns = ''.join(f'<button type="button" data-s="{i}" aria-label="{i}">★</
 avis_body = f'''<header class="phero">
   <div class="wrap">
     <div>
-      {t('آراء الناس على Hand', 'Les avis sur Hand', 'h1')}
-      {t('كل رأي هنا كتبو زبون ولا حرفي حقيقي، وفريق Hand كيراجعو قبل ما ينشرو.', 'Chaque avis ici a été écrit par un vrai client ou artisan, et relu par l’équipe Hand avant publication.', 'p')}
+      {t('آراء المستخدمين في Hand', 'Les avis sur Hand', 'h1')}
+      {t('كل رأي هنا كتبه زبون أو حرفي حقيقي، ويراجعه فريق Hand قبل نشره.', 'Chaque avis ici a été écrit par un vrai client ou artisan, et relu par l’équipe Hand avant publication.', 'p')}
     </div>
     <div>
       <div class="big" id="avg">—</div>
       <div class="stars" id="avgStars" aria-hidden="true">★★★★★</div>
-      <p id="count" style="margin-top:6px">{t('ما زال حتى رأي منشور', 'Aucun avis publié pour le moment')}</p>
+      <p id="count" style="margin-top:6px">{t('لا توجد آراء منشورة بعد', 'Aucun avis publié pour le moment')}</p>
     </div>
   </div>
 </header>
@@ -260,23 +260,23 @@ avis_body = f'''<header class="phero">
   <div class="wrap">
     {t('آخر الآراء', 'Derniers avis', 'h2')}
     <div id="revs" class="revs" aria-live="polite"></div>
-    <div id="empty" class="empty">{t('كون من الأوائل اللي يعطيو رأيهم على Hand.', 'Soyez parmi les premiers à donner votre avis sur Hand.')}</div>
+    <div id="empty" class="empty">{t('كن من أوائل من يقدّمون رأيهم في Hand.', 'Soyez parmi les premiers à donner votre avis sur Hand.')}</div>
   </div>
 </section>
 
 <section class="band" style="background:#fff;border-block:1px solid var(--line)" id="donner">
   <div class="wrap">
-    {t('عطينا رأيك', 'Donnez votre avis', 'h2')}
-    {t('جربتي Hand كزبون ولا كحرفي؟ كتب لينا. الرأي ديالك كيبان هنا من بعد المراجعة.', 'Vous avez utilisé Hand comme client ou artisan ? Écrivez-nous. Votre avis apparaîtra ici après relecture.', 'p', ' class="lead"')}
+    {t('شاركنا رأيك', 'Donnez votre avis', 'h2')}
+    {t('هل جرّبت Hand كزبون أو كحرفي؟ اكتب لنا. سيظهر رأيك هنا بعد المراجعة.', 'Vous avez utilisé Hand comme client ou artisan ? Écrivez-nous. Votre avis apparaîtra ici après relecture.', 'p', ' class="lead"')}
     <form class="form" id="f" novalidate>
       <label>{t('الاسم', 'Prénom')}<input id="fName" name="name" maxlength="40" autocomplete="given-name" required></label>
       <label>{t('المدينة (اختياري)', 'Ville (facultatif)')}<input id="fCity" name="city" maxlength="40" value="Tanger"></label>
-      <label>{t('نتا', 'Vous êtes')}<select id="fRole" name="role">
+      <label>{t('أنت', 'Vous êtes')}<select id="fRole" name="role">
         <option value="client">Client · زبون</option><option value="artisan">Artisan · حرفي</option><option value="visitor">Visiteur · زائر</option></select></label>
       <div><span style="font-weight:700;display:block;margin-bottom:6px">{t('التقييم', 'Note')}</span><div class="starpick" id="fStars">{stars_btns}</div></div>
-      <label class="full">{t('الرأي ديالك', 'Votre avis')}<textarea id="fMsg" name="message" maxlength="500" required></textarea></label>
+      <label class="full">{t('رأيك', 'Votre avis')}<textarea id="fMsg" name="message" maxlength="500" required></textarea></label>
       <label class="hp" aria-hidden="true">Site web<input id="fWeb" tabindex="-1" autocomplete="off"></label>
-      <button class="btn b-bl" type="submit" id="fSend">{t('صيفط الرأي', 'Envoyer mon avis')}</button>
+      <button class="btn b-bl" type="submit" id="fSend">{t('أرسل رأيك', 'Envoyer mon avis')}</button>
       <p class="msg" id="fMsgOut" role="status"></p>
     </form>
   </div>
@@ -289,10 +289,10 @@ avis_js = '''
 const $ = (id) => document.getElementById(id);
 const lang = () => document.documentElement.lang;
 const T = {
-  ar: { count: (n) => n === 1 ? 'رأي واحد منشور' : n + ' آراء منشورة', none: 'ما زال حتى رأي منشور',
-        roles: { client: 'زبون', artisan: 'حرفي', visitor: 'زائر' }, sent: 'شكراً! توصلنا بالرأي ديالك، وغادي يبان هنا من بعد المراجعة.',
-        bad: 'كتب الاسم (حرفين على الأقل)، اختار التقييم، وكتب رأي فيه 10 حروف على الأقل.', fail: 'ما قدرناش نصيفطو الرأي. عاود من بعد.',
-        offline: 'الفورمولير كيخدم غير فالسيت المنشور على الإنترنت.' },
+  ar: { count: (n) => n === 1 ? 'رأي واحد منشور' : n + ' آراء منشورة', none: 'لا توجد آراء منشورة بعد',
+        roles: { client: 'زبون', artisan: 'حرفي', visitor: 'زائر' }, sent: 'شكراً! وصلنا رأيك، وسيظهر هنا بعد المراجعة.',
+        bad: 'اكتب اسمك (حرفان على الأقل)، واختر التقييم، واكتب رأياً من 10 أحرف على الأقل.', fail: 'تعذّر إرسال رأيك. حاول مرة أخرى لاحقاً.',
+        offline: 'يعمل هذا النموذج فقط على الموقع المنشور على الإنترنت.' },
   fr: { count: (n) => n === 1 ? '1 avis publié' : n + ' avis publiés', none: 'Aucun avis publié pour le moment',
         roles: { client: 'Client', artisan: 'Artisan', visitor: 'Visiteur' }, sent: 'Merci ! Votre avis a bien été reçu. Il apparaîtra ici après relecture.',
         bad: 'Indiquez votre prénom (2 lettres minimum), une note, et un avis d’au moins 10 caractères.', fail: 'Envoi impossible. Réessayez plus tard.',
@@ -377,11 +377,11 @@ avis = page('avis.html', 'Hand – avis des utilisateurs',
 contact_body = f"""<header class="phero">
   <div class="wrap">
     <div>
-      {t('تواصل معانا', 'Contactez-nous', 'h1')}
-      {t('سؤال، اقتراح، ولا بغيتي تولي شريك؟ كتب لينا، وفريق Hand كيجاوبك فأقرب وقت.', 'Une question, une idée, un partenariat ? Écrivez-nous, l’équipe Hand vous répond rapidement.', 'p')}
+      {t('تواصل معنا', 'Contactez-nous', 'h1')}
+      {t('سؤال، أو اقتراح، أو رغبة في الشراكة؟ اكتب لنا، وسيرد عليك فريق Hand في أقرب وقت.', 'Une question, une idée, un partenariat ? Écrivez-nous, l’équipe Hand vous répond rapidement.', 'p')}
     </div>
     <div>
-      <p style="margin:0 0 8px">{t('ولا مباشرة بالإيميل:', 'Ou directement par e-mail :')}</p>
+      <p style="margin:0 0 8px">{t('أو مباشرة عبر البريد الإلكتروني:', 'Ou directement par e-mail :')}</p>
       <p style="margin:0"><a style="color:#fff;font-weight:800" href="mailto:hand.app.contact@gmail.com">hand.app.contact@gmail.com</a></p>
     </div>
   </div>
@@ -391,18 +391,18 @@ contact_body = f"""<header class="phero">
   <div class="wrap pband" style="align-items:start">
     <form class="form" id="f" novalidate style="grid-template-columns:1fr">
       <label>{t('الاسم', 'Prénom et nom')}<input id="fName" maxlength="40" autocomplete="name" required></label>
-      <label>{t('الهاتف ولا الإيميل (باش نجاوبوك)', 'Téléphone ou e-mail (pour vous répondre)')}<input id="fContact" maxlength="80" autocomplete="tel" required></label>
+      <label>{t('الهاتف أو البريد الإلكتروني (للرد عليك)', 'Téléphone ou e-mail (pour vous répondre)')}<input id="fContact" maxlength="80" autocomplete="tel" required></label>
       <label>{t('الموضوع', 'Sujet')}<select id="fTopic">
         <option value="question">Question · سؤال</option><option value="artisan">Je suis artisan · أنا حرفي</option>
-        <option value="partner">Partenariat · شراكة</option><option value="other">Autre · حاجة أخرى</option></select></label>
+        <option value="partner">Partenariat · شراكة</option><option value="other">Autre · موضوع آخر</option></select></label>
       <label>{t('الرسالة', 'Message')}<textarea id="fMsg" maxlength="1000" required></textarea></label>
       <label class="hp" aria-hidden="true">Site web<input id="fWeb" tabindex="-1" autocomplete="off"></label>
-      <button class="btn b-bl" type="submit" id="fSend">{t('صيفط الرسالة', 'Envoyer le message')}</button>
+      <button class="btn b-bl" type="submit" id="fSend">{t('أرسل الرسالة', 'Envoyer le message')}</button>
       <p class="msg" id="fMsgOut" role="status"></p>
     </form>
     <div>
       <img src="img/ai/electricien.webp" alt="" loading="lazy">
-      {t('المعلومات ديالك كيشوفها غير فريق Hand، وكنستعملوها غير باش نجاوبوك.', 'Vos coordonnées sont lues uniquement par l’équipe Hand, pour vous répondre.', 'p', ' class="ill" style="margin-top:14px"')}
+      {t('لا يطّلع على معلوماتك إلا فريق Hand، ولا نستعملها إلا للرد عليك.', 'Vos coordonnées sont lues uniquement par l’équipe Hand, pour vous répondre.', 'p', ' class="ill" style="margin-top:14px"')}
     </div>
   </div>
 </section>
@@ -413,8 +413,8 @@ contact_js = """
 const $ = (id) => document.getElementById(id);
 const lang = () => document.documentElement.lang;
 const T = {
-  ar: { sent: 'شكراً! توصلنا بالرسالة ديالك وغادي نجاوبوك فأقرب وقت.', bad: 'كتب الاسم، رقم الهاتف ولا الإيميل، ورسالة فيها 10 حروف على الأقل.',
-        fail: 'ما قدرناش نصيفطو الرسالة. عاود من بعد، ولا كتب لينا بالإيميل.', offline: 'الفورمولير كيخدم غير فالسيت المنشور على الإنترنت.' },
+  ar: { sent: 'شكراً! وصلتنا رسالتك وسنرد عليك في أقرب وقت.', bad: 'اكتب اسمك، ورقم الهاتف أو البريد الإلكتروني، ورسالة من 10 أحرف على الأقل.',
+        fail: 'تعذّر إرسال الرسالة. حاول لاحقاً، أو راسلنا عبر البريد الإلكتروني.', offline: 'يعمل هذا النموذج فقط على الموقع المنشور على الإنترنت.' },
   fr: { sent: 'Merci ! Votre message a bien été reçu, nous vous répondrons rapidement.', bad: 'Indiquez votre nom, un téléphone ou un e-mail, et un message d’au moins 10 caractères.',
         fail: 'Envoi impossible. Réessayez plus tard ou écrivez-nous par e-mail.', offline: 'Le formulaire fonctionne uniquement sur le site en ligne.' },
 };
@@ -455,8 +455,8 @@ nf_body = f"""<header class="phero" style="min-height:60vh;display:flex;align-it
   <div class="wrap" style="grid-template-columns:1fr;text-align:center">
     <div>
       <div class="big">404</div>
-      {t('هاد الصفحة ما كايناش', 'Cette page n’existe pas', 'h1')}
-      {t('يمكن تبدل الرابط. رجع للصفحة الرئيسية.', 'Le lien a peut-être changé. Revenez à l’accueil.', 'p')}
+      {t('هذه الصفحة غير موجودة', 'Cette page n’existe pas', 'h1')}
+      {t('ربما تغيّر الرابط. عد إلى الصفحة الرئيسية.', 'Le lien a peut-être changé. Revenez à l’accueil.', 'p')}
       <p style="margin-top:24px"><a class="btn b-or" href="/">{t('الصفحة الرئيسية', 'Accueil')}</a></p>
     </div>
   </div>

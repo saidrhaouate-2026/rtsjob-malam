@@ -14,3 +14,47 @@
   set(start);
   document.getElementById('lang').addEventListener('click', () => set(root.lang === 'ar' ? 'fr' : 'ar'));
 }
+
+// Animations : apparition au défilement, téléphones qui bougent en 3D sous la souris.
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const root = document.documentElement;
+  root.classList.add('anim');
+  const SEL = 'main h2, section h2, .lead, .step, .req, .rev, .shots figure, .pgal figure, .pband > *, .reg > div, .trust > div, .faq details, .trades, .dl img, .form, .note';
+  const io = new IntersectionObserver((list) => list.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll(SEL).forEach((el) => {
+    if (el.closest('.vhero, nav, footer')) return;
+    const i = [...el.parentElement.children].indexOf(el);
+    el.style.setProperty('--d', `${(i % 4) * 90}ms`);
+    el.classList.add('rv');
+    io.observe(el);
+  });
+
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('.ph, .step .shot, .pgal figure, .pband img').forEach((el) => {
+      el.classList.add('tilt');
+      const big = el.matches('.ph, .step .shot');
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        el.classList.add('on');
+        el.style.setProperty('--ry', `${(x - 0.5) * (big ? 22 : 10)}deg`);
+        el.style.setProperty('--rx', `${(0.5 - y) * (big ? 18 : 8)}deg`);
+        el.style.setProperty('--sc', big ? 1.04 : 1.02);
+        el.style.setProperty('--gx', `${x * 100}%`);
+        el.style.setProperty('--gy', `${y * 100}%`);
+      });
+      el.addEventListener('pointerleave', () => {
+        el.classList.remove('on');
+        ['--rx', '--ry', '--sc'].forEach((p) => el.style.removeProperty(p));
+      });
+    });
+    // En-tête : les cartes suivent légèrement la souris
+    const hero = document.querySelector('.vhero'), live = document.querySelector('.live');
+    if (hero && live) hero.addEventListener('pointermove', (e) => {
+      const r = hero.getBoundingClientRect();
+      live.style.translate = `${((e.clientX - r.left) / r.width - 0.5) * -24}px ${((e.clientY - r.top) / r.height - 0.5) * -16}px`;
+    });
+  }
+}
