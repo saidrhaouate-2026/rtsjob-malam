@@ -10,6 +10,14 @@
 | post-2-artisans.png | 2e publication |
 | post-3-comment-ca-marche.png | 3e publication |
 | video-guide-fr.mp4 / video-guide-ar.mp4 | Reels Instagram et Facebook, vidéos TikTok |
+| instagram-story-a-la-une-*.png (4) | Couvertures des « Stories à la une » Instagram : Clients, Artisans, Tuto, Contact |
+| tiktok-couverture-video-1080x1920.png | Image de couverture d'une vidéo TikTok ou d'un Reel (« Modifier la couverture ») |
+
+Remarque : Instagram et TikTok n'ont pas de photo de couverture de profil, seulement la photo de
+profil ronde. Les « Stories à la une » et les couvertures de vidéos jouent ce rôle.
+
+**Stories à la une (Instagram)** : publiez une story, puis touchez **À la une** → nommez-la
+(Clients, Artisans, Tuto, Contact) → **Modifier la couverture** → choisissez l'image correspondante.
 
 **Avant de commencer :** utilisez l'e-mail public **hand.app.contact@gmail.com**, pas votre e-mail
 personnel. Pour la sécurité, activez la **double authentification** sur chaque compte.
