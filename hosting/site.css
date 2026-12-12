@@ -365,3 +365,6 @@ footer .brand{order:-2}
 .fnav a{color:var(--ink);font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 @media(min-width:861px){.fnav{width:auto;order:0;border:0;padding:0;margin:0 auto 0 12px}}
 .wl .msg:empty{display:none}
+.b-wa{background:#25D366;color:#0B2E17;margin-bottom:6px}
+.b-wa:hover{background:#1FBF5B}
+.fwa{font-weight:700}
