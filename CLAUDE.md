@@ -179,3 +179,8 @@ reste par distance GPS.)
 - Ne jamais écrire de clés secrètes dans le code ; utiliser les fichiers de config Firebase
   et les ajouter au `.gitignore` si nécessaire.
 - Après chaque étape : lancer l'application sur l'émulateur Android et dire comment tester.
+- Site web (handmaroc.com) : les pages de `hosting/` sont bilingues (classes `ar` / `fr`) et se
+  modifient à la main. Au `firebase deploy`, `tool/site/publier.mjs` fabrique `dist-site/` (dossier
+  réellement publié) : une page par langue (`/clients` arabe, `/fr-clients` français), titres et
+  descriptions SEO (tableau `META` du script, à compléter pour toute nouvelle page), hreflang,
+  schema.org, sitemap. Vérifier avec `node tool/site/publier.mjs` avant de déployer.

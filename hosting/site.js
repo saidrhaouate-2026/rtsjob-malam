@@ -1,18 +1,65 @@
-// Langue du site (arabe / français), gardée d'une page à l'autre.
+// Langue du site (arabe / français).
+// Site en ligne : une adresse par langue (/clients en arabe, /fr-clients en français, fabriquées par
+// tool/site/publier.mjs) ; le bouton de langue y est un lien. Pages bilingues de hosting/ (aperçu) :
+// le bouton change la langue dans la page. Le choix est gardé pour les visites suivantes.
 {
   const root = document.documentElement;
-  const set = (l) => {
-    root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr';
-    try { localStorage.setItem('hand-lang', l); } catch (e) {}
-    document.dispatchEvent(new CustomEvent('hand-lang', { detail: l }));
-  };
+  const sw = document.getElementById('lang');
   let saved = null;
   try { saved = localStorage.getItem('hand-lang'); } catch (e) {}
-  let start = saved || ((navigator.language || '').startsWith('fr') ? 'fr' : 'ar');
-  if (location.hash === '#fr') start = 'fr';
-  if (location.hash === '#ar') start = 'ar';
-  set(start);
-  document.getElementById('lang').addEventListener('click', () => set(root.lang === 'ar' ? 'fr' : 'ar'));
+  const save = (l) => { try { localStorage.setItem('hand-lang', l); } catch (e) {} };
+  const hash = location.hash === '#fr' ? 'fr' : location.hash === '#ar' ? 'ar' : null;
+  const browser = (navigator.language || '').startsWith('fr') ? 'fr' : null;
+  if (root.dataset.page) {
+    if (hash) save(hash);
+    const want = hash || saved || browser;
+    if (want && want !== root.lang && sw) location.replace(sw.href);
+    if (sw) sw.addEventListener('click', () => save(sw.getAttribute('hreflang')));
+  } else {
+    const set = (l) => {
+      root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr';
+      save(l);
+      document.dispatchEvent(new CustomEvent('hand-lang', { detail: l }));
+    };
+    set(hash || saved || browser || 'ar');
+    if (sw) sw.addEventListener('click', () => set(root.lang === 'ar' ? 'fr' : 'ar'));
+  }
+}
+
+// Menu du téléphone : bouton ☰ ajouté dans la barre du haut ; il ouvre / ferme le panneau .mnav.
+{
+  const root = document.documentElement;
+  const wrap = document.querySelector('nav .wrap'), panel = document.querySelector('.mnav');
+  if (wrap && panel) {
+    panel.id = 'mnav';
+    const cta = document.querySelector('nav .cta-s');
+    if (cta) panel.querySelector('.wrap').append(Object.assign(cta.cloneNode(true), { style: '' }));
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'burger';
+    b.setAttribute('aria-controls', 'mnav'); b.setAttribute('aria-expanded', 'false');
+    b.innerHTML = '<i aria-hidden="true"></i>';
+    const label = () => b.setAttribute('aria-label', root.lang === 'ar' ? 'القائمة' : 'Menu');
+    label(); document.addEventListener('hand-lang', label);
+    wrap.append(b);
+    const toggle = (open) => { root.classList.toggle('menu-open', open); b.setAttribute('aria-expanded', String(open)); };
+    b.addEventListener('click', (e) => { e.stopPropagation(); toggle(!root.classList.contains('menu-open')); });
+    panel.addEventListener('click', (e) => { if (e.target.closest('a')) toggle(false); });
+    document.addEventListener('click', (e) => { if (!panel.contains(e.target)) toggle(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { toggle(false); b.focus(); } });
+    matchMedia('(min-width: 761px)').addEventListener('change', () => toggle(false));
+  }
+}
+
+// Lien « #t=120 » (chapitres du guide affichés par Google) : ouvrir le guide vidéo à ce moment.
+{
+  const m = location.hash.match(/^#t=(\d+)$/);
+  const v = m && [...document.querySelectorAll('#guide video')].find((x) => x.offsetParent !== null);
+  if (v) {
+    v.preload = 'metadata';
+    v.addEventListener('loadedmetadata', () => { v.currentTime = +m[1]; }, { once: true });
+    v.load();
+    document.getElementById('guide').scrollIntoView();
+  }
 }
 
 // Animations : apparition au défilement, téléphones qui bougent en 3D sous la souris.

@@ -71,3 +71,6 @@ android/secrets.properties
 # Cache de compilation Kotlin
 android/.kotlin/
 *.apk
+
+# Site publié (fabriqué par tool/site/publier.mjs au déploiement)
+/dist-site/
