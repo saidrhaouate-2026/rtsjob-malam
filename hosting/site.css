@@ -263,3 +263,21 @@ html[dir=rtl] .veil::after{background:linear-gradient(270deg,#07142fb3 0%,#07142
 .pillars b{display:block;font-size:19px;margin-bottom:4px}
 .pillars span{color:var(--muted)}
 @media(max-width:860px){.about-grid{grid-template-columns:1fr;gap:28px}.pillars{position:static}.about-text .big-lead{font-size:20px}}
+/* ---------- En-tête photo (pages Clients et Artisans) ---------- */
+.phhero{position:relative;overflow:hidden;color:#fff;min-height:min(80vh,720px);display:flex;align-items:flex-end;background:#0B1F4D}
+.phhero .bgimg{position:absolute;inset:0;background:var(--bg) 70% center/cover;animation:kb 22s ease-in-out infinite alternate}
+html[dir=rtl] .phhero .bgimg{transform:scaleX(-1)}
+@keyframes kb{from{scale:1}to{scale:1.08}}
+.phhero .wrap{position:relative;width:100%;padding-block:120px 64px}
+.phhero .copy{max-width:640px}
+.phhero h1{font-size:clamp(36px,5.2vw,66px);font-weight:800;text-wrap:balance}
+.phhero h1 em{font-style:normal;background:linear-gradient(90deg,#F2A33A,#FFD58A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.phhero p{font-size:20px;color:#E3EAFF;margin:18px 0 28px;max-width:34em}
+.phhero .cta{display:flex;flex-wrap:wrap;gap:12px}
+.phhero.dark{background:#0B1210}
+.phhero.dark .veil{background:linear-gradient(0deg,#0B1210f2 0%,#0B121099 40%,#0B121022 75%,#0B121066 100%)}
+.phhero.dark .veil::after{background:linear-gradient(90deg,#0B1210cc 0%,#0B121000 65%)}
+html[dir=rtl] .phhero.dark .veil::after{background:linear-gradient(270deg,#0B1210cc 0%,#0B121000 65%)}
+.phhero.dark p{color:#D5DDDA}
+@media(max-width:860px){.phhero{min-height:84vh}.phhero .wrap{padding-block:96px 40px}}
+@media(prefers-reduced-motion:reduce){.phhero .bgimg{animation:none}}

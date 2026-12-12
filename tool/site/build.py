@@ -112,17 +112,15 @@ reqs_html = '<div class="reqs">' + ''.join(f'''<article class="req">
   <div class="m"><span>{t(qa, qf)}</span><span>{t(wa, wf)}</span><span class="p">{t(pa, pf)}</span></div>
 </article>''' for ic, ta, tf, da, df, qa, qf, wa, wf, pa, pf in REQS) + '</div>'
 
-clients_body = f'''<header class="phero">
-  <div class="wrap">
-    <div>
-      {t('للزبائن: حرفي في منزلك، دون عناء البحث', 'Pour les clients : un artisan chez vous, sans chercher', 'h1')}
-      {t('تنشر طلبك في دقيقة، والحرفيون القريبون منك هم من يأتونك بعروضهم. أنت تقارن وتختار.', 'Vous publiez votre demande en une minute, et ce sont les artisans proches qui viennent à vous avec leurs offres. Vous comparez et vous choisissez.', 'p')}
-      <p style="margin-top:24px"><a class="btn b-or" href="{PLAY}">{PLAY_ICON}{t('حمّل من Google Play', 'Télécharger sur Google Play')}</a></p>
-    </div>
-    <div class="stage" style="height:clamp(360px,36vw,460px)" aria-hidden="true">
-      <div class="ph ph1"><img src="img/c_new.webp" alt=""></div><div class="ph ph2"><img src="img/c_offers.webp" alt=""></div>
-    </div>
-  </div>
+clients_body = f'''<header class="phhero" style="--bg:url(img/ai/hclient.webp)">
+  <div class="bgimg" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
+  <div class="wrap"><div class="copy">
+    <span class="badge"><i></i>{t('للزبائن', 'Pour les clients')}</span>
+    {t('حرفي في منزلك، <em>دون عناء البحث</em>', 'Un artisan chez vous, <em>sans chercher</em>', 'h1')}
+    {t('تنشر طلبك في دقيقة، والحرفيون القريبون منك هم من يأتونك بعروضهم. أنت تقارن وتختار.', 'Vous publiez votre demande en une minute, et ce sont les artisans proches qui viennent à vous avec leurs offres. Vous comparez et vous choisissez.', 'p')}
+    <div class="cta"><a class="btn b-or" href="{PLAY}">{PLAY_ICON}{t('حمّل من Google Play', 'Télécharger sur Google Play')}</a>
+    <a class="btn b-glass" href="#faq">{t('أسئلة شائعة', 'Questions fréquentes')}</a></div>
+  </div></div>
 </header>
 
 <section class="band">
@@ -159,7 +157,7 @@ clients_body = f'''<header class="phero">
 
 <section class="band">
   <div class="wrap">
-    {t('أسئلة شائعة لدى الزبائن', 'Questions fréquentes des clients', 'h2')}
+    {t('أسئلة شائعة لدى الزبائن', 'Questions fréquentes des clients', 'h2', ' id="faq"')}
     {faq([
       ('كيف أدفع للحرفي؟', 'Comment je paie l’artisan ?', 'نقداً، مباشرة للحرفي بعد الخدمة. لا يوجد أي دفع داخل التطبيق.', 'En espèces, directement à l’artisan après l’intervention. Aucun paiement dans l’application.'),
       ('هل يشمل السعر قطع الغيار؟', 'Le prix comprend-il les pièces ?', 'لا. السعر المتفق عليه هو مقابل اليد العاملة. أما القطع (صنبور، سلك، مقبس…) فتُدفع على حدة.', 'Non. Le prix convenu correspond à la main-d’œuvre. Les pièces (robinet, câble, prise…) sont payées à part.'),
@@ -184,20 +182,18 @@ clients = page('clients.html', 'Hand – pour les clients',
   clients_body)
 
 # ------------------------------------------------------------------ Artisans
-artisans_body = f'''<header class="phero dark">
-  <div class="wrap">
-    <div>
-      {t('هل أنت حرفي في طنجة؟ زبائن جدد بالقرب منك', 'Artisan à Tanger ? De nouveaux clients près de chez vous', 'h1')}
-      {t('Hand يربطك بالأشخاص الذين يحتاجون خدمتك في حيّك. ترى الطلب، وتقترح سعرك، والزبون يختار.', 'Hand vous met en relation avec les gens qui ont besoin de vous, dans votre quartier. Vous voyez la demande, vous proposez votre prix, le client choisit.', 'p', ' style="color:#C9D2CF"')}
-      <p style="margin-top:24px"><a class="btn b-or" href="{PLAY}">{PLAY_ICON}{t('سجّل كحرفي', "S'inscrire comme artisan")}</a></p>
-    </div>
-    <div class="stage" style="height:clamp(360px,36vw,460px)" aria-hidden="true">
-      <div class="ph ph1" style="background:#000"><img src="img/a_requests.webp" alt=""></div><div class="ph ph2" style="background:#000"><img src="img/a_offer.webp" alt=""></div>
-    </div>
-  </div>
+artisans_body = f'''<header class="phhero dark" style="--bg:url(img/ai/hartisan.webp)">
+  <div class="bgimg" aria-hidden="true"></div><div class="veil" aria-hidden="true"></div>
+  <div class="wrap"><div class="copy">
+    <span class="badge"><i></i>{t('للحرفيين', 'Pour les artisans')}</span>
+    {t('هل أنت حرفي في طنجة؟ <em>زبائن جدد بالقرب منك</em>', 'Artisan à Tanger&nbsp;? <em>De nouveaux clients près de chez vous</em>', 'h1')}
+    {t('Hand يربطك بالأشخاص الذين يحتاجون خدمتك في حيّك. ترى الطلب، وتقترح سعرك، والزبون يختار.', 'Hand vous met en relation avec les gens qui ont besoin de vous, dans votre quartier. Vous voyez la demande, vous proposez votre prix, le client choisit.', 'p')}
+    <div class="cta"><a class="btn b-or" href="{PLAY}">{PLAY_ICON}{t('سجّل كحرفي', "S'inscrire comme artisan")}</a>
+    <a class="btn b-glass" href="#faq">{t('أسئلة شائعة', 'Questions fréquentes')}</a></div>
+  </div></div>
 </header>
 
-<section class="band pro" style="padding-top:0">
+<section class="band pro">
   <div class="wrap" style="display:block">
     {t('ابدأ في 4 خطوات', 'Commencer en 4 étapes', 'h2')}
     <div class="reg">
@@ -231,7 +227,7 @@ artisans_body = f'''<header class="phero dark">
       </div>
       <img src="img/ai/menuisier.webp" alt="" loading="lazy">
     </div>
-    {t('أسئلة شائعة لدى الحرفيين', 'Questions fréquentes des artisans', 'h2', ' style="margin-top:48px"')}
+    {t('أسئلة شائعة لدى الحرفيين', 'Questions fréquentes des artisans', 'h2', ' style="margin-top:48px" id="faq"')}
     {faq([
       ('من يحدد السعر؟', 'Qui fixe le prix ?', 'يمكن للزبون أن يقترح سعراً. يمكنك قبوله، أو اقتراح سعرك بالأزرار −/+ أو بكتابته.', 'Le client peut proposer un prix. Vous pouvez l’accepter, ou proposer le vôtre avec les boutons −/+ ou en le tapant.'),
       ('كم عرضاً يمكنني إرساله؟', 'Combien d’offres puis-je envoyer ?', 'عرض واحد لكل طلب. يمكنك تعديله ما دام الزبون لم يردّ بعد.', 'Une offre par demande. Vous pouvez la modifier tant que le client n’a pas répondu.'),
