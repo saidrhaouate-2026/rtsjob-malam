@@ -296,3 +296,19 @@ html[dir=rtl] .ctr .bar s{margin-inline-start:0;background:linear-gradient(270de
 @keyframes bump{30%{color:#FFD58A;transform:translateY(-3px)}}
 .snote{margin:18px 0 0;color:#C7D5FF;font-size:14px}
 @media(max-width:860px){.counters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ---------- Guide vidéo ---------- */
+.guide{background:linear-gradient(180deg,var(--cream),#EAF0FD)}
+.guide .wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px;align-items:start}
+.gphone{position:sticky;top:96px;justify-self:center;width:min(100%,340px);background:#0B0F0E;border-radius:44px;padding:10px;box-shadow:0 40px 80px #0b1a4540}
+.gphone video{display:block;width:100%;aspect-ratio:9/16;border-radius:34px;background:#F6F4EF;object-fit:cover}
+.chap h3{font-size:18px;margin:26px 0 10px;color:var(--blue2)}
+.chap h3.art{color:#B86E0E}
+.cl{display:flex;flex-wrap:wrap;gap:8px}
+.cl button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font:600 15px Cairo,sans-serif;color:var(--ink);cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.cl button i{font-style:normal;font:700 12px "Space Grotesk",sans-serif;color:var(--muted);direction:ltr}
+.cl button:hover{border-color:var(--blue);transform:translateY(-2px)}
+.cl button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.cl button.on i{color:#DCE6FF}
+.cl.art button.on{background:var(--orange);border-color:var(--orange);color:var(--night)}
+.cl.art button.on i{color:#4a3510}
+@media(max-width:860px){.guide .wrap{grid-template-columns:1fr;gap:32px}.gphone{position:static;width:min(100%,300px)}}

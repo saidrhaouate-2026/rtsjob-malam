@@ -144,12 +144,68 @@ try {
 }
 </script>"""
 
+GUIDE = {
+ 'fr': ([(7.5,'Inscription'),(11.5,'Votre numéro'),(17.8,'Code SMS'),(23.8,'Votre profil'),(33.5,'De quoi avez-vous besoin ?'),
+         (41.8,'Décrivez le problème'),(45.2,'Photo et message vocal'),(50.2,'Adresse, moment et prix'),(57.5,'Demande envoyée'),
+         (63.2,'Comparez les offres'),(71.0,'Posez vos questions'),(77.0,'Acceptez une offre'),(84.2,'Suivez l’intervention'),(91.8,'Code de début et prix')],
+        [(104.5,'Inscription artisan'),(111.5,'Passez « Disponible »'),(115.5,'Une demande arrive'),(121.5,'Proposez votre prix'),
+         (128.2,'Offre acceptée'),(137.2,'En route'),(140.8,'Sur place'),(146.5,'Au travail'),(153.0,'Notez-vous')]),
+ 'ar': ([(9.2,'التسجيل'),(12.8,'رقم هاتفك'),(18.2,'رمز الرسالة'),(26.2,'ملفك الشخصي'),(33.5,'ماذا تحتاج؟'),(43.0,'صف المشكلة'),
+         (46.8,'صورة ورسالة صوتية'),(53.2,'العنوان والوقت والسعر'),(61.2,'تم إرسال الطلب'),(67.5,'قارن العروض'),(76.2,'اطرح أسئلتك'),
+         (83.5,'اقبل عرضاً'),(90.8,'تابع التدخل'),(98.2,'رمز البدء والسعر')],
+        [(110.2,'تسجيل الحرفي'),(117.5,'كن «متاحاً»'),(123.2,'وصل طلب'),(129.5,'اقترح سعرك'),(136.5,'تم قبول العرض'),
+         (144.2,'في الطريق'),(148.2,'في عين المكان'),(153.8,'إلى العمل'),(161.5,'التقييم')]),
+}
+def mmss(x): return f'{int(x)//60}:{int(x)%60:02d}'
+def chaps(l, items):
+    return ''.join(f'<button type="button" data-t="{t}"><i>{mmss(t)}</i>{n}</button>' for t, n in items)
+def guide_section():
+    vids = ''.join(f'<video class="{l}" data-l="{l}" controls playsinline preload="none" poster="img/guide-{l}.webp"><source src="video/guide-{l}.mp4" type="video/mp4"></video>' for l in ('fr', 'ar'))
+    lists = ''
+    for l in ('fr', 'ar'):
+        c, a = GUIDE[l]
+        hc, ha = ('Côté client', 'Côté artisan') if l == 'fr' else ('للزبون', 'للحرفي')
+        lists += f'<div class="chap {l}" data-l="{l}"><h3>{hc}</h3><div class="cl">{chaps(l, c)}</div><h3 class="art">{ha}</h3><div class="cl art">{chaps(l, a)}</div></div>'
+    return f"""<section class="band guide" id="guide">
+  <div class="wrap">
+    <div class="gphone">{vids}</div>
+    <div>
+      <p class="kicker">{t('دليل الاستعمال بالفيديو', 'Guide vidéo')}</p>
+      {t('كيف تستعمل Hand، خطوة بخطوة', 'Comment utiliser Hand, étape par étape', 'h2')}
+      {t('في 3 دقائق: من التسجيل إلى التقييم، للزبون ثم للحرفي. اضغط على أي مرحلة للانتقال إليها مباشرة.', 'En 3 minutes : de l’inscription à la note, côté client puis côté artisan. Touchez une étape pour y aller directement.', 'p', ' class="lead"')}
+      {lists}
+    </div>
+  </div>
+</section>
+"""
+GUIDE_JS = """
+<script>
+// Guide vidéo : chapitres cliquables, étape en cours surlignée, une seule vidéo selon la langue.
+document.querySelectorAll('#guide .chap').forEach((box) => {
+  const v = document.querySelector(`#guide video[data-l="${box.dataset.l}"]`);
+  const btns = [...box.querySelectorAll('button')];
+  btns.forEach((b) => b.addEventListener('click', () => {
+    const go = () => { v.currentTime = +b.dataset.t; v.play().catch(() => {}); };
+    if (v.readyState >= 1) go(); else { v.addEventListener('loadedmetadata', go, { once: true }); v.preload = 'metadata'; v.load(); }
+    if (innerWidth < 860) v.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }));
+  v.addEventListener('timeupdate', () => {
+    let cur = null;
+    for (const b of btns) if (v.currentTime + 0.3 >= +b.dataset.t) cur = b;
+    btns.forEach((b) => b.classList.toggle('on', b === cur));
+  });
+});
+document.addEventListener('hand-lang', () => document.querySelectorAll('#guide video').forEach((v) => v.pause()));
+</script>"""
+
 # ------------------------------------------------------------------ Accueil
 index_body = (HERE / '_index_body.html').read_text()
+_m = '<section class="band" style="background:#fff;border-block:1px solid var(--line)">'
+index_body = index_body.replace(_m, guide_section() + '\n' + _m, 1)
 index = page('index.html', 'Hand – artisans à Tanger | Hand App',
   "Hand est une application gratuite qui met en relation les clients et les artisans au Maroc : plombier, électricien, peintre… Publiez votre demande, recevez des offres, choisissez.",
   "Page d'accueil du site de l'application mobile Hand, qui met en relation clients et artisans à Tanger. Page bleue et blanche en arabe et en français avec captures de l'application dans des téléphones, étapes, métiers, section artisans et téléchargement. Landing page d'application.",
-  index_body, extra_js=STATS_JS)
+  index_body, extra_js=STATS_JS + GUIDE_JS)
 
 # ------------------------------------------------------------------ Clients
 REQS = [
