@@ -42,7 +42,7 @@ Play Console → **Créer une application**
 ## 3. Contenu de l'application (Règles → Contenu de l'application)
 | Rubrique | Réponse |
 |---|---|
-| Règles de confidentialité | https://malam-a1f50.web.app/confidentialite |
+| Règles de confidentialité | https://handmaroc.com/confidentialite |
 | Accès à l'application | « Tout ou partie des fonctionnalités sont limitées » → donner un compte de test : numéro **0600000001**, code **123456** |
 | Annonces | Non, pas de publicité |
 | Classification du contenu | Questionnaire : catégorie « Utilitaire / Autre », répondre Non partout sauf « les utilisateurs peuvent interagir » → Oui |
@@ -51,7 +51,7 @@ Play Console → **Créer une application**
 | Applications gouvernementales | Non |
 | Fonctionnalités financières | Aucune |
 | Santé | Non |
-| Suppression de compte | Oui. URL : https://malam-a1f50.web.app/suppression-compte |
+| Suppression de compte | Oui. URL : https://handmaroc.com/suppression-compte |
 
 ### Sécurité des données (Data safety)
 - Collecte des données : **Oui**. Chiffrées en transit : **Oui**. Suppression possible : **Oui**.
