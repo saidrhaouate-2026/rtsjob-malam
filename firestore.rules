@@ -728,6 +728,34 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // ---------- siteReviews/{id} : avis laissés sur le site web ----------
+    // N'importe quel visiteur peut envoyer un avis (sans compte). Il reste caché
+    // (« pending ») jusqu'à ce que l'admin le publie (« approved ») ou le refuse.
+    // Seuls les avis publiés sont lisibles par tout le monde.
+    match /siteReviews/{reviewId} {
+      allow create: if request.resource.data.keys().hasOnly(
+             ['name', 'city', 'role', 'stars', 'message', 'lang', 'status', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.city is string
+        && request.resource.data.city.size() <= 40
+        && request.resource.data.role in ['client', 'artisan', 'visitor']
+        && request.resource.data.stars is int
+        && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 10
+        && request.resource.data.message.size() <= 500
+        && request.resource.data.lang in ['ar', 'fr']
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      allow read: if resource.data.status == 'approved' || isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['approved', 'rejected'];
+      allow delete: if isAdmin();
+    }
+
     // Tout le reste est fermé pour l'instant.
     match /{document=**} {
       allow read, write: if false;

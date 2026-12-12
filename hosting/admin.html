@@ -107,6 +107,7 @@
       <button data-tab="pending" class="on">Artisans à valider <span id="cPending"></span></button>
       <button data-tab="reports">Signalements <span id="cReports"></span></button>
       <button data-tab="feedback">Problèmes signalés <span id="cFeedback"></span></button>
+      <button data-tab="siteReviews">Avis du site <span id="cSiteReviews"></span></button>
       <button data-tab="requests">Demandes (7 jours)</button>
       <button data-tab="approved">Artisans validés</button>
       <button data-tab="clients">Clients inscrits <span id="cClients"></span></button>
@@ -115,6 +116,10 @@
     <div id="tab-pending" class="tab"><h2>Artisans en attente de validation</h2><div id="pending" class="list"></div></div>
     <div id="tab-reports" class="tab hidden"><h2>Signalements à traiter</h2><div id="reports" class="list"></div></div>
     <div id="tab-feedback" class="tab hidden"><h2>Problèmes et idées envoyés depuis l'application</h2><div id="feedback" class="list"></div></div>
+    <div id="tab-siteReviews" class="tab hidden"><h2>Avis laissés sur le site (à publier ou refuser)</h2>
+      <p class="muted">Un avis publié s'affiche sur la page « Avis » du site. Vérifiez qu'il est réel et correct avant de le publier.</p>
+      <div id="siteReviews" class="list"></div>
+      <h2>Avis publiés</h2><div id="siteReviewsOn" class="list"></div></div>
     <div id="tab-requests" class="tab hidden"><h2>Demandes des 7 derniers jours</h2><div class="card scroll"><table>
       <thead><tr><th>Date</th><th>Métier</th><th>Description</th><th>Adresse</th><th>Prix</th><th>Statut</th><th></th></tr></thead>
       <tbody id="requests"></tbody></table></div></div>
@@ -243,6 +248,7 @@ async function loadStats() {
     ['Artisans à valider', query(arts, where('status', '==', 'pending')), true],
     ['Signalements ouverts', query(collection(db, 'reports'), where('status', '==', 'open')), true],
     ['Problèmes ouverts', query(collection(db, 'feedback'), where('status', '==', 'open')), true],
+    ['Avis du site à valider', query(collection(db, 'siteReviews'), where('status', '==', 'pending')), true],
   ];
   $('stats').innerHTML = items.map(([l]) => `<div class="card stat"><div class="n">…</div><div class="l">${esc(l)}</div></div>`).join('');
   const values = await Promise.all(items.map(([, q]) => c(q)));
@@ -323,6 +329,44 @@ function watchOpen(col, target, counter, render, extra) {
   }, (e) => { $(target).innerHTML = `<p class="err">${esc(e.code)}</p>`; }));
 }
 
+// ---------- Avis du site web (siteReviews) ----------
+const ROLES = { client:'Client', artisan:'Artisan', visitor:'Visiteur' };
+function siteReviewCard(d, buttons) {
+  const r = d.data();
+  const el = document.createElement('div');
+  el.className = 'card row';
+  el.innerHTML = `<div class="main"><strong>${esc(r.name)}</strong> ${r.city ? '· ' + esc(r.city) : ''} · ${esc(ROLES[r.role] ?? r.role)}
+      <span class="pill o">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</span>
+      <div class="muted">${esc(when(r.createdAt))} · langue : ${esc(r.lang)}</div>
+      <div ${r.lang === 'ar' ? 'dir="rtl"' : ''}>${esc(r.message)}</div></div><div class="actions"></div>`;
+  for (const [label, cls, fn] of buttons) {
+    const b = document.createElement('button');
+    b.textContent = label; b.className = cls;
+    b.onclick = () => act(b, fn);
+    el.querySelector('.actions').append(b);
+  }
+  return el;
+}
+function watchSiteReviews() {
+  const col = collection(db, 'siteReviews');
+  unsubs.push(onSnapshot(query(col, where('status', '==', 'pending')), (snap) => {
+    const docs = snap.docs.sort((a, b) => (b.data().createdAt?.toMillis?.() ?? 0) - (a.data().createdAt?.toMillis?.() ?? 0));
+    $('siteReviews').replaceChildren(...docs.map((d) => siteReviewCard(d, [
+      ['Publier', 'ok', () => updateDoc(doc(db, 'siteReviews', d.id), { status: 'approved' })],
+      ['Refuser', '', () => updateDoc(doc(db, 'siteReviews', d.id), { status: 'rejected' })],
+    ])));
+    if (!docs.length) $('siteReviews').innerHTML = '<p class="muted">Aucun avis en attente.</p>';
+    $('cSiteReviews').textContent = snap.size ? `(${snap.size})` : '';
+  }, (e) => { $('siteReviews').innerHTML = `<p class="err">${esc(e.code)}</p>`; }));
+  unsubs.push(onSnapshot(query(col, where('status', '==', 'approved')), (snap) => {
+    const docs = snap.docs.sort((a, b) => (b.data().createdAt?.toMillis?.() ?? 0) - (a.data().createdAt?.toMillis?.() ?? 0));
+    $('siteReviewsOn').replaceChildren(...docs.map((d) => siteReviewCard(d, [
+      ['Retirer du site', '', () => updateDoc(doc(db, 'siteReviews', d.id), { status: 'rejected' })],
+    ])));
+    if (!docs.length) $('siteReviewsOn').innerHTML = '<p class="muted">Aucun avis publié.</p>';
+  }, (e) => { $('siteReviewsOn').innerHTML = `<p class="err">${esc(e.code)}</p>`; }));
+}
+
 // ---------- Clients inscrits ----------
 let clients = [];
 function renderClients() {
@@ -400,6 +444,7 @@ function watchLists() {
       <div class="muted">${esc(from.phone ?? '')} · ${esc(when(f.createdAt))} · version ${esc(f.appVersion)} · ${esc(f.platform)}</div>
       <div>${esc(f.message)}</div>${f.photo ? '<div class="muted">Capture jointe (visible dans l’application admin)</div>' : ''}`;
   });
+  watchSiteReviews();
   const since = Timestamp.fromMillis(Date.now() - 7 * 864e5);
   unsubs.push(onSnapshot(query(collection(db, 'requests'), where('createdAt', '>=', since), orderBy('createdAt', 'desc'), limit(300)), (snap) => {
     $('requests').innerHTML = snap.docs.map((d) => {

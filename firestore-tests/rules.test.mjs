@@ -832,3 +832,39 @@ test('admin : lit les offres et les discussions (lecture seule)', async () => {
   // Un autre utilisateur ne lit toujours rien.
   await assertFails(getDocs(collection(other(), 'requests/r1/offers')));
 });
+
+// ---------------- Avis laissés sur le site web ----------------
+const siteReview = (o = {}) => ({
+  name: 'Fatima', city: 'Tanger', role: 'client', stars: 5,
+  message: 'Le plombier est venu en 30 minutes, très bien.', lang: 'fr',
+  status: 'pending', createdAt: serverTimestamp(), ...o,
+});
+
+test('avis du site : envoyé par un visiteur, caché jusqu’à la validation de l’admin', async () => {
+  await seedAdmin();
+  const anon = () => env.unauthenticatedContext().firestore();
+  await assertSucceeds(setDoc(doc(anon(), 'siteReviews/a'), siteReview()));
+  await assertSucceeds(setDoc(doc(said(), 'siteReviews/b'), siteReview({ role: 'artisan', lang: 'ar', city: '' })));
+  await assertFails(setDoc(doc(anon(), 'siteReviews/c'), siteReview({ status: 'approved' })));
+  await assertFails(setDoc(doc(anon(), 'siteReviews/d'), siteReview({ stars: 6 })));
+  await assertFails(setDoc(doc(anon(), 'siteReviews/e'), siteReview({ stars: 4.5 })));
+  await assertFails(setDoc(doc(anon(), 'siteReviews/f'), siteReview({ message: 'court' })));
+  await assertFails(setDoc(doc(anon(), 'siteReviews/g'), siteReview({ message: 'x'.repeat(501) })));
+  await assertFails(setDoc(doc(anon(), 'siteReviews/h'), siteReview({ name: 'A' })));
+  await assertFails(setDoc(doc(anon(), 'siteReviews/i'), siteReview({ role: 'admin' })));
+  await assertFails(setDoc(doc(anon(), 'siteReviews/j'), siteReview({ extra: 1 })));
+  // en attente : invisible pour le public, visible pour l'admin
+  await assertFails(getDoc(doc(anon(), 'siteReviews/a')));
+  await assertFails(getDocs(collection(anon(), 'siteReviews')));
+  await assertSucceeds(getDoc(doc(admin(), 'siteReviews/a')));
+  // seul l'admin publie, et ne change que le statut
+  await assertFails(updateDoc(doc(anon(), 'siteReviews/a'), { status: 'approved' }));
+  await assertFails(updateDoc(doc(said(), 'siteReviews/b'), { status: 'approved' }));
+  await assertFails(updateDoc(doc(admin(), 'siteReviews/a'), { message: 'modifié' }));
+  await assertSucceeds(updateDoc(doc(admin(), 'siteReviews/a'), { status: 'approved' }));
+  // publié : lisible par tous, avec la requête de la page « Avis »
+  await assertSucceeds(getDoc(doc(anon(), 'siteReviews/a')));
+  await assertSucceeds(getDocs(query(collection(anon(), 'siteReviews'), where('status', '==', 'approved'))));
+  await assertFails(deleteDoc(doc(anon(), 'siteReviews/a')));
+  await assertSucceeds(deleteDoc(doc(admin(), 'siteReviews/b')));
+});
