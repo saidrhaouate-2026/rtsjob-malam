@@ -27,7 +27,7 @@
   <div class="wrap">
     <a class="brand" href="index.html"><img src="icone.png" alt=""><b>Hand</b></a>
     <div class="links"><a href="index.html"><span class="ar">الرئيسية</span><span class="fr">Accueil</span></a><a href="clients.html"><span class="ar">للزبائن</span><span class="fr">Clients</span></a><a href="artisans.html"><span class="ar">للحرفيين</span><span class="fr">Artisans</span></a><a href="avis.html" aria-current=page><span class="ar">الآراء</span><span class="fr">Avis</span></a><a href="contact.html"><span class="ar">اتصل بنا</span><span class="fr">Contact</span></a></div>
-    <a class="btn b-or cta-s" style="min-height:44px;padding:6px 16px" href="https://play.google.com/store/apps/details?id=ma.rtsjob.malem"><span class="ar">حمّل التطبيق</span><span class="fr">Télécharger</span></a>
+    <a class="btn b-or cta-s" style="min-height:44px;padding:6px 16px" href="index.html#prevenir"><span class="ar">أخبرني بالإطلاق</span><span class="fr">Me prévenir</span></a>
     <button class="lang" id="lang" type="button" aria-label="Changer de langue / تبديل اللغة"><span class="ar">Français</span><span class="fr">العربية</span></button>
   </div>
 </nav>
@@ -74,14 +74,15 @@
 <section class="band dl">
   <div class="wrap">
     <img src="icone.png" alt="Hand">
-    <h2 class="ar">حمّل Hand الآن</h2><h2 class="fr">Téléchargez Hand</h2>
-    <p class="ar">مجاني على أندرويد. التسجيل برقم الهاتف أو بحساب Google.</p><p class="fr">Gratuit sur Android. Inscription avec votre numéro de téléphone ou votre compte Google.</p>
-    <a class="btn b-or" href="https://play.google.com/store/apps/details?id=ma.rtsjob.malem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 2.5v19c0 .4.4.6.7.4l16.5-9.5c.3-.2.3-.6 0-.8L4.7 2.1c-.3-.2-.7 0-.7.4z"/></svg> Google Play</a>
+    <h2 class="ar">Hand قريباً على Google Play</h2><h2 class="fr">Hand arrive bientôt sur Google Play</h2>
+    <p class="ar">التطبيق في مرحلة المراجعة لدى Google. اترك رقمك أو بريدك، وسنخبرك يوم الإطلاق.</p><p class="fr">L'application est en cours de validation par Google. Laissez votre numéro ou votre e-mail, nous vous prévenons le jour du lancement.</p>
+    <a class="btn b-or" href="index.html#prevenir"><span class="ar">أخبرني بالإطلاق</span><span class="fr">Me prévenir</span></a>
   </div>
 </section>
 <footer>
   <div class="wrap">
     <a class="brand" href="index.html" style="color:var(--ink)"><img src="icone.png" alt="" style="background:var(--blue)"><b>Hand</b></a>
+    <div class="fnav"><a href="index.html"><span class="ar">الرئيسية</span><span class="fr">Accueil</span></a><a href="clients.html"><span class="ar">للزبائن</span><span class="fr">Clients</span></a><a href="artisans.html"><span class="ar">للحرفيين</span><span class="fr">Artisans</span></a><a href="avis.html"><span class="ar">الآراء</span><span class="fr">Avis</span></a><a href="contact.html"><span class="ar">اتصل بنا</span><span class="fr">Contact</span></a></div>
     <a href="confidentialite"><span class="ar">سياسة الخصوصية</span><span class="fr">Politique de confidentialité</span></a>
     <a href="conditions"><span class="ar">شروط الاستعمال</span><span class="fr">Conditions d'utilisation</span></a>
     <a href="suppression-compte"><span class="ar">حذف الحساب</span><span class="fr">Supprimer mon compte</span></a>
@@ -120,7 +121,7 @@ function render() {
     return el;
   }));
   $('empty').style.display = reviews.length ? 'none' : '';
-  $('avgStars').style.opacity = reviews.length ? 1 : .35;
+  $('avg').parentElement.style.display = reviews.length ? '' : 'none';
   if (reviews.length) {
     const avg = reviews.reduce((a, r) => a + r.stars, 0) / reviews.length;
     $('avg').textContent = avg.toFixed(1).replace('.', lang() === 'fr' ? ',' : '.');

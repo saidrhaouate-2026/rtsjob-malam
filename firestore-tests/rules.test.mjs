@@ -898,6 +898,24 @@ test('message du site : tout le monde envoie, seul l’admin lit', async () => {
   await assertSucceeds(deleteDoc(doc(admin(), 'siteMessages/a')));
 });
 
+// ---------------- « Prévenez-moi » du site ----------------
+test('liste « Prévenez-moi » : tout le monde s’inscrit, seul l’admin lit', async () => {
+  await seedAdmin();
+  const anon = () => env.unauthenticatedContext().firestore();
+  const entry = (o = {}) => ({ contact: '+212612345678', role: 'client', lang: 'fr', createdAt: serverTimestamp(), ...o });
+  await assertSucceeds(setDoc(doc(anon(), 'siteWaitlist/a'), entry()));
+  await assertSucceeds(setDoc(doc(anon(), 'siteWaitlist/b'), entry({ contact: 'ali@example.com', role: 'artisan', lang: 'ar' })));
+  await assertFails(setDoc(doc(anon(), 'siteWaitlist/c'), entry({ contact: '12' })));
+  await assertFails(setDoc(doc(anon(), 'siteWaitlist/d'), entry({ role: 'admin' })));
+  await assertFails(setDoc(doc(anon(), 'siteWaitlist/e'), entry({ extra: true })));
+  await assertFails(getDoc(doc(anon(), 'siteWaitlist/a')));
+  await assertFails(getDocs(collection(said(), 'siteWaitlist')));
+  await assertSucceeds(getDocs(collection(admin(), 'siteWaitlist')));
+  await assertFails(updateDoc(doc(admin(), 'siteWaitlist/a'), { role: 'artisan' }));
+  await assertFails(deleteDoc(doc(anon(), 'siteWaitlist/a')));
+  await assertSucceeds(deleteDoc(doc(admin(), 'siteWaitlist/a')));
+});
+
 // ---------------- Chiffres affichés sur le site ----------------
 test('chiffres du site : lus par tous, écrits par l’admin ; visites +1 seulement', async () => {
   await seedAdmin();

@@ -29,14 +29,14 @@
   <div class="wrap">
     <a class="brand" href="index.html"><img src="icone.png" alt=""><b>Hand</b></a>
     <div class="links"><a href="index.html" aria-current=page><span class="ar">الرئيسية</span><span class="fr">Accueil</span></a><a href="clients.html"><span class="ar">للزبائن</span><span class="fr">Clients</span></a><a href="artisans.html"><span class="ar">للحرفيين</span><span class="fr">Artisans</span></a><a href="avis.html"><span class="ar">الآراء</span><span class="fr">Avis</span></a><a href="contact.html"><span class="ar">اتصل بنا</span><span class="fr">Contact</span></a></div>
-    <a class="btn b-or cta-s" style="min-height:44px;padding:6px 16px" href="https://play.google.com/store/apps/details?id=ma.rtsjob.malem"><span class="ar">حمّل التطبيق</span><span class="fr">Télécharger</span></a>
+    <a class="btn b-or cta-s" style="min-height:44px;padding:6px 16px" href="#prevenir"><span class="ar">أخبرني بالإطلاق</span><span class="fr">Me prévenir</span></a>
     <button class="lang" id="lang" type="button" aria-label="Changer de langue / تبديل اللغة"><span class="ar">Français</span><span class="fr">العربية</span></button>
   </div>
 </nav>
 <div class="mnav"><div class="wrap"><a href="index.html" aria-current=page><span class="ar">الرئيسية</span><span class="fr">Accueil</span></a><a href="clients.html"><span class="ar">للزبائن</span><span class="fr">Clients</span></a><a href="artisans.html"><span class="ar">للحرفيين</span><span class="fr">Artisans</span></a><a href="avis.html"><span class="ar">الآراء</span><span class="fr">Avis</span></a><a href="contact.html"><span class="ar">اتصل بنا</span><span class="fr">Contact</span></a></div></div>
 
 <header class="vhero" id="top">
-  <video class="vbg" autoplay muted loop playsinline preload="metadata" poster="img/ai/hero.webp" aria-hidden="true">
+  <video class="vbg" id="heroVid" muted loop playsinline preload="none" poster="img/ai/hero.webp" aria-hidden="true">
     <source src="video/hero.mp4" type="video/mp4">
   </video>
   <div class="veil" aria-hidden="true"></div>
@@ -48,11 +48,11 @@
       <p class="ar">انشر طلبك على Hand، فيرسل إليك الحرفيون القريبون منك عروضهم بالسعر ووقت الوصول، وأنت تختار. التطبيق مجاني، والدفع نقداً للحرفي.</p>
       <p class="fr">Publiez votre demande sur Hand : les artisans proches vous envoient leur prix et leur délai d'arrivée, et vous choisissez. Application gratuite, paiement en espèces à l'artisan.</p>
       <div class="cta">
-        <a class="btn b-or" href="https://play.google.com/store/apps/details?id=ma.rtsjob.malem">
+        <a class="btn b-or" href="#prevenir">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 2.5v19c0 .4.4.6.7.4l16.5-9.5c.3-.2.3-.6 0-.8L4.7 2.1c-.3-.2-.7 0-.7.4z"/></svg>
-          <span class="ar">حمّل من Google Play</span><span class="fr">Télécharger sur Google Play</span></a>
-        <a class="btn b-glass" href="artisans.html"><span class="ar">أنا حرفي</span><span class="fr">Je suis artisan</span></a>
-        <a class="btn b-glass" href="#guide"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M10 8.5v7l6-3.5z"/></svg><span class="ar">شاهد الدليل</span><span class="fr">Voir le guide vidéo</span></a>
+          <span class="ar">قريباً على Google Play</span><span class="fr">Bientôt sur Google Play</span></a>
+        <a class="btn b-glass b-art" href="artisans.html"><span class="ar">أنا حرفي</span><span class="fr">Je suis artisan</span></a>
+        <a class="btn b-glass b-guide" href="#guide"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M10 8.5v7l6-3.5z"/></svg><span class="ar">شاهد الدليل</span><span class="fr">Voir le guide vidéo</span></a>
       </div>
       <div class="chips">
         <span class="ar">طنجة</span><span class="fr">Tanger</span>
@@ -79,19 +79,23 @@
     <div class="about-grid">
       <div class="about-text fr">
         <p class="big-lead">Une fuite d’eau un dimanche, une prise qui ne marche plus, une chambre à repeindre avant l’arrivée de la famille… Au Maroc, trouver le bon artisan passe encore trop souvent par le bouche-à-oreille, un numéro griffonné sur un papier, ou des heures d’attente pour quelqu’un qui ne viendra peut-être pas.</p>
-        <p>Et quand l’artisan arrive enfin, le prix reste souvent une surprise. Le client ne sait pas s’il paie trop cher ; l’artisan, lui, ne sait pas où trouver de nouveaux clients en dehors de son quartier. Tout le monde y perd : du temps, de l’argent et de la confiance.</p>
         <p><strong>Hand est né pour changer cela.</strong> Notre objectif est simple : mettre en relation, en quelques minutes, les personnes qui ont besoin d’un service à domicile avec les artisans qualifiés qui se trouvent près d’elles, de façon claire, rapide et équitable.</p>
+        <details class="more"><summary>Lire notre histoire</summary>
+        <p>Et quand l’artisan arrive enfin, le prix reste souvent une surprise. Le client ne sait pas s’il paie trop cher ; l’artisan, lui, ne sait pas où trouver de nouveaux clients en dehors de son quartier. Tout le monde y perd : du temps, de l’argent et de la confiance.</p>
         <p>Le principe est inspiré de ce qui a transformé le transport en ville : <strong>c’est le client qui propose son prix, et ce sont les artisans proches qui lui font leurs offres</strong>, avec leur tarif, leur délai d’arrivée, leur note et le nombre d’interventions déjà réalisées. Le client compare et choisit en toute liberté. Personne n’impose son prix à l’autre : il se décide ensemble, avant le début du travail.</p>
         <p>Pour les artisans — plombiers, électriciens, peintres, menuisiers et bien d’autres — Hand est un outil de travail gratuit : des demandes près de chez eux, dans leurs métiers, directement sur leur téléphone. Ils fixent leurs prix, choisissent quand ils sont disponibles, et sont payés en espèces, directement par le client, sans intermédiaire. Leur sérieux est récompensé par les notes et les photos de leurs réalisations, qui les aident à gagner de nouveaux clients.</p>
         <p>Nous commençons à <strong>Tanger</strong>, avec une ambition claire : rendre le savoir-faire des artisans marocains plus visible, plus respecté et plus accessible à tous.</p>
+        </details>
       </div>
       <div class="about-text ar">
         <p class="big-lead">تسرّب للماء يوم الأحد، أو مقبس كهربائي توقف عن العمل، أو غرفة تحتاج إلى طلاء قبل قدوم العائلة… في المغرب، ما يزال العثور على الحرفي المناسب يمرّ غالباً عبر التوصيات الشفهية، أو رقم مكتوب على ورقة، أو ساعات من الانتظار لشخص قد لا يأتي أصلاً.</p>
-        <p>وعندما يصل الحرفي أخيراً، يبقى السعر في الغالب مفاجأة. فالزبون لا يعرف إن كان يدفع أكثر من اللازم، والحرفي لا يعرف كيف يجد زبائن جدداً خارج حيّه. والنتيجة خسارة للجميع: في الوقت والمال والثقة.</p>
         <p><strong>وُلد Hand لتغيير ذلك.</strong> هدفنا بسيط: أن نربط، في دقائق معدودة، بين من يحتاج إلى خدمة في منزله وبين الحرفيين المؤهلين القريبين منه، بطريقة واضحة وسريعة ومنصفة.</p>
+        <details class="more"><summary>اقرأ قصتنا</summary>
+        <p>وعندما يصل الحرفي أخيراً، يبقى السعر في الغالب مفاجأة. فالزبون لا يعرف إن كان يدفع أكثر من اللازم، والحرفي لا يعرف كيف يجد زبائن جدداً خارج حيّه. والنتيجة خسارة للجميع: في الوقت والمال والثقة.</p>
         <p>والفكرة مستوحاة مما غيّر النقل داخل المدن: <strong>الزبون يقترح السعر، والحرفيون القريبون يقدّمون عروضهم</strong>، مع أسعارهم ووقت وصولهم وتقييمهم وعدد الخدمات التي أنجزوها. يقارن الزبون ويختار بكل حرية. لا أحد يفرض سعره على الآخر: يُتّفق عليه معاً قبل بدء العمل.</p>
         <p>أما بالنسبة للحرفيين — من سبّاكين وكهربائيين ودهّانين ونجّارين وغيرهم — فإن Hand أداة عمل مجانية: طلبات قريبة منهم، في حرفتهم، مباشرة على هواتفهم. يحدّدون أسعارهم، ويختارون أوقات توفّرهم، ويتقاضون أجرهم نقداً ومباشرة من الزبون، دون وسيط. وجدّيتهم تُكافأ بالتقييمات وصور أعمالهم، التي تساعدهم على كسب زبائن جدد.</p>
         <p>نبدأ من <strong>طنجة</strong>، بطموح واضح: أن نجعل مهارة الحرفيين المغاربة أكثر ظهوراً واحتراماً، وفي متناول الجميع.</p>
+        </details>
       </div>
       <aside class="pillars">
         <div><b class="fr">Transparence</b><b class="ar">الشفافية</b><span class="fr">Le prix, le délai et la note de chaque artisan sont visibles avant de choisir.</span><span class="ar">السعر ووقت الوصول وتقييم كل حرفي واضحة قبل الاختيار.</span></div>
@@ -105,16 +109,15 @@
 
 <section class="band stats" id="chiffres">
   <div class="wrap">
-    <p class="kicker"><span class="fr">Hand en chiffres</span><span class="ar">Hand بالأرقام</span></p>
-    <h2 class="fr">Une communauté qui grandit chaque jour</h2>
-    <h2 class="ar">مجتمع يكبر كل يوم</h2>
+    <p class="kicker"><span class="fr">Hand en bref</span><span class="ar">Hand باختصار</span></p>
+    <h2 class="fr">Simple, rapide, et sans commission</h2>
+    <h2 class="ar">بسيط وسريع، وبدون عمولة</h2>
     <div class="counters">
-      <div class="ctr" data-k="visits"><b class="num">0</b><span class="fr">Visiteurs du site</span><span class="ar">زوّار الموقع</span><i class="bar"><s></s></i></div>
-      <div class="ctr" data-k="users"><b class="num">0</b><span class="fr">Utilisateurs inscrits</span><span class="ar">مستخدمون مسجَّلون</span><i class="bar"><s></s></i></div>
-      <div class="ctr" data-k="clients"><b class="num">0</b><span class="fr">Clients</span><span class="ar">زبائن</span><i class="bar"><s></s></i></div>
-      <div class="ctr" data-k="artisans"><b class="num">0</b><span class="fr">Artisans vérifiés</span><span class="ar">حرفيون موثَّقون</span><i class="bar"><s></s></i></div>
+      <div class="ctr"><b class="num">16</b><span class="fr">métiers dans une seule application</span><span class="ar">حرفة في تطبيق واحد</span></div>
+      <div class="ctr"><b class="num">5 km</b><span class="fr">des artisans proches de chez vous</span><span class="ar">حرفيون قريبون منك</span></div>
+      <div class="ctr"><b class="num">30 min</b><span class="fr">pour recevoir et comparer les offres</span><span class="ar">لاستقبال العروض ومقارنتها</span></div>
+      <div class="ctr"><b class="num">0 DH</b><span class="fr">de commission : vous payez l'artisan directement</span><span class="ar">عمولة: تدفع للحرفي مباشرة</span></div>
     </div>
-    <p class="snote" id="statsNote"><span class="fr">Chiffres réels, mis à jour en continu.</span><span class="ar">أرقام حقيقية، تُحدَّث باستمرار.</span></p>
   </div>
 </section>
 
@@ -122,29 +125,29 @@
   <div class="wrap">
     <h2 class="ar">ثلاث خطوات، ويصلك الحرفي</h2>
     <h2 class="fr">Trois étapes, et l'artisan arrive</h2>
-    <p class="lead ar">مثل InDrive، لكن للحرفيين: أنت تقترح السعر، وهم يقدّمون لك عروضهم.</p>
-    <p class="lead fr">Comme InDrive, mais pour les artisans : vous proposez un prix, ils vous font leurs offres.</p>
+    <p class="lead ar">أنت تقترح السعر، والحرفيون القريبون يقدّمون لك عروضهم، وأنت تختار.</p>
+    <p class="lead fr">Vous proposez un prix, les artisans proches vous font leurs offres, vous choisissez.</p>
     <div class="steps">
       <article class="step">
         <div class="n">1</div>
         <h3 class="ar">انشر طلبك</h3><h3 class="fr">Publiez votre demande</h3>
         <p class="ar">اختر الحرفة، وصِف المشكلة، وأضف حتى 3 صور أو رسالة صوتية، ثم العنوان والسعر الذي تريده.</p>
         <p class="fr">Choisissez le métier, décrivez le problème, ajoutez jusqu'à 3 photos ou un message vocal, l'adresse et votre prix.</p>
-        <div class="shot"><img src="img/c_new.webp" alt="" loading="lazy"></div>
+        <div class="shot"><img class="ar" src="img/c_new.webp" alt="" loading="lazy"><img class="fr" src="img/fr/c_new.webp" alt="" loading="lazy"></div>
       </article>
       <article class="step">
         <div class="n">2</div>
         <h3 class="ar">استقبل العروض</h3><h3 class="fr">Recevez des offres</h3>
         <p class="ar">يردّ الحرفيون القريبون بالسعر ووقت الوصول. قارن التقييم وعدد التدخلات والمسافة.</p>
         <p class="fr">Les artisans proches répondent avec leur prix et leur délai. Comparez la note, les interventions et la distance.</p>
-        <div class="shot"><img src="img/c_offers.webp" alt="" loading="lazy"></div>
+        <div class="shot"><img class="ar" src="img/c_offers.webp" alt="" loading="lazy"><img class="fr" src="img/fr/c_offers.webp" alt="" loading="lazy"></div>
       </article>
       <article class="step">
         <div class="n">3</div>
         <h3 class="ar">اختر وتابع</h3><h3 class="fr">Choisissez et suivez</h3>
         <p class="ar">اقبل العرض الذي يناسبك، وتابع الحرفي حتى وصوله، وأعطه رمز البدء، ثم قيّمه.</p>
         <p class="fr">Acceptez l'offre qui vous convient, suivez l'artisan jusqu'à chez vous, donnez-lui le code de début, puis notez-le.</p>
-        <div class="shot"><img src="img/c_map.webp" alt="" loading="lazy"></div>
+        <div class="shot"><img class="ar" src="img/c_map.webp" alt="" loading="lazy"><img class="fr" src="img/fr/c_map.webp" alt="" loading="lazy"></div>
       </article>
     </div>
     <div class="trust">
@@ -163,7 +166,7 @@
       <p class="kicker"><span class="ar">دليل الاستعمال بالفيديو</span><span class="fr">Guide vidéo</span></p>
       <h2 class="ar">كيف تستعمل Hand، خطوة بخطوة</h2><h2 class="fr">Comment utiliser Hand, étape par étape</h2>
       <p class="ar" class="lead">في 3 دقائق: من التسجيل إلى التقييم، للزبون ثم للحرفي. اضغط على أي مرحلة للانتقال إليها مباشرة.</p><p class="fr" class="lead">En 3 minutes : de l’inscription à la note, côté client puis côté artisan. Touchez une étape pour y aller directement.</p>
-      <div class="chap fr" data-l="fr"><h3>Côté client</h3><div class="cl"><button type="button" data-t="7.5"><i>0:07</i>Inscription</button><button type="button" data-t="11.5"><i>0:11</i>Votre numéro</button><button type="button" data-t="17.8"><i>0:17</i>Code SMS</button><button type="button" data-t="23.8"><i>0:23</i>Votre profil</button><button type="button" data-t="33.5"><i>0:33</i>De quoi avez-vous besoin ?</button><button type="button" data-t="41.8"><i>0:41</i>Décrivez le problème</button><button type="button" data-t="45.2"><i>0:45</i>Photo et message vocal</button><button type="button" data-t="50.2"><i>0:50</i>Adresse, moment et prix</button><button type="button" data-t="57.5"><i>0:57</i>Demande envoyée</button><button type="button" data-t="63.2"><i>1:03</i>Comparez les offres</button><button type="button" data-t="71.0"><i>1:11</i>Posez vos questions</button><button type="button" data-t="77.0"><i>1:17</i>Acceptez une offre</button><button type="button" data-t="84.2"><i>1:24</i>Suivez l’intervention</button><button type="button" data-t="91.8"><i>1:31</i>Code de début et prix</button></div><h3 class="art">Côté artisan</h3><div class="cl art"><button type="button" data-t="104.5"><i>1:44</i>Inscription artisan</button><button type="button" data-t="111.5"><i>1:51</i>Passez « Disponible »</button><button type="button" data-t="115.5"><i>1:55</i>Une demande arrive</button><button type="button" data-t="121.5"><i>2:01</i>Proposez votre prix</button><button type="button" data-t="128.2"><i>2:08</i>Offre acceptée</button><button type="button" data-t="137.2"><i>2:17</i>En route</button><button type="button" data-t="140.8"><i>2:20</i>Sur place</button><button type="button" data-t="146.5"><i>2:26</i>Au travail</button><button type="button" data-t="153.0"><i>2:33</i>Notez-vous</button></div></div><div class="chap ar" data-l="ar"><h3>للزبون</h3><div class="cl"><button type="button" data-t="9.2"><i>0:09</i>التسجيل</button><button type="button" data-t="12.8"><i>0:12</i>رقم هاتفك</button><button type="button" data-t="18.2"><i>0:18</i>رمز الرسالة</button><button type="button" data-t="26.2"><i>0:26</i>ملفك الشخصي</button><button type="button" data-t="33.5"><i>0:33</i>ماذا تحتاج؟</button><button type="button" data-t="43.0"><i>0:43</i>صف المشكلة</button><button type="button" data-t="46.8"><i>0:46</i>صورة ورسالة صوتية</button><button type="button" data-t="53.2"><i>0:53</i>العنوان والوقت والسعر</button><button type="button" data-t="61.2"><i>1:01</i>تم إرسال الطلب</button><button type="button" data-t="67.5"><i>1:07</i>قارن العروض</button><button type="button" data-t="76.2"><i>1:16</i>اطرح أسئلتك</button><button type="button" data-t="83.5"><i>1:23</i>اقبل عرضاً</button><button type="button" data-t="90.8"><i>1:30</i>تابع التدخل</button><button type="button" data-t="98.2"><i>1:38</i>رمز البدء والسعر</button></div><h3 class="art">للحرفي</h3><div class="cl art"><button type="button" data-t="110.2"><i>1:50</i>تسجيل الحرفي</button><button type="button" data-t="117.5"><i>1:57</i>كن «متاحاً»</button><button type="button" data-t="123.2"><i>2:03</i>وصل طلب</button><button type="button" data-t="129.5"><i>2:09</i>اقترح سعرك</button><button type="button" data-t="136.5"><i>2:16</i>تم قبول العرض</button><button type="button" data-t="144.2"><i>2:24</i>في الطريق</button><button type="button" data-t="148.2"><i>2:28</i>في عين المكان</button><button type="button" data-t="153.8"><i>2:33</i>إلى العمل</button><button type="button" data-t="161.5"><i>2:41</i>التقييم</button></div></div>
+      <div class="chap fr" data-l="fr"><div class="ctabs" role="tablist"><button type="button" role="tab" class="on" aria-selected="true" data-p="c">Côté client</button><button type="button" role="tab" aria-selected="false" data-p="a">Côté artisan</button></div><h3>Côté client</h3><div class="cl"><button type="button" data-t="7.5"><i>0:07</i>Inscription</button><button type="button" data-t="11.5"><i>0:11</i>Votre numéro</button><button type="button" data-t="17.8"><i>0:17</i>Code SMS</button><button type="button" data-t="23.8"><i>0:23</i>Votre profil</button><button type="button" data-t="33.5"><i>0:33</i>De quoi avez-vous besoin ?</button><button type="button" data-t="41.8"><i>0:41</i>Décrivez le problème</button><button type="button" data-t="45.2"><i>0:45</i>Photo et message vocal</button><button type="button" data-t="50.2"><i>0:50</i>Adresse, moment et prix</button><button type="button" data-t="57.5"><i>0:57</i>Demande envoyée</button><button type="button" data-t="63.2"><i>1:03</i>Comparez les offres</button><button type="button" data-t="71.0"><i>1:11</i>Posez vos questions</button><button type="button" data-t="77.0"><i>1:17</i>Acceptez une offre</button><button type="button" data-t="84.2"><i>1:24</i>Suivez l’intervention</button><button type="button" data-t="91.8"><i>1:31</i>Code de début et prix</button></div><h3 class="art">Côté artisan</h3><div class="cl art"><button type="button" data-t="104.5"><i>1:44</i>Inscription artisan</button><button type="button" data-t="111.5"><i>1:51</i>Passez « Disponible »</button><button type="button" data-t="115.5"><i>1:55</i>Une demande arrive</button><button type="button" data-t="121.5"><i>2:01</i>Proposez votre prix</button><button type="button" data-t="128.2"><i>2:08</i>Offre acceptée</button><button type="button" data-t="137.2"><i>2:17</i>En route</button><button type="button" data-t="140.8"><i>2:20</i>Sur place</button><button type="button" data-t="146.5"><i>2:26</i>Au travail</button><button type="button" data-t="153.0"><i>2:33</i>Notez-vous</button></div></div><div class="chap ar" data-l="ar"><div class="ctabs" role="tablist"><button type="button" role="tab" class="on" aria-selected="true" data-p="c">للزبون</button><button type="button" role="tab" aria-selected="false" data-p="a">للحرفي</button></div><h3>للزبون</h3><div class="cl"><button type="button" data-t="9.2"><i>0:09</i>التسجيل</button><button type="button" data-t="12.8"><i>0:12</i>رقم هاتفك</button><button type="button" data-t="18.2"><i>0:18</i>رمز الرسالة</button><button type="button" data-t="26.2"><i>0:26</i>ملفك الشخصي</button><button type="button" data-t="33.5"><i>0:33</i>ماذا تحتاج؟</button><button type="button" data-t="43.0"><i>0:43</i>صف المشكلة</button><button type="button" data-t="46.8"><i>0:46</i>صورة ورسالة صوتية</button><button type="button" data-t="53.2"><i>0:53</i>العنوان والوقت والسعر</button><button type="button" data-t="61.2"><i>1:01</i>تم إرسال الطلب</button><button type="button" data-t="67.5"><i>1:07</i>قارن العروض</button><button type="button" data-t="76.2"><i>1:16</i>اطرح أسئلتك</button><button type="button" data-t="83.5"><i>1:23</i>اقبل عرضاً</button><button type="button" data-t="90.8"><i>1:30</i>تابع التدخل</button><button type="button" data-t="98.2"><i>1:38</i>رمز البدء والسعر</button></div><h3 class="art">للحرفي</h3><div class="cl art"><button type="button" data-t="110.2"><i>1:50</i>تسجيل الحرفي</button><button type="button" data-t="117.5"><i>1:57</i>كن «متاحاً»</button><button type="button" data-t="123.2"><i>2:03</i>وصل طلب</button><button type="button" data-t="129.5"><i>2:09</i>اقترح سعرك</button><button type="button" data-t="136.5"><i>2:16</i>تم قبول العرض</button><button type="button" data-t="144.2"><i>2:24</i>في الطريق</button><button type="button" data-t="148.2"><i>2:28</i>في عين المكان</button><button type="button" data-t="153.8"><i>2:33</i>إلى العمل</button><button type="button" data-t="161.5"><i>2:41</i>التقييم</button></div></div>
     </div>
   </div>
 </section>
@@ -206,30 +209,37 @@
         <li><i>✓</i><span class="ar">أنت من يقرر متى تكون متاحاً.</span><span class="fr">Vous décidez quand vous êtes disponible.</span></li>
         <li><i>✓</i><span class="ar">التقييمات الجيدة تجلب لك زبائن جدداً.</span><span class="fr">Vos bonnes notes vous amènent de nouveaux clients.</span></li>
       </ul>
-      <a class="btn b-or" href="https://play.google.com/store/apps/details?id=ma.rtsjob.malem"><span class="ar">سجّل كحرفي</span><span class="fr">S'inscrire comme artisan</span></a>
+      <a class="btn b-or" href="#prevenir-artisan"><span class="ar">سجّل اهتمامك كحرفي</span><span class="fr">Pré-inscription artisan</span></a>
     </div>
     <div class="stage" aria-hidden="true">
-      <div class="ph ph1"><img src="img/a_requests.webp" alt="" loading="lazy"></div>
-      <div class="ph ph2"><img src="img/a_offer.webp" alt="" loading="lazy"></div>
+      <div class="ph ph1"><img class="ar" src="img/a_requests.webp" alt="" loading="lazy"><img class="fr" src="img/fr/a_requests.webp" alt="" loading="lazy"></div>
+      <div class="ph ph2"><img class="ar" src="img/a_offer.webp" alt="" loading="lazy"><img class="fr" src="img/fr/a_offer.webp" alt="" loading="lazy"></div>
     </div>
   </div>
 </section>
 
 <section class="band dl" id="dl">
   <div class="wrap">
+    <span id="prevenir" class="anchor"></span><span id="prevenir-artisan" class="anchor"></span>
     <img src="icone.png" alt="Hand">
-    <h2 class="ar">حمّل Hand الآن</h2><h2 class="fr">Téléchargez Hand</h2>
-    <p class="ar">مجاني على أندرويد. التسجيل برقم الهاتف أو بحساب Google.</p>
-    <p class="fr">Gratuit sur Android. Inscription avec votre numéro de téléphone ou votre compte Google.</p>
-    <a class="btn b-or" href="https://play.google.com/store/apps/details?id=ma.rtsjob.malem">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 2.5v19c0 .4.4.6.7.4l16.5-9.5c.3-.2.3-.6 0-.8L4.7 2.1c-.3-.2-.7 0-.7.4z"/></svg>
-      Google Play</a>
+    <h2 class="ar">Hand قريباً على Google Play</h2><h2 class="fr">Hand arrive bientôt sur Google Play</h2>
+    <p class="ar">التطبيق في مرحلة المراجعة لدى Google. اترك رقم هاتفك أو بريدك الإلكتروني، وسنخبرك يوم الإطلاق.</p>
+    <p class="fr">L'application est en cours de validation par Google. Laissez votre numéro ou votre e-mail : nous vous prévenons le jour du lancement.</p>
+    <form class="wl" id="wl" novalidate>
+      <label class="wl-c"><span class="ar">الهاتف أو البريد الإلكتروني</span><span class="fr">Téléphone ou e-mail</span><input id="wlContact" maxlength="80" inputmode="email" autocomplete="email" dir="ltr" placeholder="06 12 34 56 78"></label>
+      <label class="wl-r"><span class="ar">أنا</span><span class="fr">Je suis</span><select id="wlRole"><option value="client">Client · زبون</option><option value="artisan">Artisan · حرفي</option></select></label>
+      <label class="hp" aria-hidden="true">Site web<input id="wlWeb" tabindex="-1" autocomplete="off"></label>
+      <button class="btn b-or" type="submit" id="wlSend"><span class="ar">أخبرني</span><span class="fr">Me prévenir</span></button>
+      <p class="msg" id="wlOut" role="status"></p>
+    </form>
+    <p class="wl-note"><span class="ar">نستعمل هذه المعلومة فقط لإخبارك بالإطلاق، ثم نحذفها.</span><span class="fr">Utilisé uniquement pour vous prévenir du lancement, puis supprimé.</span> <a href="confidentialite"><span class="ar">سياسة الخصوصية</span><span class="fr">Confidentialité</span></a></p>
+    <div class="qrbox"><svg class="qr" viewBox="0 0 31 31" role="img" aria-label="QR code handmaroc.com/telecharger" shape-rendering="crispEdges"><rect width="31" height="31" fill="#fff"/><path d="M1 1h1v1h-1zM2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM9 1h1v1h-1zM10 1h1v1h-1zM16 1h1v1h-1zM17 1h1v1h-1zM20 1h1v1h-1zM21 1h1v1h-1zM23 1h1v1h-1zM24 1h1v1h-1zM25 1h1v1h-1zM26 1h1v1h-1zM27 1h1v1h-1zM28 1h1v1h-1zM29 1h1v1h-1zM1 2h1v1h-1zM7 2h1v1h-1zM9 2h1v1h-1zM10 2h1v1h-1zM13 2h1v1h-1zM15 2h1v1h-1zM16 2h1v1h-1zM18 2h1v1h-1zM19 2h1v1h-1zM23 2h1v1h-1zM29 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM7 3h1v1h-1zM10 3h1v1h-1zM11 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM16 3h1v1h-1zM21 3h1v1h-1zM23 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM27 3h1v1h-1zM29 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM9 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM23 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM29 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM7 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM18 5h1v1h-1zM20 5h1v1h-1zM21 5h1v1h-1zM23 5h1v1h-1zM25 5h1v1h-1zM26 5h1v1h-1zM27 5h1v1h-1zM29 5h1v1h-1zM1 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM11 6h1v1h-1zM15 6h1v1h-1zM19 6h1v1h-1zM20 6h1v1h-1zM21 6h1v1h-1zM23 6h1v1h-1zM29 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM24 7h1v1h-1zM25 7h1v1h-1zM26 7h1v1h-1zM27 7h1v1h-1zM28 7h1v1h-1zM29 7h1v1h-1zM9 8h1v1h-1zM14 8h1v1h-1zM15 8h1v1h-1zM18 8h1v1h-1zM19 8h1v1h-1zM1 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM11 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM23 9h1v1h-1zM26 9h1v1h-1zM28 9h1v1h-1zM29 9h1v1h-1zM1 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM22 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM29 10h1v1h-1zM2 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1zM10 11h1v1h-1zM11 11h1v1h-1zM12 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM27 11h1v1h-1zM28 11h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM9 12h1v1h-1zM13 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM21 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM29 12h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM12 13h1v1h-1zM18 13h1v1h-1zM20 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM3 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM18 14h1v1h-1zM20 14h1v1h-1zM23 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM29 14h1v1h-1zM1 15h1v1h-1zM4 15h1v1h-1zM5 15h1v1h-1zM6 15h1v1h-1zM7 15h1v1h-1zM15 15h1v1h-1zM17 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM25 15h1v1h-1zM27 15h1v1h-1zM28 15h1v1h-1zM29 15h1v1h-1zM1 16h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM12 16h1v1h-1zM14 16h1v1h-1zM20 16h1v1h-1zM24 16h1v1h-1zM28 16h1v1h-1zM2 17h1v1h-1zM5 17h1v1h-1zM6 17h1v1h-1zM7 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM10 17h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM17 17h1v1h-1zM19 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM24 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM28 17h1v1h-1zM3 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM14 18h1v1h-1zM16 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM26 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM1 19h1v1h-1zM4 19h1v1h-1zM5 19h1v1h-1zM6 19h1v1h-1zM7 19h1v1h-1zM10 19h1v1h-1zM11 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM19 19h1v1h-1zM22 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM10 20h1v1h-1zM13 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM27 20h1v1h-1zM2 21h1v1h-1zM3 21h1v1h-1zM5 21h1v1h-1zM6 21h1v1h-1zM7 21h1v1h-1zM9 21h1v1h-1zM11 21h1v1h-1zM14 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM19 21h1v1h-1zM21 21h1v1h-1zM22 21h1v1h-1zM23 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM12 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM21 22h1v1h-1zM25 22h1v1h-1zM26 22h1v1h-1zM27 22h1v1h-1zM28 22h1v1h-1zM29 22h1v1h-1zM1 23h1v1h-1zM2 23h1v1h-1zM3 23h1v1h-1zM4 23h1v1h-1zM5 23h1v1h-1zM6 23h1v1h-1zM7 23h1v1h-1zM9 23h1v1h-1zM11 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM17 23h1v1h-1zM18 23h1v1h-1zM20 23h1v1h-1zM21 23h1v1h-1zM23 23h1v1h-1zM25 23h1v1h-1zM26 23h1v1h-1zM28 23h1v1h-1zM1 24h1v1h-1zM7 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM13 24h1v1h-1zM16 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM28 24h1v1h-1zM29 24h1v1h-1zM1 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM5 25h1v1h-1zM7 25h1v1h-1zM11 25h1v1h-1zM13 25h1v1h-1zM15 25h1v1h-1zM16 25h1v1h-1zM18 25h1v1h-1zM21 25h1v1h-1zM22 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM25 25h1v1h-1zM27 25h1v1h-1zM28 25h1v1h-1zM1 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM7 26h1v1h-1zM9 26h1v1h-1zM10 26h1v1h-1zM11 26h1v1h-1zM12 26h1v1h-1zM13 26h1v1h-1zM15 26h1v1h-1zM16 26h1v1h-1zM17 26h1v1h-1zM18 26h1v1h-1zM20 26h1v1h-1zM22 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM29 26h1v1h-1zM1 27h1v1h-1zM3 27h1v1h-1zM4 27h1v1h-1zM5 27h1v1h-1zM7 27h1v1h-1zM9 27h1v1h-1zM10 27h1v1h-1zM13 27h1v1h-1zM14 27h1v1h-1zM17 27h1v1h-1zM20 27h1v1h-1zM24 27h1v1h-1zM27 27h1v1h-1zM29 27h1v1h-1zM1 28h1v1h-1zM7 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM14 28h1v1h-1zM21 28h1v1h-1zM23 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM28 28h1v1h-1zM1 29h1v1h-1zM2 29h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM5 29h1v1h-1zM6 29h1v1h-1zM7 29h1v1h-1zM9 29h1v1h-1zM10 29h1v1h-1zM11 29h1v1h-1zM13 29h1v1h-1zM17 29h1v1h-1zM19 29h1v1h-1zM20 29h1v1h-1zM21 29h1v1h-1zM22 29h1v1h-1zM23 29h1v1h-1zM24 29h1v1h-1zM25 29h1v1h-1zM28 29h1v1h-1z" fill="#17211E"/></svg><span class="ar">امسح الرمز بهاتفك لفتح صفحة التحميل</span><span class="fr">Scannez avec votre téléphone pour ouvrir la page de téléchargement</span></div>
   </div>
 </section>
 
-<section class="band" style="padding-block:48px">
+<section class="band datab">
   <div class="wrap">
-    <h2 style="font-size:28px" class="ar">الحساب والمعطيات</h2><h2 style="font-size:28px" class="fr">Compte et données</h2>
+    <h2 class="ar small-h">الحساب والمعطيات</h2><h2 class="fr small-h">Compte et données</h2>
     <div class="data">
       <section lang="fr" dir="ltr"><h3>Connexion et données</h3>
         <p>On crée un compte avec son numéro de téléphone (vérifié par SMS) ou avec « Continuer avec Google ». Avec Google, l'application reçoit uniquement votre nom et votre adresse e-mail, pour vous connecter. Ces données ne sont ni vendues, ni utilisées pour de la publicité, ni pour entraîner une intelligence artificielle. <a href="confidentialite">Politique de confidentialité</a></p></section>
@@ -245,6 +255,7 @@
 <footer>
   <div class="wrap">
     <a class="brand" href="index.html" style="color:var(--ink)"><img src="icone.png" alt="" style="background:var(--blue)"><b>Hand</b></a>
+    <div class="fnav"><a href="index.html"><span class="ar">الرئيسية</span><span class="fr">Accueil</span></a><a href="clients.html"><span class="ar">للزبائن</span><span class="fr">Clients</span></a><a href="artisans.html"><span class="ar">للحرفيين</span><span class="fr">Artisans</span></a><a href="avis.html"><span class="ar">الآراء</span><span class="fr">Avis</span></a><a href="contact.html"><span class="ar">اتصل بنا</span><span class="fr">Contact</span></a></div>
     <a href="confidentialite"><span class="ar">سياسة الخصوصية</span><span class="fr">Politique de confidentialité</span></a>
     <a href="conditions"><span class="ar">شروط الاستعمال</span><span class="fr">Conditions d'utilisation</span></a>
     <a href="suppression-compte"><span class="ar">حذف الحساب</span><span class="fr">Supprimer mon compte</span></a>
@@ -253,62 +264,70 @@
 </footer>
 <script src="site.js"></script>
 <script type="module">
-// Chiffres de l'accueil : visites comptées ici (+1 par session), le reste publié par la page admin.
-const box = document.getElementById('chiffres');
-const vals = { visits: 0, users: 0, clients: 0, artisans: 0 };
-const shown = { visits: 0, users: 0, clients: 0, artisans: 0 };
-let visible = false;
-const fmt = (n) => Math.round(n).toLocaleString('fr-FR');
-function run(k) {
-  const el = box.querySelector(`[data-k="${k}"]`), num = el.querySelector('.num'), bar = el.querySelector('.bar s');
-  const from = shown[k], to = vals[k], t0 = performance.now(), dur = from === 0 ? 2200 : 900;
-  if (from === to) { num.textContent = fmt(to); bar.style.width = '100%'; return; }
-  const step = (t) => {
-    const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-    shown[k] = from + (to - from) * e;
-    num.textContent = fmt(shown[k]);
-    bar.style.width = `${from === 0 ? e * 100 : 100}%`;
-    if (p < 1) requestAnimationFrame(step); else { shown[k] = to; el.classList.add('done'); }
-  };
-  if (from !== 0) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
-  requestAnimationFrame(step);
+// Vidéo d'en-tête : seulement sur grand écran (pas sur téléphone, pour économiser les données mobiles).
+const vid = document.getElementById('heroVid');
+if (matchMedia('(min-width: 861px)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) {
+  vid.preload = 'auto'; vid.play().catch(() => {});
 }
-const runAll = () => { if (visible) Object.keys(vals).forEach(run); };
-new IntersectionObserver((list, io) => {
-  if (list.some((e) => e.isIntersecting)) { visible = true; runAll(); io.disconnect(); }
-}, { threshold: 0.3 }).observe(box);
 
+// « Prévenez-moi » : numéro ou e-mail, rangé dans Firestore (siteWaitlist), lu par l'admin seulement.
+const $ = (id) => document.getElementById(id);
+const lang = () => document.documentElement.lang === 'ar' ? 'ar' : 'fr';
+const T = {
+  ar: { ph: 'مثال: 06 12 34 56 78', ok: 'شكراً! سنخبرك يوم إطلاق التطبيق.', bad: 'اكتب رقم هاتف مغربي (06… أو 07…) أو بريداً إلكترونياً صحيحاً.', fail: 'تعذّر الإرسال. حاول لاحقاً.', offline: 'يعمل هذا النموذج فقط على الموقع المنشور.' },
+  fr: { ph: 'Ex. : 06 12 34 56 78', ok: 'Merci ! Nous vous prévenons le jour du lancement.', bad: 'Indiquez un numéro marocain (06… ou 07…) ou une adresse e-mail valide.', fail: 'Envoi impossible. Réessayez plus tard.', offline: 'Le formulaire fonctionne uniquement sur le site en ligne.' },
+};
+const setPh = () => { $('wlContact').placeholder = T[lang()].ph; };
+setPh(); document.addEventListener('hand-lang', setPh);
+if (location.hash === '#prevenir-artisan') $('wlRole').value = 'artisan';
+addEventListener('hashchange', () => { if (location.hash === '#prevenir-artisan') $('wlRole').value = 'artisan'; });
+function normalize(v) {
+  v = v.trim();
+  if (v.includes('@')) return /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v) && v.length <= 80 ? v.toLowerCase() : null;
+  const d = v.replace(/[\s.\-()]/g, '').replace(/^00/, '+');
+  if (/^0[5-7]\d{8}$/.test(d)) return '+212' + d.slice(1);
+  if (/^\+212[5-7]\d{8}$/.test(d)) return d;
+  return null;
+}
+let db = null, fs = null;
+$('wl').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const L = T[lang()], out = $('wlOut');
+  out.className = 'msg'; out.textContent = '';
+  if ($('wlWeb').value) return;
+  const contact = normalize($('wlContact').value);
+  if (!contact) { out.className = 'msg err'; out.textContent = L.bad; return; }
+  if (!db) { out.className = 'msg err'; out.textContent = L.offline; return; }
+  $('wlSend').disabled = true;
+  try {
+    await fs.addDoc(fs.collection(db, 'siteWaitlist'), { contact, role: $('wlRole').value, lang: lang(), createdAt: fs.serverTimestamp() });
+    $('wl').reset(); out.className = 'msg ok'; out.textContent = L.ok;
+  } catch (err) { out.className = 'msg err'; out.textContent = L.fail; }
+  finally { $('wlSend').disabled = false; }
+});
+
+// Compteur de visites (+1 par session), affiché dans la page admin plus tard.
 try {
   const cfg = await (await fetch('/__/firebase/init.json')).json();
   const { initializeApp } = await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js');
-  const fs = await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
-  const db = fs.getFirestore(initializeApp(cfg));
+  fs = await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
+  db = fs.getFirestore(initializeApp(cfg));
   const visitsRef = fs.doc(db, 'siteStats', 'visits');
   if (!sessionStorage.getItem('hand-visit')) {
     sessionStorage.setItem('hand-visit', '1');
     fs.updateDoc(visitsRef, { count: fs.increment(1) })
       .catch((e) => e.code === 'not-found' ? fs.setDoc(visitsRef, { count: 1 }) : null).catch(() => {});
   }
-  fs.onSnapshot(visitsRef, (s) => { vals.visits = s.data()?.count ?? 0; runAll(); }, () => {});
-  fs.onSnapshot(fs.doc(db, 'siteStats', 'public'), (s) => {
-    const d = s.data() ?? {};
-    vals.users = d.users ?? 0; vals.clients = d.clients ?? 0; vals.artisans = d.artisans ?? 0;
-    runAll();
-  }, () => {});
-} catch (e) {
-  // Aperçu hors ligne (sans Firebase) : chiffres d'exemple, signalés comme tels.
-  Object.assign(vals, { visits: 12480, users: 1350, clients: 1210, artisans: 140 });
-  document.getElementById('statsNote').innerHTML =
-    '<span class="fr">Aperçu : chiffres d’exemple. Sur le site en ligne, ce sont les vrais chiffres.</span>' +
-    '<span class="ar">معاينة: أرقام للتوضيح فقط. على الموقع المنشور تظهر الأرقام الحقيقية.</span>';
-  runAll();
-}
+} catch (e) { /* aperçu hors ligne */ }
 </script>
 <script>
 // Guide vidéo : chapitres cliquables, étape en cours surlignée, une seule vidéo selon la langue.
 document.querySelectorAll('#guide .chap').forEach((box) => {
+  const tabs = [...box.querySelectorAll('.ctabs button')];
+  const show = (p) => { box.classList.toggle('show-a', p === 'a'); tabs.forEach((t) => { const on = t.dataset.p === p; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); }); };
+  tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.p)));
   const v = document.querySelector(`#guide video[data-l="${box.dataset.l}"]`);
-  const btns = [...box.querySelectorAll('button')];
+  const btns = [...box.querySelectorAll('.cl button')];
   btns.forEach((b) => b.addEventListener('click', () => {
     const go = () => { v.currentTime = +b.dataset.t; v.play().catch(() => {}); };
     if (v.readyState >= 1) go(); else { v.addEventListener('loadedmetadata', go, { once: true }); v.preload = 'metadata'; v.load(); }
@@ -318,6 +337,7 @@ document.querySelectorAll('#guide .chap').forEach((box) => {
     let cur = null;
     for (const b of btns) if (v.currentTime + 0.3 >= +b.dataset.t) cur = b;
     btns.forEach((b) => b.classList.toggle('on', b === cur));
+    if (cur) { const p = cur.closest('.cl.art') ? 'a' : 'c'; if (box.classList.contains('show-a') !== (p === 'a')) show(p); }
   });
 });
 document.addEventListener('hand-lang', () => document.querySelectorAll('#guide video').forEach((v) => v.pause()));
