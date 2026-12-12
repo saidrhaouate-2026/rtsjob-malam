@@ -196,6 +196,14 @@ document.querySelectorAll('#guide .chap').forEach((box) => {
   });
 });
 document.addEventListener('hand-lang', () => document.querySelectorAll('#guide video').forEach((v) => v.pause()));
+// Lien « #t=120 » (chapitres affichés par Google) : ouvrir le guide à ce moment de la vidéo.
+const tm = location.hash.match(/^#t=(\\d+)$/), gv = document.querySelector('#guide video');
+if (tm && gv) {
+  gv.preload = 'metadata';
+  gv.addEventListener('loadedmetadata', () => { gv.currentTime = +tm[1]; }, { once: true });
+  gv.load();
+  document.getElementById('guide').scrollIntoView();
+}
 </script>"""
 
 # ------------------------------------------------------------------ Accueil
@@ -585,11 +593,168 @@ nf = page('404.html', 'Hand – page introuvable', 'Page introuvable.', 'Page 40
 import re
 nf = re.sub(r'(href|src)="(?!https?:|mailto:|/|#)', r'\1="/', nf)
 
+
+# ------------------------------------------------------------------ SEO : une page par langue
+# Chaque page existe en deux versions : arabe (adresse actuelle) et français (adresse « fr-… »).
+# On retire l'autre langue du code HTML, on met titre / description / liens hreflang dans la bonne
+# langue et on ajoute les données structurées schema.org (application, FAQ, vidéo).
+import hashlib, json
+from bs4 import BeautifulSoup
 SITE = 'https://malam-a1f50.web.app/'
-(OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  ''.join(f'  <url><loc>{SITE}{u}</loc></url>\n' for u in ['', 'clients', 'artisans', 'avis', 'contact', 'confidentialite', 'conditions', 'suppression-compte']) +
-  '</urlset>\n', encoding='utf-8')
+TODAY = '2026-12-12'
+URL = {'ar': {'index.html': '', 'clients.html': 'clients', 'artisans.html': 'artisans', 'avis.html': 'avis', 'contact.html': 'contact'},
+       'fr': {'index.html': 'fr', 'clients.html': 'fr-clients', 'artisans.html': 'fr-artisans', 'avis.html': 'fr-avis', 'contact.html': 'fr-contact'}}
+META = {
+ 'index.html': (
+   'Hand – حرفي قريب منك في طنجة بالسعر الذي تختاره',
+   'Hand تطبيق مجاني يربطك بحرفيين قريبين منك في طنجة: سبّاك، كهربائي، صبّاغ، نجّار، تقني تكييف. انشر طلبك، تصلك العروض في دقائق، واختر السعر المناسب.',
+   'Hand – Trouvez un artisan à Tanger au prix que vous choisissez',
+   'Plombier, électricien, peintre, menuisier à Tanger : publiez votre demande gratuitement sur Hand, recevez les offres des artisans proches en quelques minutes et choisissez.'),
+ 'clients.html': (
+   'اطلب حرفياً في طنجة وقارن العروض – Hand',
+   'تحتاج سبّاكاً أو كهربائياً أو صبّاغاً في طنجة؟ صف المشكلة في Hand، اقترح سعرك، قارن عروض الحرفيين القريبين منك واختر. التطبيق مجاني للزبائن.',
+   'Demander un artisan à Tanger et comparer les offres – Hand',
+   'Besoin d’un plombier, d’un électricien ou d’un peintre à Tanger ? Décrivez le problème sur Hand, proposez votre prix, comparez les offres des artisans proches et choisissez.'),
+ 'artisans.html': (
+   'حرفي في طنجة؟ اعثر على زبائن قريبين منك – Hand',
+   'سبّاك أو كهربائي أو صبّاغ أو نجّار في طنجة؟ سجّل مجاناً في Hand، استقبل طلبات الزبائن القريبين منك، واقترح سعرك ومدة وصولك.',
+   'Artisans à Tanger : trouvez des clients près de chez vous – Hand',
+   'Plombier, électricien, peintre ou menuisier à Tanger ? Inscrivez-vous gratuitement sur Hand, recevez les demandes des clients proches et proposez votre prix.'),
+ 'avis.html': (
+   'آراء مستعملي تطبيق Hand في طنجة',
+   'آراء حقيقية لزبائن وحرفيين استعملوا تطبيق Hand في طنجة. شاركنا رأيك أنت أيضاً.',
+   'Avis des utilisateurs de l’application Hand à Tanger',
+   'Avis réels de clients et d’artisans qui utilisent l’application Hand à Tanger. Donnez votre avis vous aussi.'),
+ 'contact.html': (
+   'اتصل بفريق Hand',
+   'سؤال أو اقتراح أو شراكة؟ راسل فريق Hand، تطبيق الربط بين الزبائن والحرفيين في طنجة.',
+   'Contacter l’équipe Hand',
+   'Une question, une idée ou un partenariat ? Écrivez à l’équipe Hand, l’application qui met en relation clients et artisans à Tanger.'),
+}
+CRUMB = {'clients.html': ('للزبائن', 'Clients'), 'artisans.html': ('للحرفيين', 'Artisans'), 'avis.html': ('الآراء', 'Avis'), 'contact.html': ('اتصل بنا', 'Contact')}
+ALT = {
+ 'c_home': ('الشاشة الرئيسية للزبون في تطبيق Hand', 'Écran d’accueil client de l’application Hand'),
+ 'c_new': ('شاشة «طلب جديد» في تطبيق Hand', 'Écran « Nouvelle demande » de l’application Hand'),
+ 'c_offers': ('العروض التي تصل الزبون في الوقت الفعلي', 'Offres des artisans reçues en temps réel par le client'),
+ 'c_map': ('تتبع الحرفي على الخريطة', 'Suivi de l’artisan sur la carte'),
+ 'a_requests': ('الطلبات القريبة عند الحرفي', 'Demandes à proximité côté artisan'),
+ 'a_offer': ('الحرفي يقترح سعره', 'L’artisan propose son prix'),
+ 'a_mission': ('متابعة التدخل عند الحرفي', 'Suivi de l’intervention côté artisan'),
+ 'ai/plombier': ('سبّاك أثناء العمل في طنجة (صورة توضيحية)', 'Plombier au travail à Tanger (photo d’illustration)'),
+ 'ai/electricien': ('كهربائي أثناء العمل (صورة توضيحية)', 'Électricien au travail (photo d’illustration)'),
+ 'ai/peintre': ('صبّاغ يطلي جداراً (صورة توضيحية)', 'Peintre en bâtiment au travail (photo d’illustration)'),
+ 'ai/clim': ('تقني تكييف أثناء العمل (صورة توضيحية)', 'Technicien en climatisation (photo d’illustration)'),
+ 'ai/menuisier': ('نجّار في ورشته (صورة توضيحية)', 'Menuisier dans son atelier (photo d’illustration)'),
+ 'ai/cliente': ('زبونة تطلب حرفياً من هاتفها (صورة توضيحية)', 'Cliente qui demande un artisan sur son téléphone (photo d’illustration)'),
+}
+VID = {'fr': ('Comment utiliser Hand : guide vidéo client et artisan', 'Guide pas à pas de l’application Hand : inscription, demande, offres, suivi et note, côté client puis côté artisan.', 168),
+       'ar': ('كيف تستعمل Hand: دليل الاستعمال بالفيديو للزبون والحرفي', 'دليل خطوة بخطوة لتطبيق Hand: التسجيل، الطلب، العروض، التتبع والتقييم، للزبون ثم للحرفي.', 178)}
+VER = {f: hashlib.md5((OUT / f).read_bytes()).hexdigest()[:8] for f in ('site.css', 'site.js')}
+
+def localize(file, html, lang):
+    other = 'fr' if lang == 'ar' else 'ar'
+    at, ad, ft, fd = META[file]
+    title, desc = (at, ad) if lang == 'ar' else (ft, fd)
+    url = SITE + URL[lang][file]
+    s = BeautifulSoup(html, 'html.parser')
+    for el in s.select('.' + other):
+        el.decompose()
+    s.html['lang'], s.html['dir'] = lang, 'rtl' if lang == 'ar' else 'ltr'
+    s.html['data-page'] = '1'
+    s.find('meta', attrs={'name': 'claude:search'}).decompose()
+    s.title.string = title
+    s.find('meta', attrs={'name': 'description'})['content'] = desc
+    s.find('meta', attrs={'property': 'og:title'})['content'] = title
+    s.find('meta', attrs={'property': 'og:description'})['content'] = desc
+    s.find('link', rel='canonical')['href'] = url
+    og = s.find('meta', attrs={'property': 'og:type'})
+    extra = [f'<meta property="og:url" content="{url}">',
+             f'<meta property="og:locale" content="{"ar_MA" if lang == "ar" else "fr_MA"}">',
+             f'<meta property="og:locale:alternate" content="{"fr_MA" if lang == "ar" else "ar_MA"}">',
+             f'<link rel="alternate" hreflang="ar" href="{SITE + URL["ar"][file]}">',
+             f'<link rel="alternate" hreflang="fr" href="{SITE + URL["fr"][file]}">',
+             f'<link rel="alternate" hreflang="x-default" href="{SITE + URL["ar"][file]}">']
+    if file == 'index.html':
+        extra.append('<link rel="preload" as="image" href="img/ai/hero.webp" fetchpriority="high">')
+    for e in reversed(extra):
+        og.insert_before(BeautifulSoup(e, 'html.parser'))
+    # liens internes : adresses propres, dans la même langue
+    for a in s.find_all('a', href=True):
+        base, _, frag = a['href'].partition('#')
+        if base in URL[lang]:
+            a['href'] = (URL[lang][base] or './') + ('#' + frag if frag else '')
+        elif base in ('confidentialite', 'conditions', 'suppression-compte') and not frag:
+            a['href'] = base + '#' + lang
+    # bouton de langue → lien vers la même page dans l'autre langue
+    b = s.find(id='lang')
+    sw = s.new_tag('a', attrs={'class': 'lang', 'id': 'lang', 'href': URL[other][file] or './', 'hreflang': other, 'lang': other})
+    sw.string = 'Français' if lang == 'ar' else 'العربية'
+    b.replace_with(sw)
+    # textes alternatifs des images
+    for img in s.find_all('img'):
+        k = img.get('src', '')[4:-5]
+        if k in ALT:
+            img['alt'] = ALT[k][0 if lang == 'ar' else 1]
+    for tag, attr in (('link', 'href'), ('script', 'src')):
+        for el in s.find_all(tag, attrs={attr: True}):
+            if el[attr] in VER:
+                el[attr] += '?v=' + VER[el[attr]]
+    # données structurées
+    home = SITE + URL[lang]['index.html']
+    graph = []
+    if file == 'index.html':
+        graph += [
+          {'@type': 'Organization', '@id': SITE + '#org', 'name': 'Hand', 'alternateName': 'هاند', 'url': SITE,
+           'logo': SITE + 'icone.png', 'email': 'hand.app.contact@gmail.com', 'sameAs': [PLAY],
+           'address': {'@type': 'PostalAddress', 'addressLocality': 'Tanger', 'addressCountry': 'MA'}},
+          {'@type': 'WebSite', '@id': SITE + '#site', 'name': 'Hand', 'url': SITE, 'inLanguage': ['ar', 'fr'], 'publisher': {'@id': SITE + '#org'}},
+          {'@type': 'MobileApplication', 'name': 'Hand', 'operatingSystem': 'Android', 'applicationCategory': 'LifestyleApplication',
+           'description': desc, 'image': SITE + 'icone.png', 'downloadUrl': PLAY, 'installUrl': PLAY, 'inLanguage': ['ar', 'fr'],
+           'areaServed': {'@type': 'City', 'name': 'Tanger'}, 'publisher': {'@id': SITE + '#org'},
+           'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'MAD'}}]
+        name, vdesc, dur = VID[lang]
+        c, a = GUIDE[lang]
+        marks = c + a
+        clips = [{'@type': 'Clip', 'name': n, 'startOffset': int(st),
+                  'endOffset': int(marks[i + 1][0]) if i + 1 < len(marks) else dur, 'url': f'{home}#t={int(st)}'}
+                 for i, (st, n) in enumerate(marks)]
+        graph.append({'@type': 'VideoObject', 'name': name, 'description': vdesc, 'inLanguage': lang,
+                      'thumbnailUrl': SITE + f'img/guide-{lang}.webp', 'contentUrl': SITE + f'video/guide-{lang}.mp4',
+                      'embedUrl': home + '#guide', 'uploadDate': TODAY + 'T12:00:00+01:00', 'duration': f'PT{dur // 60}M{dur % 60}S',
+                      'publisher': {'@id': SITE + '#org'}, 'hasPart': clips})
+    else:
+        graph.append({'@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': 1, 'name': 'Hand', 'item': home},
+            {'@type': 'ListItem', 'position': 2, 'name': CRUMB[file][0 if lang == 'ar' else 1], 'item': url}]})
+    qs = [(d.summary.get_text(' ', strip=True), d.p.get_text(' ', strip=True)) for d in s.select('.faq details') if d.summary and d.p]
+    if qs:
+        graph.append({'@type': 'FAQPage', 'inLanguage': lang, 'mainEntity': [
+            {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': r}} for q, r in qs]})
+    ld = s.new_tag('script', attrs={'type': 'application/ld+json'})
+    ld.string = json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False).replace('</', '<\\/')
+    s.head.append(ld)
+    return str(s)
+
+nf = nf.replace('href="/index.html"', 'href="/"')
+nf = re.sub(r'href="/(clients|artisans|avis|contact)\.html"', r'href="/\1"', nf)
+nf = nf.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">', 1)
+for k, v in VER.items():
+    nf = nf.replace(f'"/{k}"', f'"/{k}?v={v}"')
+for name, html in [('index.html', index), ('clients.html', clients), ('artisans.html', artisans), ('avis.html', avis), ('contact.html', contact)]:
+    for lang in ('ar', 'fr'):
+        (OUT / (URL[lang][name] or 'index') .__add__('.html')).write_text(localize(name, html, lang), encoding='utf-8')
+(OUT / '404.html').write_text(nf, encoding='utf-8')
+
+pairs = [(URL['ar'][f], URL['fr'][f]) for f in URL['ar']]
+sm = ''
+for ar, fr in pairs:
+    alts = (f'<xhtml:link rel="alternate" hreflang="ar" href="{SITE}{ar}"/><xhtml:link rel="alternate" hreflang="fr" href="{SITE}{fr}"/>'
+            f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE}{ar}"/>')
+    for u in (ar, fr):
+        sm += f'  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod>{alts}</url>\n'
+for u in ('confidentialite', 'conditions', 'suppression-compte'):
+    sm += f'  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod></url>\n'
+(OUT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+  'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + sm + '</urlset>\n', encoding='utf-8')
 (OUT / 'robots.txt').write_text(f'User-agent: *\nDisallow: /admin\nSitemap: {SITE}sitemap.xml\n', encoding='utf-8')
-for name, html in [('index.html', index), ('clients.html', clients), ('artisans.html', artisans), ('avis.html', avis), ('contact.html', contact), ('404.html', nf)]:
-    (OUT / name).write_text(html, encoding='utf-8')
 print('ok')

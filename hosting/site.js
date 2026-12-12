@@ -1,18 +1,28 @@
-// Langue du site (arabe / français), gardée d'une page à l'autre.
+// Langue du site (arabe / français).
+// Pages principales : une adresse par langue (/clients en arabe, /fr-clients en français) ;
+// le bouton de langue est un lien. Le choix est gardé pour les visites suivantes.
 {
   const root = document.documentElement;
-  const set = (l) => {
-    root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr';
-    try { localStorage.setItem('hand-lang', l); } catch (e) {}
-    document.dispatchEvent(new CustomEvent('hand-lang', { detail: l }));
-  };
+  const sw = document.getElementById('lang');
   let saved = null;
   try { saved = localStorage.getItem('hand-lang'); } catch (e) {}
-  let start = saved || ((navigator.language || '').startsWith('fr') ? 'fr' : 'ar');
-  if (location.hash === '#fr') start = 'fr';
-  if (location.hash === '#ar') start = 'ar';
-  set(start);
-  document.getElementById('lang').addEventListener('click', () => set(root.lang === 'ar' ? 'fr' : 'ar'));
+  const save = (l) => { try { localStorage.setItem('hand-lang', l); } catch (e) {} };
+  const hash = location.hash === '#fr' ? 'fr' : location.hash === '#ar' ? 'ar' : null;
+  if (root.dataset.page) {
+    if (hash) save(hash);
+    const want = hash || saved || ((navigator.language || '').startsWith('fr') ? 'fr' : null);
+    if (want && want !== root.lang && sw) location.replace(sw.href);
+    if (sw) sw.addEventListener('click', () => save(sw.getAttribute('hreflang')));
+  } else {
+    // Page 404 : les deux langues dans la même page.
+    const set = (l) => {
+      root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr';
+      save(l);
+      document.dispatchEvent(new CustomEvent('hand-lang', { detail: l }));
+    };
+    set(hash || saved || ((navigator.language || '').startsWith('fr') ? 'fr' : 'ar'));
+    if (sw) sw.addEventListener('click', () => set(root.lang === 'ar' ? 'fr' : 'ar'));
+  }
 }
 
 // Animations : apparition au défilement, téléphones qui bougent en 3D sous la souris.
