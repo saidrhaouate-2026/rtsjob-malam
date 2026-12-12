@@ -26,6 +26,30 @@
   }
 }
 
+// Menu du téléphone : bouton ☰ ajouté dans la barre du haut ; il ouvre / ferme le panneau .mnav.
+{
+  const root = document.documentElement;
+  const wrap = document.querySelector('nav .wrap'), panel = document.querySelector('.mnav');
+  if (wrap && panel) {
+    panel.id = 'mnav';
+    const cta = document.querySelector('nav .cta-s');
+    if (cta) panel.querySelector('.wrap').append(Object.assign(cta.cloneNode(true), { style: '' }));
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'burger';
+    b.setAttribute('aria-controls', 'mnav'); b.setAttribute('aria-expanded', 'false');
+    b.innerHTML = '<i aria-hidden="true"></i>';
+    const label = () => b.setAttribute('aria-label', root.lang === 'ar' ? 'القائمة' : 'Menu');
+    label(); document.addEventListener('hand-lang', label);
+    wrap.append(b);
+    const toggle = (open) => { root.classList.toggle('menu-open', open); b.setAttribute('aria-expanded', String(open)); };
+    b.addEventListener('click', (e) => { e.stopPropagation(); toggle(!root.classList.contains('menu-open')); });
+    panel.addEventListener('click', (e) => { if (e.target.closest('a')) toggle(false); });
+    document.addEventListener('click', (e) => { if (!panel.contains(e.target)) toggle(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { toggle(false); b.focus(); } });
+    matchMedia('(min-width: 761px)').addEventListener('change', () => toggle(false));
+  }
+}
+
 // Lien « #t=120 » (chapitres du guide affichés par Google) : ouvrir le guide vidéo à ce moment.
 {
   const m = location.hash.match(/^#t=(\d+)$/);
