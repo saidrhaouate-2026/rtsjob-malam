@@ -1,4 +1,4 @@
-# Construit Mâlem et l'envoie dans Google Play (piste « Internal testing »).
+# Construit Hand et l'envoie dans Google Play (piste « Internal testing »).
 # Se lance tout seul quand le numéro de version change (pubspec.yaml), ou à la
 # main (onglet Actions → Publication Google Play → Run workflow).
 # Secrets GitHub nécessaires (jamais dans le code) :

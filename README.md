@@ -1,4 +1,4 @@
-# Mâlem (RTSJOB)
+# Hand (RTSJOB)
 
 Application Flutter de mise en relation clients / artisans. Voir `CLAUDE.md` pour le cahier des charges.
 

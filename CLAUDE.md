@@ -1,4 +1,8 @@
-# Mâlem — application de mise en relation clients / artisans (RTSJOB)
+# Hand — application de mise en relation clients / artisans (RTSJOB)
+
+> **Nom de marque : « Hand »** (en arabe : « هاند »). C'est le seul nom à utiliser partout :
+> application, fiche Google Play, publicités, réseaux sociaux. L'ancien nom de travail
+> « Mâlem » n'est plus utilisé (il reste seulement dans des noms internes du code, ex. `MalemApp`).
 
 > Ce fichier est lu automatiquement par Claude Code. Placez-le à la racine du projet.
 > Il décrit le produit, la technique et l'ordre de construction.
