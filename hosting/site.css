@@ -281,3 +281,18 @@ html[dir=rtl] .phhero.dark .veil::after{background:linear-gradient(270deg,#0B121
 .phhero.dark p{color:#D5DDDA}
 @media(max-width:860px){.phhero{min-height:84vh}.phhero .wrap{padding-block:96px 40px}}
 @media(prefers-reduced-motion:reduce){.phhero .bgimg{animation:none}}
+/* ---------- Hand en chiffres ---------- */
+.stats{background:radial-gradient(80% 120% at 100% 0%,#2563EB 0%,#1D4ED8 35%,#0B1F4D 100%);color:#fff}
+.stats .kicker{background:#ffffff1f;color:#fff}
+.counters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:36px}
+.ctr{position:relative;padding:24px 22px 26px;border-radius:22px;background:#ffffff14;border:1px solid #ffffff2e;backdrop-filter:blur(10px)}
+.ctr .num{display:block;font:800 clamp(36px,4.2vw,54px)/1.1 "Space Grotesk",Cairo,sans-serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums;direction:ltr;text-align:start}
+html[dir=rtl] .ctr .num{text-align:right}
+.ctr span{display:block;margin-top:6px;color:#DCE6FF;font-weight:600}
+.ctr .bar{display:block;height:6px;border-radius:99px;background:#ffffff26;margin-top:18px;overflow:hidden}
+.ctr .bar s{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#F2A33A,#FFD58A);box-shadow:0 0 12px #F2A33A99}
+html[dir=rtl] .ctr .bar s{margin-inline-start:0;background:linear-gradient(270deg,#F2A33A,#FFD58A)}
+.ctr.bump .num{animation:bump .6s ease}
+@keyframes bump{30%{color:#FFD58A;transform:translateY(-3px)}}
+.snote{margin:18px 0 0;color:#C7D5FF;font-size:14px}
+@media(max-width:860px){.counters{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -90,12 +90,66 @@ ICONS = {
  'wrench': 'M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z',
 }
 
+STATS_JS = """
+<script type="module">
+// Chiffres de l'accueil : visites comptées ici (+1 par session), le reste publié par la page admin.
+const box = document.getElementById('chiffres');
+const vals = { visits: 0, users: 0, clients: 0, artisans: 0 };
+const shown = { visits: 0, users: 0, clients: 0, artisans: 0 };
+let visible = false;
+const fmt = (n) => Math.round(n).toLocaleString('fr-FR');
+function run(k) {
+  const el = box.querySelector(`[data-k="${k}"]`), num = el.querySelector('.num'), bar = el.querySelector('.bar s');
+  const from = shown[k], to = vals[k], t0 = performance.now(), dur = from === 0 ? 2200 : 900;
+  if (from === to) { num.textContent = fmt(to); bar.style.width = '100%'; return; }
+  const step = (t) => {
+    const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    shown[k] = from + (to - from) * e;
+    num.textContent = fmt(shown[k]);
+    bar.style.width = `${from === 0 ? e * 100 : 100}%`;
+    if (p < 1) requestAnimationFrame(step); else { shown[k] = to; el.classList.add('done'); }
+  };
+  if (from !== 0) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+  requestAnimationFrame(step);
+}
+const runAll = () => { if (visible) Object.keys(vals).forEach(run); };
+new IntersectionObserver((list, io) => {
+  if (list.some((e) => e.isIntersecting)) { visible = true; runAll(); io.disconnect(); }
+}, { threshold: 0.3 }).observe(box);
+
+try {
+  const cfg = await (await fetch('/__/firebase/init.json')).json();
+  const { initializeApp } = await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js');
+  const fs = await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
+  const db = fs.getFirestore(initializeApp(cfg));
+  const visitsRef = fs.doc(db, 'siteStats', 'visits');
+  if (!sessionStorage.getItem('hand-visit')) {
+    sessionStorage.setItem('hand-visit', '1');
+    fs.updateDoc(visitsRef, { count: fs.increment(1) })
+      .catch((e) => e.code === 'not-found' ? fs.setDoc(visitsRef, { count: 1 }) : null).catch(() => {});
+  }
+  fs.onSnapshot(visitsRef, (s) => { vals.visits = s.data()?.count ?? 0; runAll(); }, () => {});
+  fs.onSnapshot(fs.doc(db, 'siteStats', 'public'), (s) => {
+    const d = s.data() ?? {};
+    vals.users = d.users ?? 0; vals.clients = d.clients ?? 0; vals.artisans = d.artisans ?? 0;
+    runAll();
+  }, () => {});
+} catch (e) {
+  // Aperçu hors ligne (sans Firebase) : chiffres d'exemple, signalés comme tels.
+  Object.assign(vals, { visits: 12480, users: 1350, clients: 1210, artisans: 140 });
+  document.getElementById('statsNote').innerHTML =
+    '<span class="fr">Aperçu : chiffres d’exemple. Sur le site en ligne, ce sont les vrais chiffres.</span>' +
+    '<span class="ar">معاينة: أرقام للتوضيح فقط. على الموقع المنشور تظهر الأرقام الحقيقية.</span>';
+  runAll();
+}
+</script>"""
+
 # ------------------------------------------------------------------ Accueil
 index_body = (HERE / '_index_body.html').read_text()
 index = page('index.html', 'Hand – artisans à Tanger | Hand App',
   "Hand est une application gratuite qui met en relation les clients et les artisans au Maroc : plombier, électricien, peintre… Publiez votre demande, recevez des offres, choisissez.",
   "Page d'accueil du site de l'application mobile Hand, qui met en relation clients et artisans à Tanger. Page bleue et blanche en arabe et en français avec captures de l'application dans des téléphones, étapes, métiers, section artisans et téléchargement. Landing page d'application.",
-  index_body)
+  index_body, extra_js=STATS_JS)
 
 # ------------------------------------------------------------------ Clients
 REQS = [

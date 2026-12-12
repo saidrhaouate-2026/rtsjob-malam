@@ -147,7 +147,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut, connectAuthEmulator } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import { getFirestore, doc, getDoc, getDocs, collection, query, where, orderBy, limit, onSnapshot,
-  updateDoc, deleteDoc, getCountFromServer, Timestamp, connectFirestoreEmulator } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+  updateDoc, deleteDoc, setDoc, serverTimestamp, getCountFromServer, Timestamp, connectFirestoreEmulator } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 import { getStorage, ref as sref, getDownloadURL, connectStorageEmulator } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js';
 
 const $ = (id) => document.getElementById(id);
@@ -260,6 +260,17 @@ async function loadStats() {
   $('stats').innerHTML = items.map(([l, , alert], i) =>
     `<div class="card stat ${alert && values[i] > 0 ? 'alert' : ''}"><div class="n">${esc(values[i])}</div><div class="l">${esc(l)}</div></div>`).join('');
   $('statsAt').textContent = 'Mis à jour : ' + now.toLocaleTimeString('fr-MA');
+  publishSiteStats(values[0], values[6], values[7], c(query(users, where('role', '==', 'client'))));
+}
+
+// Chiffres affichés sur l'accueil du site (siteStats/public), mis à jour à chaque ouverture de cette page.
+async function publishSiteStats(total, done, artisans, clientsP) {
+  const clients = await clientsP;
+  if (![total, done, artisans, clients].every(Number.isInteger)) return;
+  try {
+    await setDoc(doc(db, 'siteStats', 'public'), { users: total, clients, artisans, jobs: done, updatedAt: serverTimestamp() });
+    $('statsAt').textContent += ' · chiffres du site publiés';
+  } catch (e) { console.warn('siteStats', e.code); }
 }
 $('refresh').addEventListener('click', loadStats);
 

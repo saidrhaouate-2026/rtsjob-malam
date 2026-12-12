@@ -6,7 +6,7 @@ import {
 } from '@firebase/rules-unit-testing';
 import {
   doc, setDoc, updateDoc, getDoc, getDocs, deleteDoc, writeBatch, serverTimestamp, Timestamp,
-  collection, query, where, runTransaction,
+  collection, query, where, runTransaction, increment,
 } from 'firebase/firestore';
 
 let env;
@@ -896,4 +896,26 @@ test('message du site : tout le monde envoie, seul l’admin lit', async () => {
   await assertSucceeds(updateDoc(doc(admin(), 'siteMessages/a'), { status: 'done' }));
   await assertFails(deleteDoc(doc(anon(), 'siteMessages/a')));
   await assertSucceeds(deleteDoc(doc(admin(), 'siteMessages/a')));
+});
+
+// ---------------- Chiffres affichés sur le site ----------------
+test('chiffres du site : lus par tous, écrits par l’admin ; visites +1 seulement', async () => {
+  await seedAdmin();
+  const anon = () => env.unauthenticatedContext().firestore();
+  const stats = (o = {}) => ({ users: 120, clients: 100, artisans: 20, jobs: 35, updatedAt: serverTimestamp(), ...o });
+  await assertFails(setDoc(doc(anon(), 'siteStats/public'), stats()));
+  await assertFails(setDoc(doc(said(), 'siteStats/public'), stats()));
+  await assertFails(setDoc(doc(admin(), 'siteStats/public'), stats({ users: -1 })));
+  await assertFails(setDoc(doc(admin(), 'siteStats/public'), stats({ extra: 1 })));
+  await assertSucceeds(setDoc(doc(admin(), 'siteStats/public'), stats()));
+  await assertSucceeds(getDoc(doc(anon(), 'siteStats/public')));
+  // visites
+  await assertFails(setDoc(doc(anon(), 'siteStats/visits'), { count: 500 }));
+  await assertSucceeds(setDoc(doc(anon(), 'siteStats/visits'), { count: 1 }));
+  await assertSucceeds(updateDoc(doc(anon(), 'siteStats/visits'), { count: increment(1) }));
+  await assertFails(updateDoc(doc(anon(), 'siteStats/visits'), { count: 1000 }));
+  await assertFails(updateDoc(doc(anon(), 'siteStats/visits'), { count: increment(2) }));
+  await assertFails(deleteDoc(doc(anon(), 'siteStats/visits')));
+  await assertFails(setDoc(doc(anon(), 'siteStats/autre'), { count: 1 }));
+  await assertSucceeds(getDoc(doc(anon(), 'siteStats/visits')));
 });

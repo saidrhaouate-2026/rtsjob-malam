@@ -756,6 +756,26 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ---------- siteStats : chiffres affichés sur le site ----------
+    // public : écrit par l'admin (page admin) ; visits : +1 par visite, rien d'autre
+    match /siteStats/public {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['users', 'clients', 'artisans', 'jobs', 'updatedAt'])
+        && request.resource.data.users is int && request.resource.data.users >= 0
+        && request.resource.data.clients is int && request.resource.data.clients >= 0
+        && request.resource.data.artisans is int && request.resource.data.artisans >= 0
+        && request.resource.data.jobs is int && request.resource.data.jobs >= 0
+        && request.resource.data.updatedAt == request.time;
+    }
+    match /siteStats/visits {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count == 1;
+      allow update: if request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count == resource.data.count + 1;
+    }
+
     // ---------- siteMessages/{id} : formulaire « Contact » du site (lu par l'admin seulement) ----------
     match /siteMessages/{messageId} {
       allow create: if request.resource.data.keys().hasOnly(

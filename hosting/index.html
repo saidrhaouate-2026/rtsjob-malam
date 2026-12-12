@@ -101,6 +101,21 @@
   </div>
 </section>
 
+<section class="band stats" id="chiffres">
+  <div class="wrap">
+    <p class="kicker"><span class="fr">Hand en chiffres</span><span class="ar">Hand بالأرقام</span></p>
+    <h2 class="fr">Une communauté qui grandit chaque jour</h2>
+    <h2 class="ar">مجتمع يكبر كل يوم</h2>
+    <div class="counters">
+      <div class="ctr" data-k="visits"><b class="num">0</b><span class="fr">Visiteurs du site</span><span class="ar">زوّار الموقع</span><i class="bar"><s></s></i></div>
+      <div class="ctr" data-k="users"><b class="num">0</b><span class="fr">Utilisateurs inscrits</span><span class="ar">مستخدمون مسجَّلون</span><i class="bar"><s></s></i></div>
+      <div class="ctr" data-k="clients"><b class="num">0</b><span class="fr">Clients</span><span class="ar">زبائن</span><i class="bar"><s></s></i></div>
+      <div class="ctr" data-k="artisans"><b class="num">0</b><span class="fr">Artisans vérifiés</span><span class="ar">حرفيون موثَّقون</span><i class="bar"><s></s></i></div>
+    </div>
+    <p class="snote" id="statsNote"><span class="fr">Chiffres réels, mis à jour en continu.</span><span class="ar">أرقام حقيقية، تُحدَّث باستمرار.</span></p>
+  </div>
+</section>
+
 <section class="band" id="how">
   <div class="wrap">
     <h2 class="ar">ثلاث خطوات، ويصلك الحرفي</h2>
@@ -223,5 +238,57 @@
   </div>
 </footer>
 <script src="site.js"></script>
+<script type="module">
+// Chiffres de l'accueil : visites comptées ici (+1 par session), le reste publié par la page admin.
+const box = document.getElementById('chiffres');
+const vals = { visits: 0, users: 0, clients: 0, artisans: 0 };
+const shown = { visits: 0, users: 0, clients: 0, artisans: 0 };
+let visible = false;
+const fmt = (n) => Math.round(n).toLocaleString('fr-FR');
+function run(k) {
+  const el = box.querySelector(`[data-k="${k}"]`), num = el.querySelector('.num'), bar = el.querySelector('.bar s');
+  const from = shown[k], to = vals[k], t0 = performance.now(), dur = from === 0 ? 2200 : 900;
+  if (from === to) { num.textContent = fmt(to); bar.style.width = '100%'; return; }
+  const step = (t) => {
+    const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    shown[k] = from + (to - from) * e;
+    num.textContent = fmt(shown[k]);
+    bar.style.width = `${from === 0 ? e * 100 : 100}%`;
+    if (p < 1) requestAnimationFrame(step); else { shown[k] = to; el.classList.add('done'); }
+  };
+  if (from !== 0) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+  requestAnimationFrame(step);
+}
+const runAll = () => { if (visible) Object.keys(vals).forEach(run); };
+new IntersectionObserver((list, io) => {
+  if (list.some((e) => e.isIntersecting)) { visible = true; runAll(); io.disconnect(); }
+}, { threshold: 0.3 }).observe(box);
+
+try {
+  const cfg = await (await fetch('/__/firebase/init.json')).json();
+  const { initializeApp } = await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js');
+  const fs = await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
+  const db = fs.getFirestore(initializeApp(cfg));
+  const visitsRef = fs.doc(db, 'siteStats', 'visits');
+  if (!sessionStorage.getItem('hand-visit')) {
+    sessionStorage.setItem('hand-visit', '1');
+    fs.updateDoc(visitsRef, { count: fs.increment(1) })
+      .catch((e) => e.code === 'not-found' ? fs.setDoc(visitsRef, { count: 1 }) : null).catch(() => {});
+  }
+  fs.onSnapshot(visitsRef, (s) => { vals.visits = s.data()?.count ?? 0; runAll(); }, () => {});
+  fs.onSnapshot(fs.doc(db, 'siteStats', 'public'), (s) => {
+    const d = s.data() ?? {};
+    vals.users = d.users ?? 0; vals.clients = d.clients ?? 0; vals.artisans = d.artisans ?? 0;
+    runAll();
+  }, () => {});
+} catch (e) {
+  // Aperçu hors ligne (sans Firebase) : chiffres d'exemple, signalés comme tels.
+  Object.assign(vals, { visits: 12480, users: 1350, clients: 1210, artisans: 140 });
+  document.getElementById('statsNote').innerHTML =
+    '<span class="fr">Aperçu : chiffres d’exemple. Sur le site en ligne, ce sont les vrais chiffres.</span>' +
+    '<span class="ar">معاينة: أرقام للتوضيح فقط. على الموقع المنشور تظهر الأرقام الحقيقية.</span>';
+  runAll();
+}
+</script>
 </body>
 </html>
