@@ -368,3 +368,9 @@ footer .brand{order:-2}
 .b-wa{background:#25D366;color:#0B2E17;margin-bottom:6px}
 .b-wa:hover{background:#1FBF5B}
 .fwa{font-weight:700}
+.social{display:flex;gap:8px}
+.social a{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--cream);border:1px solid var(--line);color:var(--ink)}
+.social a:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.social svg{width:20px;height:20px}
+.social.on-blue{margin-top:16px}
+.social.on-blue a{background:#ffffff1f;border-color:#ffffff55;color:#fff}
