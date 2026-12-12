@@ -107,6 +107,8 @@
       <button data-tab="pending" class="on">Artisans à valider <span id="cPending"></span></button>
       <button data-tab="reports">Signalements <span id="cReports"></span></button>
       <button data-tab="feedback">Problèmes signalés <span id="cFeedback"></span></button>
+      <button data-tab="siteReviews">Avis du site <span id="cSiteReviews"></span></button>
+      <button data-tab="siteMessages">Messages du site <span id="cSiteMessages"></span></button>
       <button data-tab="requests">Demandes (7 jours)</button>
       <button data-tab="approved">Artisans validés</button>
       <button data-tab="clients">Clients inscrits <span id="cClients"></span></button>
@@ -115,6 +117,13 @@
     <div id="tab-pending" class="tab"><h2>Artisans en attente de validation</h2><div id="pending" class="list"></div></div>
     <div id="tab-reports" class="tab hidden"><h2>Signalements à traiter</h2><div id="reports" class="list"></div></div>
     <div id="tab-feedback" class="tab hidden"><h2>Problèmes et idées envoyés depuis l'application</h2><div id="feedback" class="list"></div></div>
+    <div id="tab-siteReviews" class="tab hidden"><h2>Avis laissés sur le site (à publier ou refuser)</h2>
+      <p class="muted">Un avis publié s'affiche sur la page « Avis » du site. Vérifiez qu'il est réel et correct avant de le publier.</p>
+      <div id="siteReviews" class="list"></div>
+      <h2>Avis publiés</h2><div id="siteReviewsOn" class="list"></div></div>
+    <div id="tab-siteMessages" class="tab hidden"><h2>Messages reçus par la page Contact</h2>
+      <div id="siteMessages" class="list"></div>
+      <h2>Messages traités</h2><div id="siteMessagesDone" class="list"></div></div>
     <div id="tab-requests" class="tab hidden"><h2>Demandes des 7 derniers jours</h2><div class="card scroll"><table>
       <thead><tr><th>Date</th><th>Métier</th><th>Description</th><th>Adresse</th><th>Prix</th><th>Statut</th><th></th></tr></thead>
       <tbody id="requests"></tbody></table></div></div>
@@ -138,7 +147,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/fireba
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup,
   GoogleAuthProvider, signOut, connectAuthEmulator } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import { getFirestore, doc, getDoc, getDocs, collection, query, where, orderBy, limit, onSnapshot,
-  updateDoc, getCountFromServer, Timestamp, connectFirestoreEmulator } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+  updateDoc, deleteDoc, setDoc, serverTimestamp, getCountFromServer, Timestamp, connectFirestoreEmulator } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 import { getStorage, ref as sref, getDownloadURL, connectStorageEmulator } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-storage.js';
 
 const $ = (id) => document.getElementById(id);
@@ -243,12 +252,25 @@ async function loadStats() {
     ['Artisans à valider', query(arts, where('status', '==', 'pending')), true],
     ['Signalements ouverts', query(collection(db, 'reports'), where('status', '==', 'open')), true],
     ['Problèmes ouverts', query(collection(db, 'feedback'), where('status', '==', 'open')), true],
+    ['Avis du site à valider', query(collection(db, 'siteReviews'), where('status', '==', 'pending')), true],
+    ['Messages du site non lus', query(collection(db, 'siteMessages'), where('status', '==', 'new')), true],
   ];
   $('stats').innerHTML = items.map(([l]) => `<div class="card stat"><div class="n">…</div><div class="l">${esc(l)}</div></div>`).join('');
   const values = await Promise.all(items.map(([, q]) => c(q)));
   $('stats').innerHTML = items.map(([l, , alert], i) =>
     `<div class="card stat ${alert && values[i] > 0 ? 'alert' : ''}"><div class="n">${esc(values[i])}</div><div class="l">${esc(l)}</div></div>`).join('');
   $('statsAt').textContent = 'Mis à jour : ' + now.toLocaleTimeString('fr-MA');
+  publishSiteStats(values[0], values[6], values[7], c(query(users, where('role', '==', 'client'))));
+}
+
+// Chiffres affichés sur l'accueil du site (siteStats/public), mis à jour à chaque ouverture de cette page.
+async function publishSiteStats(total, done, artisans, clientsP) {
+  const clients = await clientsP;
+  if (![total, done, artisans, clients].every(Number.isInteger)) return;
+  try {
+    await setDoc(doc(db, 'siteStats', 'public'), { users: total, clients, artisans, jobs: done, updatedAt: serverTimestamp() });
+    $('statsAt').textContent += ' · chiffres du site publiés';
+  } catch (e) { console.warn('siteStats', e.code); }
 }
 $('refresh').addEventListener('click', loadStats);
 
@@ -321,6 +343,82 @@ function watchOpen(col, target, counter, render, extra) {
     if (!cards.length) $(target).innerHTML = '<p class="muted">Rien à traiter.</p>';
     $(counter).textContent = snap.size ? `(${snap.size})` : '';
   }, (e) => { $(target).innerHTML = `<p class="err">${esc(e.code)}</p>`; }));
+}
+
+// ---------- Avis du site web (siteReviews) ----------
+const ROLES = { client:'Client', artisan:'Artisan', visitor:'Visiteur' };
+function siteReviewCard(d, buttons) {
+  const r = d.data();
+  const el = document.createElement('div');
+  el.className = 'card row';
+  el.innerHTML = `<div class="main"><strong>${esc(r.name)}</strong> ${r.city ? '· ' + esc(r.city) : ''} · ${esc(ROLES[r.role] ?? r.role)}
+      <span class="pill o">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</span>
+      <div class="muted">${esc(when(r.createdAt))} · langue : ${esc(r.lang)}</div>
+      <div ${r.lang === 'ar' ? 'dir="rtl"' : ''}>${esc(r.message)}</div></div><div class="actions"></div>`;
+  for (const [label, cls, fn] of buttons) {
+    const b = document.createElement('button');
+    b.textContent = label; b.className = cls;
+    b.onclick = () => act(b, fn);
+    el.querySelector('.actions').append(b);
+  }
+  return el;
+}
+function watchSiteReviews() {
+  const col = collection(db, 'siteReviews');
+  unsubs.push(onSnapshot(query(col, where('status', '==', 'pending')), (snap) => {
+    const docs = snap.docs.sort((a, b) => (b.data().createdAt?.toMillis?.() ?? 0) - (a.data().createdAt?.toMillis?.() ?? 0));
+    $('siteReviews').replaceChildren(...docs.map((d) => siteReviewCard(d, [
+      ['Publier', 'ok', () => updateDoc(doc(db, 'siteReviews', d.id), { status: 'approved' })],
+      ['Refuser', '', () => updateDoc(doc(db, 'siteReviews', d.id), { status: 'rejected' })],
+    ])));
+    if (!docs.length) $('siteReviews').innerHTML = '<p class="muted">Aucun avis en attente.</p>';
+    $('cSiteReviews').textContent = snap.size ? `(${snap.size})` : '';
+  }, (e) => { $('siteReviews').innerHTML = `<p class="err">${esc(e.code)}</p>`; }));
+  unsubs.push(onSnapshot(query(col, where('status', '==', 'approved')), (snap) => {
+    const docs = snap.docs.sort((a, b) => (b.data().createdAt?.toMillis?.() ?? 0) - (a.data().createdAt?.toMillis?.() ?? 0));
+    $('siteReviewsOn').replaceChildren(...docs.map((d) => siteReviewCard(d, [
+      ['Retirer du site', '', () => updateDoc(doc(db, 'siteReviews', d.id), { status: 'rejected' })],
+    ])));
+    if (!docs.length) $('siteReviewsOn').innerHTML = '<p class="muted">Aucun avis publié.</p>';
+  }, (e) => { $('siteReviewsOn').innerHTML = `<p class="err">${esc(e.code)}</p>`; }));
+}
+
+// ---------- Messages de la page Contact (siteMessages) ----------
+const TOPICS = { question:'Question', artisan:'Artisan', partner:'Partenariat', other:'Autre' };
+function siteMessageCard(d, buttons) {
+  const m = d.data();
+  const el = document.createElement('div');
+  el.className = 'card row';
+  const tel = /^[+0-9 ]{6,}$/.test(m.contact) ? `tel:${m.contact.replace(/ /g, '')}` : (m.contact.includes('@') ? `mailto:${m.contact}` : '');
+  el.innerHTML = `<div class="main"><strong>${esc(m.name)}</strong> · <span class="pill">${esc(TOPICS[m.topic] ?? m.topic)}</span>
+      <div class="muted">${esc(when(m.createdAt))} · langue : ${esc(m.lang)} · ${tel ? `<a href="${esc(tel)}">${esc(m.contact)}</a>` : esc(m.contact)}</div>
+      <div ${m.lang === 'ar' ? 'dir="rtl"' : ''} style="white-space:pre-wrap">${esc(m.message)}</div></div><div class="actions"></div>`;
+  for (const [label, cls, fn] of buttons) {
+    const b = document.createElement('button');
+    b.textContent = label; b.className = cls;
+    b.onclick = () => act(b, fn);
+    el.querySelector('.actions').append(b);
+  }
+  return el;
+}
+function watchSiteMessages() {
+  const col = collection(db, 'siteMessages');
+  const byDate = (snap) => snap.docs.sort((a, b) => (b.data().createdAt?.toMillis?.() ?? 0) - (a.data().createdAt?.toMillis?.() ?? 0));
+  unsubs.push(onSnapshot(query(col, where('status', '==', 'new')), (snap) => {
+    const docs = byDate(snap);
+    $('siteMessages').replaceChildren(...docs.map((d) => siteMessageCard(d, [
+      ['Marquer traité', 'ok', () => updateDoc(doc(db, 'siteMessages', d.id), { status: 'done' })],
+    ])));
+    if (!docs.length) $('siteMessages').innerHTML = '<p class="muted">Aucun nouveau message.</p>';
+    $('cSiteMessages').textContent = snap.size ? `(${snap.size})` : '';
+  }, (e) => { $('siteMessages').innerHTML = `<p class="err">${esc(e.code)}</p>`; }));
+  unsubs.push(onSnapshot(query(col, where('status', '==', 'done')), (snap) => {
+    const docs = byDate(snap).slice(0, 50);
+    $('siteMessagesDone').replaceChildren(...docs.map((d) => siteMessageCard(d, [
+      ['Supprimer', '', () => deleteDoc(doc(db, 'siteMessages', d.id))],
+    ])));
+    if (!docs.length) $('siteMessagesDone').innerHTML = '<p class="muted">Aucun message traité.</p>';
+  }, (e) => { $('siteMessagesDone').innerHTML = `<p class="err">${esc(e.code)}</p>`; }));
 }
 
 // ---------- Clients inscrits ----------
@@ -400,6 +498,8 @@ function watchLists() {
       <div class="muted">${esc(from.phone ?? '')} · ${esc(when(f.createdAt))} · version ${esc(f.appVersion)} · ${esc(f.platform)}</div>
       <div>${esc(f.message)}</div>${f.photo ? '<div class="muted">Capture jointe (visible dans l’application admin)</div>' : ''}`;
   });
+  watchSiteReviews();
+  watchSiteMessages();
   const since = Timestamp.fromMillis(Date.now() - 7 * 864e5);
   unsubs.push(onSnapshot(query(collection(db, 'requests'), where('createdAt', '>=', since), orderBy('createdAt', 'desc'), limit(300)), (snap) => {
     $('requests').innerHTML = snap.docs.map((d) => {

@@ -728,6 +728,77 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // ---------- siteReviews/{id} : avis laissés sur le site web ----------
+    // N'importe quel visiteur peut envoyer un avis (sans compte). Il reste caché
+    // (« pending ») jusqu'à ce que l'admin le publie (« approved ») ou le refuse.
+    // Seuls les avis publiés sont lisibles par tout le monde.
+    match /siteReviews/{reviewId} {
+      allow create: if request.resource.data.keys().hasOnly(
+             ['name', 'city', 'role', 'stars', 'message', 'lang', 'status', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.city is string
+        && request.resource.data.city.size() <= 40
+        && request.resource.data.role in ['client', 'artisan', 'visitor']
+        && request.resource.data.stars is int
+        && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 10
+        && request.resource.data.message.size() <= 500
+        && request.resource.data.lang in ['ar', 'fr']
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      allow read: if resource.data.status == 'approved' || isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['approved', 'rejected'];
+      allow delete: if isAdmin();
+    }
+
+    // ---------- siteStats : chiffres affichés sur le site ----------
+    // public : écrit par l'admin (page admin) ; visits : +1 par visite, rien d'autre
+    match /siteStats/public {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['users', 'clients', 'artisans', 'jobs', 'updatedAt'])
+        && request.resource.data.users is int && request.resource.data.users >= 0
+        && request.resource.data.clients is int && request.resource.data.clients >= 0
+        && request.resource.data.artisans is int && request.resource.data.artisans >= 0
+        && request.resource.data.jobs is int && request.resource.data.jobs >= 0
+        && request.resource.data.updatedAt == request.time;
+    }
+    match /siteStats/visits {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count == 1;
+      allow update: if request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count == resource.data.count + 1;
+    }
+
+    // ---------- siteMessages/{id} : formulaire « Contact » du site (lu par l'admin seulement) ----------
+    match /siteMessages/{messageId} {
+      allow create: if request.resource.data.keys().hasOnly(
+             ['name', 'contact', 'topic', 'message', 'lang', 'status', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.contact is string
+        && request.resource.data.contact.size() >= 6
+        && request.resource.data.contact.size() <= 80
+        && request.resource.data.topic in ['question', 'artisan', 'partner', 'other']
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 10
+        && request.resource.data.message.size() <= 1000
+        && request.resource.data.lang in ['ar', 'fr']
+        && request.resource.data.status == 'new'
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['new', 'done'];
+    }
+
     // Tout le reste est fermé pour l'instant.
     match /{document=**} {
       allow read, write: if false;

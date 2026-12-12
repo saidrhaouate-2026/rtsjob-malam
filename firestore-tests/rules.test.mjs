@@ -6,7 +6,7 @@ import {
 } from '@firebase/rules-unit-testing';
 import {
   doc, setDoc, updateDoc, getDoc, getDocs, deleteDoc, writeBatch, serverTimestamp, Timestamp,
-  collection, query, where, runTransaction,
+  collection, query, where, runTransaction, increment,
 } from 'firebase/firestore';
 
 let env;
@@ -831,4 +831,91 @@ test('admin : lit les offres et les discussions (lecture seule)', async () => {
   await assertFails(updateDoc(doc(admin(), 'requests/r1/offers/youssef'), { price: 1 }));
   // Un autre utilisateur ne lit toujours rien.
   await assertFails(getDocs(collection(other(), 'requests/r1/offers')));
+});
+
+// ---------------- Avis laissés sur le site web ----------------
+const siteReview = (o = {}) => ({
+  name: 'Fatima', city: 'Tanger', role: 'client', stars: 5,
+  message: 'Le plombier est venu en 30 minutes, très bien.', lang: 'fr',
+  status: 'pending', createdAt: serverTimestamp(), ...o,
+});
+
+test('avis du site : envoyé par un visiteur, caché jusqu’à la validation de l’admin', async () => {
+  await seedAdmin();
+  const anon = () => env.unauthenticatedContext().firestore();
+  await assertSucceeds(setDoc(doc(anon(), 'siteReviews/a'), siteReview()));
+  await assertSucceeds(setDoc(doc(said(), 'siteReviews/b'), siteReview({ role: 'artisan', lang: 'ar', city: '' })));
+  await assertFails(setDoc(doc(anon(), 'siteReviews/c'), siteReview({ status: 'approved' })));
+  await assertFails(setDoc(doc(anon(), 'siteReviews/d'), siteReview({ stars: 6 })));
+  await assertFails(setDoc(doc(anon(), 'siteReviews/e'), siteReview({ stars: 4.5 })));
+  await assertFails(setDoc(doc(anon(), 'siteReviews/f'), siteReview({ message: 'court' })));
+  await assertFails(setDoc(doc(anon(), 'siteReviews/g'), siteReview({ message: 'x'.repeat(501) })));
+  await assertFails(setDoc(doc(anon(), 'siteReviews/h'), siteReview({ name: 'A' })));
+  await assertFails(setDoc(doc(anon(), 'siteReviews/i'), siteReview({ role: 'admin' })));
+  await assertFails(setDoc(doc(anon(), 'siteReviews/j'), siteReview({ extra: 1 })));
+  // en attente : invisible pour le public, visible pour l'admin
+  await assertFails(getDoc(doc(anon(), 'siteReviews/a')));
+  await assertFails(getDocs(collection(anon(), 'siteReviews')));
+  await assertSucceeds(getDoc(doc(admin(), 'siteReviews/a')));
+  // seul l'admin publie, et ne change que le statut
+  await assertFails(updateDoc(doc(anon(), 'siteReviews/a'), { status: 'approved' }));
+  await assertFails(updateDoc(doc(said(), 'siteReviews/b'), { status: 'approved' }));
+  await assertFails(updateDoc(doc(admin(), 'siteReviews/a'), { message: 'modifié' }));
+  await assertSucceeds(updateDoc(doc(admin(), 'siteReviews/a'), { status: 'approved' }));
+  // publié : lisible par tous, avec la requête de la page « Avis »
+  await assertSucceeds(getDoc(doc(anon(), 'siteReviews/a')));
+  await assertSucceeds(getDocs(query(collection(anon(), 'siteReviews'), where('status', '==', 'approved'))));
+  await assertFails(deleteDoc(doc(anon(), 'siteReviews/a')));
+  await assertSucceeds(deleteDoc(doc(admin(), 'siteReviews/b')));
+});
+
+// ---------------- Messages envoyés par la page « Contact » du site ----------------
+const siteMessage = (o = {}) => ({
+  name: 'Youssef', contact: '+212600000000', topic: 'question',
+  message: 'Bonjour, quand sortira la version iPhone ?', lang: 'fr',
+  status: 'new', createdAt: serverTimestamp(), ...o,
+});
+
+test('message du site : tout le monde envoie, seul l’admin lit', async () => {
+  await seedAdmin();
+  const anon = () => env.unauthenticatedContext().firestore();
+  await assertSucceeds(setDoc(doc(anon(), 'siteMessages/a'), siteMessage()));
+  await assertSucceeds(setDoc(doc(said(), 'siteMessages/b'), siteMessage({ topic: 'artisan', lang: 'ar', contact: 'ali@example.com' })));
+  await assertFails(setDoc(doc(anon(), 'siteMessages/c'), siteMessage({ status: 'done' })));
+  await assertFails(setDoc(doc(anon(), 'siteMessages/d'), siteMessage({ contact: '' })));
+  await assertFails(setDoc(doc(anon(), 'siteMessages/e'), siteMessage({ topic: 'spam' })));
+  await assertFails(setDoc(doc(anon(), 'siteMessages/f'), siteMessage({ message: 'x'.repeat(1001) })));
+  await assertFails(setDoc(doc(anon(), 'siteMessages/g'), siteMessage({ extra: true })));
+  // personne d'autre que l'admin ne lit les messages (numéros, e-mails)
+  await assertFails(getDoc(doc(anon(), 'siteMessages/a')));
+  await assertFails(getDoc(doc(said(), 'siteMessages/b')));
+  await assertFails(getDocs(collection(anon(), 'siteMessages')));
+  await assertSucceeds(getDoc(doc(admin(), 'siteMessages/a')));
+  await assertFails(updateDoc(doc(said(), 'siteMessages/b'), { status: 'done' }));
+  await assertFails(updateDoc(doc(admin(), 'siteMessages/a'), { message: 'modifié' }));
+  await assertSucceeds(updateDoc(doc(admin(), 'siteMessages/a'), { status: 'done' }));
+  await assertFails(deleteDoc(doc(anon(), 'siteMessages/a')));
+  await assertSucceeds(deleteDoc(doc(admin(), 'siteMessages/a')));
+});
+
+// ---------------- Chiffres affichés sur le site ----------------
+test('chiffres du site : lus par tous, écrits par l’admin ; visites +1 seulement', async () => {
+  await seedAdmin();
+  const anon = () => env.unauthenticatedContext().firestore();
+  const stats = (o = {}) => ({ users: 120, clients: 100, artisans: 20, jobs: 35, updatedAt: serverTimestamp(), ...o });
+  await assertFails(setDoc(doc(anon(), 'siteStats/public'), stats()));
+  await assertFails(setDoc(doc(said(), 'siteStats/public'), stats()));
+  await assertFails(setDoc(doc(admin(), 'siteStats/public'), stats({ users: -1 })));
+  await assertFails(setDoc(doc(admin(), 'siteStats/public'), stats({ extra: 1 })));
+  await assertSucceeds(setDoc(doc(admin(), 'siteStats/public'), stats()));
+  await assertSucceeds(getDoc(doc(anon(), 'siteStats/public')));
+  // visites
+  await assertFails(setDoc(doc(anon(), 'siteStats/visits'), { count: 500 }));
+  await assertSucceeds(setDoc(doc(anon(), 'siteStats/visits'), { count: 1 }));
+  await assertSucceeds(updateDoc(doc(anon(), 'siteStats/visits'), { count: increment(1) }));
+  await assertFails(updateDoc(doc(anon(), 'siteStats/visits'), { count: 1000 }));
+  await assertFails(updateDoc(doc(anon(), 'siteStats/visits'), { count: increment(2) }));
+  await assertFails(deleteDoc(doc(anon(), 'siteStats/visits')));
+  await assertFails(setDoc(doc(anon(), 'siteStats/autre'), { count: 1 }));
+  await assertSucceeds(getDoc(doc(anon(), 'siteStats/visits')));
 });

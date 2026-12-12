@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hand – contact</title>
+<meta name="claude:search" content="Page contact du site Hand avec formulaire (nom, téléphone ou e-mail, sujet, message) et adresse e-mail. Bleu et blanc, en arabe et en français.">
+<meta name="description" content="Contactez l'équipe Hand : question, idée ou partenariat. Application de mise en relation clients et artisans à Tanger.">
+<link rel="canonical" href="https://handmaroc.com/contact">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hand">
+<meta property="og:title" content="Hand – contact">
+<meta property="og:description" content="Contactez l'équipe Hand : question, idée ou partenariat. Application de mise en relation clients et artisans à Tanger.">
+<meta property="og:image" content="https://handmaroc.com/img/partage.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2563EB">
+<link rel="icon" href="icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="icone.png" alt=""><b>Hand</b></a>
+    <div class="links"><a href="index.html"><span class="ar">الرئيسية</span><span class="fr">Accueil</span></a><a href="clients.html"><span class="ar">للزبائن</span><span class="fr">Clients</span></a><a href="artisans.html"><span class="ar">للحرفيين</span><span class="fr">Artisans</span></a><a href="avis.html"><span class="ar">الآراء</span><span class="fr">Avis</span></a><a href="contact.html" aria-current=page><span class="ar">اتصل بنا</span><span class="fr">Contact</span></a></div>
+    <a class="btn b-or cta-s" style="min-height:44px;padding:6px 16px" href="https://play.google.com/store/apps/details?id=ma.rtsjob.malem"><span class="ar">حمّل التطبيق</span><span class="fr">Télécharger</span></a>
+    <button class="lang" id="lang" type="button" aria-label="Changer de langue / تبديل اللغة"><span class="ar">Français</span><span class="fr">العربية</span></button>
+  </div>
+</nav>
+<div class="mnav"><div class="wrap"><a href="index.html"><span class="ar">الرئيسية</span><span class="fr">Accueil</span></a><a href="clients.html"><span class="ar">للزبائن</span><span class="fr">Clients</span></a><a href="artisans.html"><span class="ar">للحرفيين</span><span class="fr">Artisans</span></a><a href="avis.html"><span class="ar">الآراء</span><span class="fr">Avis</span></a><a href="contact.html" aria-current=page><span class="ar">اتصل بنا</span><span class="fr">Contact</span></a></div></div>
+<header class="phero">
+  <div class="wrap">
+    <div>
+      <h1 class="ar">تواصل معنا</h1><h1 class="fr">Contactez-nous</h1>
+      <p class="ar">سؤال، أو اقتراح، أو رغبة في الشراكة؟ اكتب لنا، وسيرد عليك فريق Hand في أقرب وقت.</p><p class="fr">Une question, une idée, un partenariat ? Écrivez-nous, l’équipe Hand vous répond rapidement.</p>
+    </div>
+    <div>
+      <p style="margin:0 0 8px"><span class="ar">أو مباشرة عبر البريد الإلكتروني:</span><span class="fr">Ou directement par e-mail :</span></p>
+      <p style="margin:0"><a style="color:#fff;font-weight:800" href="mailto:hand.app.contact@gmail.com">hand.app.contact@gmail.com</a></p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap pband" style="align-items:start">
+    <form class="form" id="f" novalidate style="grid-template-columns:1fr">
+      <label><span class="ar">الاسم</span><span class="fr">Prénom et nom</span><input id="fName" maxlength="40" autocomplete="name" required></label>
+      <label><span class="ar">الهاتف أو البريد الإلكتروني (للرد عليك)</span><span class="fr">Téléphone ou e-mail (pour vous répondre)</span><input id="fContact" maxlength="80" autocomplete="tel" required></label>
+      <label><span class="ar">الموضوع</span><span class="fr">Sujet</span><select id="fTopic">
+        <option value="question">Question · سؤال</option><option value="artisan">Je suis artisan · أنا حرفي</option>
+        <option value="partner">Partenariat · شراكة</option><option value="other">Autre · موضوع آخر</option></select></label>
+      <label><span class="ar">الرسالة</span><span class="fr">Message</span><textarea id="fMsg" maxlength="1000" required></textarea></label>
+      <label class="hp" aria-hidden="true">Site web<input id="fWeb" tabindex="-1" autocomplete="off"></label>
+      <button class="btn b-bl" type="submit" id="fSend"><span class="ar">أرسل الرسالة</span><span class="fr">Envoyer le message</span></button>
+      <p class="msg" id="fMsgOut" role="status"></p>
+    </form>
+    <div>
+      <img src="img/ai/electricien.webp" alt="" loading="lazy">
+      <p class="ar" class="ill" style="margin-top:14px">لا يطّلع على معلوماتك إلا فريق Hand، ولا نستعملها إلا للرد عليك.</p><p class="fr" class="ill" style="margin-top:14px">Vos coordonnées sont lues uniquement par l’équipe Hand, pour vous répondre.</p>
+    </div>
+  </div>
+</section>
+<section class="band dl">
+  <div class="wrap">
+    <img src="icone.png" alt="Hand">
+    <h2 class="ar">حمّل Hand الآن</h2><h2 class="fr">Téléchargez Hand</h2>
+    <p class="ar">مجاني على أندرويد. التسجيل برقم الهاتف أو بحساب Google.</p><p class="fr">Gratuit sur Android. Inscription avec votre numéro de téléphone ou votre compte Google.</p>
+    <a class="btn b-or" href="https://play.google.com/store/apps/details?id=ma.rtsjob.malem"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 2.5v19c0 .4.4.6.7.4l16.5-9.5c.3-.2.3-.6 0-.8L4.7 2.1c-.3-.2-.7 0-.7.4z"/></svg> Google Play</a>
+  </div>
+</section>
+<footer>
+  <div class="wrap">
+    <a class="brand" href="index.html" style="color:var(--ink)"><img src="icone.png" alt="" style="background:var(--blue)"><b>Hand</b></a>
+    <a href="confidentialite"><span class="ar">سياسة الخصوصية</span><span class="fr">Politique de confidentialité</span></a>
+    <a href="conditions"><span class="ar">شروط الاستعمال</span><span class="fr">Conditions d'utilisation</span></a>
+    <a href="suppression-compte"><span class="ar">حذف الحساب</span><span class="fr">Supprimer mon compte</span></a>
+    <span>© 2026 RTSJOB — Tanger, Maroc — <a href="mailto:hand.app.contact@gmail.com">hand.app.contact@gmail.com</a></span>
+  </div>
+</footer>
+<script src="site.js"></script>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const lang = () => document.documentElement.lang;
+const T = {
+  ar: { sent: 'شكراً! وصلتنا رسالتك وسنرد عليك في أقرب وقت.', bad: 'اكتب اسمك، ورقم الهاتف أو البريد الإلكتروني، ورسالة من 10 أحرف على الأقل.',
+        fail: 'تعذّر إرسال الرسالة. حاول لاحقاً، أو راسلنا عبر البريد الإلكتروني.', offline: 'يعمل هذا النموذج فقط على الموقع المنشور على الإنترنت.' },
+  fr: { sent: 'Merci ! Votre message a bien été reçu, nous vous répondrons rapidement.', bad: 'Indiquez votre nom, un téléphone ou un e-mail, et un message d’au moins 10 caractères.',
+        fail: 'Envoi impossible. Réessayez plus tard ou écrivez-nous par e-mail.', offline: 'Le formulaire fonctionne uniquement sur le site en ligne.' },
+};
+let db = null, fs = null;
+$('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const L = T[lang()] ?? T.fr, out = $('fMsgOut');
+  out.className = 'msg'; out.textContent = '';
+  if ($('fWeb').value) return;
+  const name = $('fName').value.trim(), contact = $('fContact').value.trim(), msg = $('fMsg').value.trim();
+  if (name.length < 2 || contact.length < 6 || msg.length < 10) { out.className = 'msg err'; out.textContent = L.bad; return; }
+  if (!db) { out.className = 'msg err'; out.textContent = L.offline; return; }
+  $('fSend').disabled = true;
+  try {
+    await fs.addDoc(fs.collection(db, 'siteMessages'), {
+      name: name.slice(0, 40), contact: contact.slice(0, 80), topic: $('fTopic').value,
+      message: msg.slice(0, 1000), lang: lang() === 'ar' ? 'ar' : 'fr', status: 'new', createdAt: fs.serverTimestamp(),
+    });
+    $('f').reset();
+    out.className = 'msg ok'; out.textContent = L.sent;
+  } catch (err) { out.className = 'msg err'; out.textContent = L.fail; }
+  finally { $('fSend').disabled = false; }
+});
+try {
+  const cfg = await (await fetch('/__/firebase/init.json')).json();
+  const { initializeApp } = await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js');
+  fs = await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
+  db = fs.getFirestore(initializeApp(cfg));
+} catch (e) { /* aperçu hors ligne */ }
+</script>
+</body>
+</html>
