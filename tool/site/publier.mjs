@@ -153,7 +153,7 @@ function localize(file, src, lang) {
 
   // Bouton de langue → lien vers la même page dans l'autre langue.
   h = setTag(h, /<button class="lang" id="lang"[^>]*>[\s\S]*?<\/button>/,
-    `<a class="lang" id="lang" href="${URL[other][file] || './'}" hreflang="${other}" lang="${other}">${lang === 'ar' ? 'Français' : 'العربية'}</a>`, 'bouton de langue');
+    `<a class="lang" id="lang" href="${URL[other][file] || './'}" hreflang="${other}" lang="${other}" aria-label="${lang === 'ar' ? 'Français' : 'العربية'}"><span class="l-long">${lang === 'ar' ? 'Français' : 'العربية'}</span><span class="l-short" aria-hidden="true">${lang === 'ar' ? 'FR' : 'عربي'}</span></a>`, 'bouton de langue');
 
   // Liens internes : adresses propres, dans la même langue.
   h = h.replace(/href="([\w-]+)\.html(#[^"]*)?"/g, (x, base, frag = '') => {
