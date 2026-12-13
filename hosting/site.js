@@ -105,3 +105,28 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     });
   }
 }
+
+// Recherche et filtres (pages Métiers et Conseils) : <div class="filt" data-items=".mcard">
+document.querySelectorAll('.filt').forEach((box) => {
+  const items = [...document.querySelectorAll(box.dataset.items)];
+  const inputs = [...box.querySelectorAll('input[type=search]')];
+  const chips = [...box.querySelectorAll('.fchips button')];
+  const none = [...box.querySelectorAll('.fnone')];
+  const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ًͯ-ْـ]/g, '')
+    .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[’']/g, ' ');
+  const text = items.map((el) => norm(el.textContent + ' ' + (el.dataset.k || '')));
+  let cat = 'all';
+  const apply = () => {
+    const q = norm(inputs.map((i) => i.value).join(' ')).trim().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    items.forEach((el, i) => {
+      const ok = (cat === 'all' || el.dataset.cat === cat) && q.every((w) => text[i].includes(w));
+      el.hidden = !ok; if (ok) shown++;
+    });
+    none.forEach((p) => { p.hidden = shown > 0; });
+  };
+  inputs.forEach((i) => i.addEventListener('input', apply));
+  chips.forEach((b) => b.addEventListener('click', () => {
+    cat = b.dataset.f; chips.forEach((c) => { const on = c === b; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); }); apply();
+  }));
+});

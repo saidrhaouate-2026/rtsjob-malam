@@ -500,3 +500,26 @@ footer .social a:hover{background:var(--blue);border-color:var(--blue);color:#ff
 .mcard div{padding:14px 18px 18px}
 .mcard h2{font-size:20px!important;margin:0 0 6px!important}
 .mcard p{margin:0;color:var(--muted);font-size:15px}
+
+/* ---------- En-têtes photo des pages Métiers, Avis, Conseils, Contact */
+.phhero.ph-page{min-height:min(62vh,560px)}
+.phhero.ph-page .wrap{padding-block:96px 52px}
+.phhero .rating{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;margin-top:22px}
+.phhero .rating .big{font:800 clamp(44px,6vw,64px)/1 "Space Grotesk",Cairo,sans-serif}
+.phhero .rating .stars{color:var(--orange);font-size:26px;letter-spacing:2px}
+.phhero .rating p{margin:0;font-size:17px}
+.phhero .cinfo{font-size:16px!important;margin:16px 0 0!important;color:#D5DDF2}
+@media(max-width:860px){.phhero.ph-page{min-height:auto}.phhero.ph-page .wrap{padding-block:150px 36px}}
+
+/* ---------- Recherche et filtres (Métiers, Conseils) */
+.filt{display:grid;gap:14px;margin:4px 0 26px}
+.fsearch{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:0 16px;min-height:56px;max-width:560px;transition:border-color .2s,box-shadow .2s}
+.fsearch:focus-within{border-color:var(--blue);box-shadow:0 8px 22px #2563eb1f}
+.fsearch svg{width:22px;height:22px;color:var(--muted);flex:none}
+.fsearch input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:17px;color:var(--ink);min-height:52px}
+.fchips{display:flex;flex-wrap:wrap;gap:8px}
+.fchips button{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.fchips button:hover{border-color:var(--blue)}
+.fchips button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.fnone{margin:0;color:var(--muted);font-weight:600}
+.acards .acard[hidden],.mcards .mcard[hidden]{display:none}
