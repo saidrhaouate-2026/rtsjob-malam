@@ -46,7 +46,7 @@
     panel.addEventListener('click', (e) => { if (e.target.closest('a')) toggle(false); });
     document.addEventListener('click', (e) => { if (!panel.contains(e.target)) toggle(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { toggle(false); b.focus(); } });
-    matchMedia('(min-width: 761px)').addEventListener('change', () => toggle(false));
+    matchMedia('(min-width: 961px)').addEventListener('change', () => toggle(false));
   }
 }
 

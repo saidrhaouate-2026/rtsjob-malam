@@ -25,9 +25,9 @@ a.lang{display:inline-flex;align-items:center;justify-content:center;text-decora
 .lang{position:relative;min-height:34px;min-width:0;padding:0 11px;border-width:1.5px;border-radius:10px;font-size:14px;line-height:1}
 .lang::before{content:"";position:absolute;inset:-5px}
 .lang .l-short{display:none}
-@media(max-width:760px){.lang{min-width:40px;padding:0 9px}.lang .l-long{display:none}.lang .l-short{display:inline}}
+@media(max-width:960px){.lang{min-width:40px;padding:0 9px}.lang .l-long{display:none}.lang .l-short{display:inline}}
 .lang:focus-visible,.btn:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
-@media(max-width:760px){nav .links{display:none}.lang{margin-inline-start:auto}}
+@media(max-width:960px){nav .links{display:none}.lang{margin-inline-start:auto}}
 
 /* boutons */
 .btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:10px 24px;border-radius:16px;font-weight:800;text-decoration:none;font-size:17px}
@@ -106,7 +106,7 @@ footer a{color:var(--blue2)}
 /* navigation : page en cours */
 nav .links a[aria-current=page]{opacity:1;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:3px}
 nav .cta-s{flex:none}
-@media(max-width:760px){nav .cta-s{display:none}}
+@media(max-width:960px){nav .cta-s{display:none}}
 /* menu du téléphone : bouton ☰ dans la barre du haut, panneau qui s'ouvre dessous */
 .mnav{display:none}
 .burger{display:none;flex:none;width:44px;height:44px;border-radius:12px;border:2px solid #ffffff80;background:transparent;color:#fff;cursor:pointer;padding:0;align-items:center;justify-content:center}
@@ -118,7 +118,7 @@ nav .cta-s{flex:none}
 .menu-open .burger i{background:transparent}
 .menu-open .burger i::before{transform:translateY(7px) rotate(45deg)}
 .menu-open .burger i::after{transform:translateY(-7px) rotate(-45deg)}
-@media(max-width:760px){
+@media(max-width:960px){
   nav .wrap{gap:10px}
   .burger{display:inline-flex}
   .lang{margin-inline-start:auto}
@@ -491,3 +491,12 @@ footer .fnav a:hover,footer a:hover{color:#F2A33A}
 footer .fwa{color:#25D366}
 footer .social a{background:#ffffff14;border-color:#ffffff33;color:#fff}
 footer .social a:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* ---------- Page Métiers */
+.mcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.mcard{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;color:var(--ink);text-decoration:none;transition:transform .25s,box-shadow .25s,border-color .25s}
+.mcard:hover{transform:translateY(-3px);box-shadow:0 14px 30px #17211E14;border-color:var(--blue)}
+.mcard img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+.mcard div{padding:14px 18px 18px}
+.mcard h2{font-size:20px!important;margin:0 0 6px!important}
+.mcard p{margin:0;color:var(--muted);font-size:15px}
