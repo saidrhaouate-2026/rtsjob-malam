@@ -480,3 +480,14 @@ footer .brand{order:-2}
 @media(max-width:860px){.tsteps,.tcols{grid-template-columns:1fr}.tcols{gap:12px}}
 .trades a span{background:none;border:0;padding:0;border-radius:0}
 .tcols h2{font-size:clamp(26px,3vw,34px)}
+
+/* ---------- Pied de page noir */
+footer{background:#0A0A0A;border-top:0;color:#B9C0BD}
+footer a{color:#fff}
+footer a.brand{color:#fff!important}
+footer .fnav{border-color:#ffffff26}
+footer .fnav a{color:#fff}
+footer .fnav a:hover,footer a:hover{color:#F2A33A}
+footer .fwa{color:#25D366}
+footer .social a{background:#ffffff14;border-color:#ffffff33;color:#fff}
+footer .social a:hover{background:var(--blue);border-color:var(--blue);color:#fff}
