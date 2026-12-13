@@ -1,4 +1,4 @@
-/* Hand – Administration : tableau de bord moderne (v3, sans 3D)
+/* Hand – Administration : tableau de bord moderne (v3.2, sans 3D)
    À coller à la fin du <script> de la page admin, ou à charger juste avant </body>.
    Ne modifie pas votre code existant : il lit les chiffres et les listes déjà affichés. */
 (function () {
@@ -212,7 +212,12 @@
     const fix = s => { const v = s.textContent.replace(/[()\s]/g, ''); if (v !== s.textContent) s.textContent = v; s.classList.toggle('hm-neutral', s.id === 'cClients'); };
     $$('button span', tabs).forEach(s => { fix(s); new MutationObserver(() => fix(s)).observe(s, { childList: true, characterData: true, subtree: true }); });
     /* un clic manuel sur un onglet enlève le filtre */
-    tabs.addEventListener('click', e => { if (e.isTrusted && e.target.closest('button')) { filter = null; applyFilter(); } }, true);
+    tabs.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-tab]'); if (!e.isTrusted || !btn) return;
+      filter = null; applyFilter();
+      /* la liste s'affiche sous le tableau de bord : on y descend automatiquement */
+      setTimeout(() => { const t = document.getElementById('tab-' + btn.dataset.tab); if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); t.classList.remove('hm-flash'); void t.offsetWidth; t.classList.add('hm-flash'); } }, 30);
+    }, true);
   }
 
   /* ---------------- Lecture des listes ---------------- */
@@ -675,6 +680,7 @@
 
   /* ---------------- Notifications (son + bulle + notification système) ---------------- */
   let audio = null, sound = pref('sound') === '1', unread = 0;
+  const T0 = Date.now(), warming = () => Date.now() - T0 < 10000;
   const soundBtn = $('#hm-sound'), baseTitle = document.title;
   const ensureAudio = () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) { } };
   const beep = () => { if (!audio) return; const t = audio.currentTime; [880, 1318.5].forEach((f, i) => { const o = audio.createOscillator(), g = audio.createGain(), s0 = t + i * .16; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, s0); g.gain.exponentialRampToValueAtTime(.22, s0 + .02); g.gain.exponentialRampToValueAtTime(.0001, s0 + .28); o.connect(g); g.connect(audio.destination); o.start(s0); o.stop(s0 + .3); }); };
@@ -699,7 +705,7 @@
   let seenReq = null;
   const watchReq = () => {
     const rows = $$('#requests tr').filter(tr => tr.cells[5]);
-    if (!seenReq || !seenReq.size) { seenReq = new Set(rows.map(reqKey)); return; }
+    if (!seenReq || !seenReq.size || warming()) { seenReq = new Set(rows.map(reqKey)); return; }
     const fresh = rows.filter(tr => !seenReq.has(reqKey(tr)));
     rows.forEach(tr => seenReq.add(reqKey(tr)));
     if (fresh.length > 3) notify(`${fresh.length} nouvelles demandes`, () => openTab('requests'));
@@ -711,7 +717,7 @@
   const watchTodo = () => {
     if (!stats) return; const now = {}; $$('.stat', stats).forEach(c => { const l = ($('.l', c)?.textContent || '').trim(); if (TODO[l]) now[l] = +($('.n', c)?.textContent || 0) || 0; });
     if (!Object.keys(now).length) return;
-    if (seenTodo) Object.entries(now).forEach(([l, v]) => { if (v > (seenTodo[l] ?? v)) notify(`${TODO_MSG[l] || l} (${v})`, () => openTab(TODO[l][0])); });
+    if (seenTodo && !warming()) Object.entries(now).forEach(([l, v]) => { if (v > (seenTodo[l] ?? v)) notify(`${TODO_MSG[l] || l} (${v})`, () => openTab(TODO[l][0])); });
     seenTodo = now;
   };
   watchReq(); watchTodo();
