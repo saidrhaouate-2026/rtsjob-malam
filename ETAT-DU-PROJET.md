@@ -37,6 +37,7 @@
 | Firebase Hosting | handmaroc.com et www.handmaroc.com « Connecté » | 12/12 |
 | Site | Site Hand en ligne (accueil, clients, artisans, avis, contact) | 12/12 |
 | Site | « Bientôt sur Google Play » + liste « Prévenez-moi » (`siteWaitlist`, onglet admin), Hand en bref, captures en français, WhatsApp, réseaux sociaux, QR code | 12/12 |
+| Site | SEO : textes alternatifs des 16 métiers, schema Service sur les pages métiers, réseaux sociaux (sameAs) et téléphone dans Organization, dates réelles dans le sitemap (historique git complet au déploiement), description + canonical des pages légales. Reste : enrichir le contenu des pages métiers et publier de nouveaux articles « Conseils » (relecture du porteur) | 13/12 |
 | Google Cloud | Branding OAuth validé et publié (accueil, confidentialité et conditions sur handmaroc.com ; domaines autorisés malam-a1f50.web.app + handmaroc.com) | 13/12 |
 | Firebase Auth | handmaroc.com dans les domaines autorisés | 13/12 |
 | Google Cloud | Alerte de budget créée (projet en formule Blaze) | 13/12 |
