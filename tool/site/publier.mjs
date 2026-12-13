@@ -92,6 +92,9 @@ const ALT = {
   'ai/peinture-bicolore': ['جدار بلونين وقوس مصبوغ بالأخضر الزيتوني (صورة توضيحية)', 'Mur bicolore et arche peinte en vert olive (photo d’illustration)'],
   'ai/peinture-chaux': ['جدار بتأثير الجير بلون رملي (صورة توضيحية)', 'Mur à la chaux couleur sable (photo d’illustration)'],
   'ai/peinture-tadelakt': ['حمام بجدران من التدلاكت (صورة توضيحية)', 'Salle de bain en tadelakt (photo d’illustration)'],
+  'ai/menage-salon': ['صالون مغربي نظيف وجاهز لرمضان (صورة توضيحية)', 'Salon marocain propre et rangé avant Ramadan (photo d’illustration)'],
+  'ai/menage-cuisine': ['مطبخ نظيف وخزائن مرتبة (صورة توضيحية)', 'Cuisine propre et placards rangés (photo d’illustration)'],
+  'ai/menage-produits': ['أدوات التنظيف: قفازات ومناديل وفرشاة وممسحة مطاطية (صورة توضيحية)', 'Matériel de ménage : gants, chiffons, brosse et raclette (photo d’illustration)'],
   'ai/demenagement': ['عمال نقل الأثاث (صورة توضيحية)', 'Déménageurs transportant des meubles (photo d’illustration)'],
 };
 
