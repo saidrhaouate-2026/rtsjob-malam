@@ -523,3 +523,7 @@ footer .social a:hover{background:var(--blue);border-color:var(--blue);color:#ff
 .fchips button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .fnone{margin:0;color:var(--muted);font-weight:600}
 .acards .acard[hidden],.mcards .mcard[hidden]{display:none}
+/* Photos dans les articles « Conseils » */
+.prose .afig{margin:6px 0 18px}
+.prose .afig img{display:block;width:100%;height:auto;border-radius:16px;background:#e6e1d6}
+.prose .afig figcaption{margin-top:8px;font-size:13px;color:var(--muted,#4D5A56)}

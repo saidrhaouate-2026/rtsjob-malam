@@ -87,6 +87,11 @@ const ALT = {
   'ai/electromenager': ['تقني يصلح جهازاً منزلياً (صورة توضيحية)', 'Technicien réparant un appareil électroménager (photo d’illustration)'],
   'ai/jardinier': ['بستاني أثناء العمل (صورة توضيحية)', 'Jardinier entretenant un jardin (photo d’illustration)'],
   'ai/menage': ['عاملة تنظيف في منزل (صورة توضيحية)', 'Ménage et nettoyage d’un logement (photo d’illustration)'],
+  'ai/peinture-aqua': ['صالون بجدران بلون أزرق مخضرّ Aqua Splash (صورة توضيحية)', 'Salon aux murs bleu-vert Aqua Splash, couleur 2027 (photo d’illustration)'],
+  'ai/peinture-drenching': ['غرفة نوم مصبوغة كلها بلون الطوبي (صورة توضيحية)', 'Chambre entièrement peinte en terracotta, color drenching (photo d’illustration)'],
+  'ai/peinture-bicolore': ['جدار بلونين وقوس مصبوغ بالأخضر الزيتوني (صورة توضيحية)', 'Mur bicolore et arche peinte en vert olive (photo d’illustration)'],
+  'ai/peinture-chaux': ['جدار بتأثير الجير بلون رملي (صورة توضيحية)', 'Mur à la chaux couleur sable (photo d’illustration)'],
+  'ai/peinture-tadelakt': ['حمام بجدران من التدلاكت (صورة توضيحية)', 'Salle de bain en tadelakt (photo d’illustration)'],
   'ai/demenagement': ['عمال نقل الأثاث (صورة توضيحية)', 'Déménageurs transportant des meubles (photo d’illustration)'],
 };
 
@@ -201,7 +206,7 @@ function localize(file, src, lang) {
 
   // Textes alternatifs.
   h = h.replace(/<img\b[^>]*>/g, (tag) => {
-    const k = /src="img\/(?:fr\/)?([\w/]+)\.\w+"/.exec(tag)?.[1];
+    const k = /src="img\/(?:fr\/)?([\w/-]+)\.\w+"/.exec(tag)?.[1];
     if (!k || !ALT[k]) return tag;
     const alt = attr(ALT[k][lang === 'ar' ? 0 : 1]);
     return /\balt="/.test(tag) ? tag.replace(/\balt="[^"]*"/, `alt="${alt}"`) : tag.replace(/^<img/, `<img alt="${alt}"`);
@@ -244,7 +249,8 @@ function localize(file, src, lang) {
     }
     const date = PAGE[file]?.article;
     if (date) graph.push({ '@type': 'BlogPosting', headline: title, description: desc, inLanguage: lang, url: self, mainEntityOfPage: self,
-      datePublished: date, dateModified: PAGE[file].modified || date, image: SITE + 'img/partage.jpg',
+      datePublished: date, dateModified: PAGE[file].modified || date,
+      image: /<meta property="og:image" content="([^"]+)">/.exec(h)?.[1] || SITE + 'img/partage.jpg',
       author: { '@type': 'Organization', name: 'Hand', url: SITE }, publisher: { '@type': 'Organization', name: 'Hand', logo: { '@type': 'ImageObject', url: SITE + 'icone.png' } } });
   }
   const qa = [...h.matchAll(/<details\b[^>]*>\s*<summary\b[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)]
