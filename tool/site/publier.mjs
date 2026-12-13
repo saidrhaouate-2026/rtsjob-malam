@@ -141,6 +141,7 @@ function localize(file, src, lang) {
   h = setTag(h, /<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${attr(title)}">`, 'og:title');
   h = setTag(h, /<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${attr(desc)}">`, 'og:description');
   h = h.replace(/<meta name="claude:search" content="[^"]*">\n?/, '');
+  h = h.replace(/<meta name="hand:[\w-]+" content="[^"]*">\n?/g, '');
   h = setTag(h, /<link rel="canonical" href="[^"]*">/, [
     `<link rel="canonical" href="${self}">`,
     `<link rel="alternate" hreflang="ar" href="${SITE + URL.ar[file]}">`,
@@ -193,9 +194,13 @@ function localize(file, src, lang) {
       });
     }
   } else {
-    graph.push({ '@type': 'BreadcrumbList', itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Hand', item: home },
-      { '@type': 'ListItem', position: 2, name: CRUMB[file][lang === 'ar' ? 0 : 1], item: self }] });
+    const L = lang === 'ar' ? 0 : 1, parent = PAGE[file]?.parent;
+    const crumbs = [['Hand', home], ...(parent ? [[CRUMB[parent][L], SITE + URL[lang][parent]]] : []), [CRUMB[file][L], self]];
+    graph.push({ '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) });
+    const date = PAGE[file]?.article;
+    if (date) graph.push({ '@type': 'BlogPosting', headline: title, description: desc, inLanguage: lang, url: self, mainEntityOfPage: self,
+      datePublished: date, dateModified: PAGE[file].modified || date, image: SITE + 'img/partage.jpg',
+      author: { '@type': 'Organization', name: 'Hand', url: SITE }, publisher: { '@type': 'Organization', name: 'Hand', logo: { '@type': 'ImageObject', url: SITE + 'icone.png' } } });
   }
   const qa = [...h.matchAll(/<details\b[^>]*>\s*<summary\b[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)]
     .map(([, q, a]) => [text(q), text(a)]).filter(([q, a]) => q && a);
@@ -204,6 +209,34 @@ function localize(file, src, lang) {
   const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('</', '<\\/');
   return h.replace('</head>', `<script type="application/ld+json">${ld}</script>\n</head>`);
 }
+
+// ---------------------------------------------------------------- pages ajoutées (articles « Conseils »…)
+// Toute page de hosting/ qui a ces balises dans son <head> est publiée en deux langues, sans toucher à ce script :
+//   <meta name="hand:titre-ar" content="…"> <meta name="hand:desc-ar" content="…">
+//   <meta name="hand:titre-fr" content="…"> <meta name="hand:desc-fr" content="…">
+//   <meta name="hand:fil-ar" content="…">   <meta name="hand:fil-fr" content="…">   (nom court, fil d'Ariane)
+//   facultatif : <meta name="hand:parent" content="conseils.html">  (rubrique de la page)
+//                <meta name="hand:article" content="2026-12-13">     (date de publication d'un article)
+//                <meta name="hand:modifie" content="2027-01-20">     (date de mise à jour)
+// Adresses : conseils.html → /conseils (arabe) et /fr-conseils (français).
+const PAGE = {};
+const metaOf = (h, n) => {
+  const v = new RegExp(`<meta name="hand:${n}" content="([^"]*)">`).exec(h)?.[1];
+  return v && v.replace(/&(#?\w+);/g, (x, e) => ENT[e] ?? x);
+};
+for (const f of fs.readdirSync(SRC).filter((x) => x.endsWith('.html')).sort()) {
+  const h = fs.readFileSync(path.join(SRC, f), 'utf8');
+  const tf = metaOf(h, 'titre-fr');
+  if (!tf || META[f]) continue;
+  const need = ['titre-ar', 'desc-ar', 'desc-fr'].filter((n) => !metaOf(h, n));
+  if (need.length) throw new Error(`${f} : balise hand:${need.join(', hand:')} manquante`);
+  const base = f.slice(0, -5);
+  URL.ar[f] = base; URL.fr[f] = 'fr-' + base;
+  META[f] = { ar: [metaOf(h, 'titre-ar'), metaOf(h, 'desc-ar')], fr: [tf, metaOf(h, 'desc-fr')] };
+  CRUMB[f] = [metaOf(h, 'fil-ar') || META[f].ar[0], metaOf(h, 'fil-fr') || tf];
+  PAGE[f] = { parent: metaOf(h, 'parent'), article: metaOf(h, 'article'), modified: metaOf(h, 'modifie') };
+}
+for (const [f, p] of Object.entries(PAGE)) if (p.parent && !URL.ar[p.parent]) throw new Error(`${f} : rubrique ${p.parent} inconnue`);
 
 // ---------------------------------------------------------------- fabrication
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -215,7 +248,7 @@ for (const file of Object.keys(URL.ar)) {
     const name = (URL[lang][file] || 'index') + '.html';
     const html = localize(file, src, lang);
     fs.writeFileSync(path.join(OUT, name), html);
-    report.push(`${name.padEnd(18)} ${META[file][lang][0]}`);
+    report.push(`${name.padEnd(34)} ${META[file][lang][0]}`);
   }
 }
 // Page 404 : bilingue, jamais indexée.

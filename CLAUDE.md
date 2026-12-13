@@ -186,5 +186,8 @@ reste par distance GPS.)
 - Site web (handmaroc.com) : les pages de `hosting/` sont bilingues (classes `ar` / `fr`) et se
   modifient à la main. Au `firebase deploy`, `tool/site/publier.mjs` fabrique `dist-site/` (dossier
   réellement publié) : une page par langue (`/clients` arabe, `/fr-clients` français), titres et
-  descriptions SEO (tableau `META` du script, à compléter pour toute nouvelle page), hreflang,
-  schema.org, sitemap. Vérifier avec `node tool/site/publier.mjs` avant de déployer.
+  descriptions SEO, hreflang, schema.org, sitemap. Vérifier avec `node tool/site/publier.mjs` avant de déployer.
+- Nouvelle page ou nouvel article « Conseils » : copier un article existant (ex. `hosting/fuite-eau-que-faire.html`),
+  remplir les balises `<meta name="hand:titre-ar|desc-ar|titre-fr|desc-fr|fil-ar|fil-fr|parent|article">` du `<head>`
+  (lues par le script : aucune autre modification), puis ajouter la carte de l'article dans `hosting/conseils.html`.
+  Articles : pas de prix inventés, gestes sans danger seulement (électricité, gaz), relecture par le porteur du projet.
