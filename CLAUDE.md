@@ -187,3 +187,5 @@ reste par distance GPS.)
   remplir les balises `<meta name="hand:titre-ar|desc-ar|titre-fr|desc-fr|fil-ar|fil-fr|parent|article">` du `<head>`
   (lues par le script : aucune autre modification), puis ajouter la carte de l'article dans `hosting/conseils.html`.
   Articles : pas de prix inventés, gestes sans danger seulement (électricité, gaz), relecture par le porteur du projet.
+- **Mémoire du projet** : lire `ETAT-DU-PROJET.md` au début de chaque session (décisions du porteur,
+  ce qui est fait, ce qui reste) et le mettre à jour quand une étape change.
