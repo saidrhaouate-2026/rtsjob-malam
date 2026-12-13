@@ -38,6 +38,7 @@
 | Site | Site Hand en ligne (accueil, clients, artisans, avis, contact) | 12/12 |
 | Site | « Bientôt sur Google Play » + liste « Prévenez-moi » (`siteWaitlist`, onglet admin), Hand en bref, captures en français, WhatsApp, réseaux sociaux, QR code | 12/12 |
 | Site | SEO : textes alternatifs des 16 métiers, schema Service sur les pages métiers, réseaux sociaux (sameAs) et téléphone dans Organization, dates réelles dans le sitemap (historique git complet au déploiement), description + canonical des pages légales. Reste : enrichir le contenu des pages métiers et publier de nouveaux articles « Conseils » (relecture du porteur) | 13/12 |
+| Site | Article Conseils « Évier ou lavabo bouché : que faire ? » (AR/FR), validé par le porteur, lié depuis Conseils et la page plombier | 13/12 |
 | Google Cloud | Branding OAuth validé et publié (accueil, confidentialité et conditions sur handmaroc.com ; domaines autorisés malam-a1f50.web.app + handmaroc.com) | 13/12 |
 | Firebase Auth | handmaroc.com dans les domaines autorisés | 13/12 |
 | Google Cloud | Alerte de budget créée (projet en formule Blaze) | 13/12 |
@@ -60,3 +61,14 @@
 6. **iOS** (plus tard) : compte Apple Developer, fichier `GoogleService-Info.plist`, publication App Store.
 7. Après le lancement : améliorations proposées (profil artisan, prix habituel, demande urgente),
    plan de lancement dans le document « Hand – Plan de lancement et feuille de route ».
+
+## Idées en réflexion (pas encore décidées)
+
+- **Hand × RTSJOB** (idée du porteur, 13/12) : RTSJOB est une vraie société d'entretien de bâtiment et
+  d'aménagement, avec un bureau. Idée : la faire apparaître sur le site comme partenaire pour les gros
+  chantiers (rénovation complète, aménagement), par exemple une page « Projets de rénovation ».
+  - Garder la séparation : Hand = petits travaux par des artisans indépendants ; RTSJOB = chantiers
+    trop gros pour un seul artisan, pour que les artisans ne la voient pas comme une concurrente.
+  - Avantage : confiance (vraie société, vrai bureau), utile aussi pour la fiche Google Business.
+  - Moment conseillé : quand assez d'artisans seront inscrits.
+  - **Statut : le porteur y réfléchit encore. Ne rien construire sans sa décision.**
