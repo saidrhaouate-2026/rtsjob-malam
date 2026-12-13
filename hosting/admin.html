@@ -103,6 +103,18 @@
     <div id="stats" class="grid"></div>
     <p class="muted" id="statsAt"></p>
 
+    <h2>Notifications par e-mail</h2>
+    <div class="card">
+      <p class="muted" style="margin-top:0">Chaque message de la page Contact et chaque inscription « Prévenez-moi » est envoyé à
+        <b>hand.app.contact@gmail.com</b>. Collez ici le « mot de passe d’application » Google de ce compte (16 lettres).
+        Il est enregistré de façon sécurisée et ne s’affiche plus jamais.</p>
+      <form id="mailForm" style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="mailPwd" type="password" autocomplete="off" placeholder="xxxx xxxx xxxx xxxx" aria-label="Mot de passe d’application" style="flex:1;min-width:220px">
+        <button class="primary" type="submit">Enregistrer</button>
+      </form>
+      <p id="mailState" class="muted" style="margin-bottom:0"></p>
+    </div>
+
     <div class="tabs" role="tablist">
       <button data-tab="pending" class="on">Artisans à valider <span id="cPending"></span></button>
       <button data-tab="reports">Signalements <span id="cReports"></span></button>
@@ -229,6 +241,30 @@ onAuthStateChanged(auth, async (user) => {
   $('app').classList.remove('hidden');
   loadStats();
   watchLists();
+  watchMailInfo();
+});
+
+// ---------- Notifications par e-mail ----------
+function watchMailInfo() {
+  unsubs.push(onSnapshot(doc(db, 'config', 'mailInfo'), (snap) => {
+    const i = snap.data() ?? {};
+    const when = (t) => t?.toDate ? t.toDate().toLocaleString('fr-MA') : '';
+    const err = i.lastError && (!i.lastSentAt || (i.lastErrorAt && i.lastErrorAt.toMillis() > i.lastSentAt.toMillis()));
+    $('mailState').innerHTML = err
+      ? `<span class="err">Dernier envoi impossible (${esc(when(i.lastErrorAt))}) : ${esc(i.lastError)}</span>`
+      : i.lastSentAt ? `Dernier e-mail envoyé le ${esc(when(i.lastSentAt))} : ${esc(i.lastSubject ?? '')}`
+      : 'Aucun e-mail envoyé pour le moment.';
+  }, () => {}));
+}
+$('mailForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const v = $('mailPwd').value.replace(/\s/g, '');
+  if (v.length < 16) { $('mailState').innerHTML = '<span class="err">Le mot de passe d’application fait 16 lettres.</span>'; return; }
+  try {
+    await setDoc(doc(db, 'config', 'mail'), { appPassword: v, updatedAt: serverTimestamp() });
+    $('mailPwd').value = '';
+    $('mailState').textContent = 'Enregistré. Le prochain message du site sera envoyé par e-mail.';
+  } catch (err) { $('mailState').innerHTML = `<span class="err">Enregistrement impossible (${esc(err.code ?? '')}).</span>`; }
 });
 
 // ---------- Onglets ----------
@@ -631,5 +667,7 @@ async function openDetail(id) {
   }
 }
 </script>
+<!-- Tableau de bord moderne : lit les chiffres et listes déjà affichés -->
+<script src="admin-moderne.js"></script>
 </body>
 </html>

@@ -13,6 +13,7 @@ import {
 } from 'firebase-functions/v2/firestore';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { logger } from 'firebase-functions';
+import { createTransport } from 'nodemailer';
 import {
   ArtisanCandidate,
   counterEvent,
@@ -464,3 +465,66 @@ export const onArtisanWritten = onDocumentWritten(
     }
   },
 );
+
+// ---------- Notifications par e-mail (formulaire Contact et « Prévenez-moi » du site) ----------
+// Le mot de passe d'application Gmail est enregistré par l'admin (page admin) dans config/mail :
+// jamais dans le code. L'état du dernier envoi est rangé dans config/mailInfo (lu par l'admin).
+const MAIL_BOX = 'hand.app.contact@gmail.com';
+const TOPICS: Record<string, string> = {
+  question: 'Question', artisan: 'Je suis artisan', partner: 'Partenariat', other: 'Autre',
+};
+const oneLine = (v: unknown, max = 200) => String(v ?? '').replace(/[\r\n]+/g, ' ').trim().slice(0, max);
+
+async function mailToTeam(subject: string, lines: string[], replyTo?: string) {
+  const info = db.collection('config').doc('mailInfo');
+  const pass = (await db.collection('config').doc('mail').get()).get('appPassword');
+  if (typeof pass !== 'string' || pass.length < 16) {
+    logger.info('e-mail non envoyé : mot de passe d’application non enregistré');
+    await info.set({ lastError: 'Mot de passe d’application non enregistré', lastErrorAt: FieldValue.serverTimestamp() }, { merge: true });
+    return;
+  }
+  try {
+    await createTransport({ service: 'gmail', auth: { user: MAIL_BOX, pass: pass.replace(/\s/g, '') } }).sendMail({
+      from: `Site Hand <${MAIL_BOX}>`, to: MAIL_BOX, subject: oneLine(subject, 150), text: lines.join('\n'),
+      ...(replyTo ? { replyTo } : {}),
+    });
+    await info.set({ lastSentAt: FieldValue.serverTimestamp(), lastSubject: oneLine(subject, 150), lastError: FieldValue.delete() }, { merge: true });
+  } catch (e) {
+    const msg = oneLine((e as Error).message, 300);
+    logger.error('envoi e-mail impossible', msg);
+    await info.set({ lastError: msg, lastErrorAt: FieldValue.serverTimestamp() }, { merge: true });
+  }
+}
+
+const emailOf = (contact: string) => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact) ? contact : undefined);
+
+/** Nouveau message de la page Contact du site → e-mail à l'équipe. */
+export const onSiteMessageCreated = onDocumentCreated('siteMessages/{id}', async (event) => {
+  const m = event.data?.data();
+  if (!m) return;
+  const contact = oneLine(m.contact, 80);
+  await mailToTeam(`[Site Hand] Message de ${oneLine(m.name, 40)} (${TOPICS[m.topic] ?? 'Autre'})`, [
+    `Nom : ${oneLine(m.name, 40)}`,
+    `Contact : ${contact}`,
+    `Sujet : ${TOPICS[m.topic] ?? 'Autre'}`,
+    `Langue de la page : ${m.lang === 'ar' ? 'arabe' : 'français'}`,
+    '',
+    String(m.message ?? '').slice(0, 1000),
+    '',
+    '— Message reçu par la page Contact de handmaroc.com. Il est aussi dans la page admin (onglet « Messages du site »).',
+  ], emailOf(contact));
+});
+
+/** Nouvelle inscription « Prévenez-moi » du site → e-mail à l'équipe. */
+export const onSiteWaitlistCreated = onDocumentCreated('siteWaitlist/{id}', async (event) => {
+  const w = event.data?.data();
+  if (!w) return;
+  const role = w.role === 'artisan' ? 'artisan' : 'client';
+  await mailToTeam(`[Site Hand] « Prévenez-moi » : nouveau ${role}`, [
+    `Contact : ${oneLine(w.contact, 80)}`,
+    `Profil : ${role}`,
+    `Langue de la page : ${w.lang === 'ar' ? 'arabe' : 'français'}`,
+    '',
+    '— Inscrit sur handmaroc.com pour être prévenu de la sortie sur Google Play (page admin, onglet « Prévenez-moi »).',
+  ]);
+});
