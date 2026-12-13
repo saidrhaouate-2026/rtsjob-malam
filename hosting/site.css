@@ -539,3 +539,7 @@ footer .social a:hover{background:var(--blue);border-color:var(--blue);color:#ff
 @keyframes apin{0%,100%{translate:0 0}50%{translate:0 -4px}}
 @keyframes mepulse{0%{scale:.6;opacity:1}100%{scale:2.2;opacity:0}}
 @media(prefers-reduced-motion:reduce){.apin,.me-pulse{animation:none}}
+/* Photos dans les articles « Conseils » */
+.prose .afig{margin:6px 0 18px}
+.prose .afig img{display:block;width:100%;height:auto;border-radius:16px;background:#e6e1d6}
+.prose .afig figcaption{margin-top:8px;font-size:13px;color:var(--muted,#4D5A56)}
