@@ -1,0 +1,62 @@
+# Hand — état du projet (mémoire entre les sessions)
+
+> À lire au début de chaque session, et à mettre à jour quand une étape change.
+> Dernière mise à jour : 13 décembre 2026.
+
+## Décisions du porteur du projet (à respecter)
+
+- **Pendant la validation Google Play, l'application ne change pas.** Les améliorations de
+  l'application viendront après le lancement public.
+- **Toujours envoyer un APK de test au porteur du projet avant tout envoi à Google Play**
+  (« ENVOYER UN TEST POUR MOI AVANT PARTAGER AVEC GOOGLE PLAY STORE »).
+- Modifier `pubspec.yaml` sur `main` lance l'envoi à Google Play : le travail sur l'application
+  se fait sur une branche. Le site et les règles peuvent aller sur `main` (publication Firebase
+  automatique), **après accord du porteur sur un aperçu**.
+- **handmaroc.com est le seul site officiel.** malam-a1f50.web.app redirige vers handmaroc.com,
+  sauf la page admin (https://malam-a1f50.web.app/admin), qui reste là.
+- Ne jamais demander ni accepter les mots de passe (réseaux sociaux, LWS…).
+- Identifiants techniques à ne jamais changer : paquet `ma.rtsjob.malem`, paquet Dart `malem`,
+  projet Firebase `malam-a1f50`, clé `malem-upload.jks`.
+
+## Coordonnées publiques de Hand
+
+- E-mail : hand.app.contact@gmail.com
+- WhatsApp : +212 6 75 00 21 24
+- Facebook : https://www.facebook.com/share/1JTXPd9rnR/
+- Instagram : https://www.instagram.com/hand.app.contact/
+- TikTok : https://www.tiktok.com/@hand33213
+
+## Fait
+
+| Domaine | Étape | Date |
+|---|---|---|
+| Application | Étapes 1 à 9 du plan (CLAUDE.md §7) ; version 1.24.1 (47) envoyée en test sur Google Play | 11/12 |
+| Application | Vérification : analyse sans problème, 135 tests appli, 87 tests de règles, 10 tests des fonctions | 13/12 |
+| Domaine | handmaroc.com acheté chez LWS ; DNS : A @ 199.36.158.100, TXT hosting-site, TXT google-site-verification (ne jamais supprimer), CNAME www → malam-a1f50.web.app | 12/12 |
+| Search Console | Propriété de domaine handmaroc.com validée | 12/12 |
+| Firebase Hosting | handmaroc.com et www.handmaroc.com « Connecté » | 12/12 |
+| Site | Site Hand en ligne (accueil, clients, artisans, avis, contact) | 12/12 |
+| Site | « Bientôt sur Google Play » + liste « Prévenez-moi » (`siteWaitlist`, onglet admin), Hand en bref, captures en français, WhatsApp, réseaux sociaux, QR code | 12/12 |
+| Site | SEO : textes alternatifs des 16 métiers, schema Service sur les pages métiers, réseaux sociaux (sameAs) et téléphone dans Organization, dates réelles dans le sitemap (historique git complet au déploiement), description + canonical des pages légales. Reste : enrichir le contenu des pages métiers et publier de nouveaux articles « Conseils » (relecture du porteur) | 13/12 |
+| Google Cloud | Branding OAuth validé et publié (accueil, confidentialité et conditions sur handmaroc.com ; domaines autorisés malam-a1f50.web.app + handmaroc.com) | 13/12 |
+| Firebase Auth | handmaroc.com dans les domaines autorisés | 13/12 |
+| Google Cloud | Alerte de budget créée (projet en formule Blaze) | 13/12 |
+| Play Console | Site web de la fiche = https://handmaroc.com (d'après le porteur) | — |
+
+## À faire
+
+1. **Play Console** : vérifier que les règles de confidentialité = https://handmaroc.com/confidentialite
+   et que la suppression du compte = https://handmaroc.com/suppression-compte.
+2. **Test fermé** (13/12 : 5 testeurs inscrits sur 12 ; viser 15–20) : 12 testeurs pendant 14 jours de suite, puis demander l'accès à la production
+   (décision du porteur ; le compte de service n'envoie que sur les pistes de test).
+3. **LWS** : activer le renouvellement automatique de handmaroc.com.
+4. **Le jour du lancement public** :
+   - remettre les boutons « Télécharger sur Google Play » sur le site (aujourd'hui « Bientôt ») ;
+   - le porteur prévient les personnes de la liste « Prévenez-moi », puis la supprime (promis sur le site).
+5. **Prochaine version de l'application (après validation, APK de test d'abord)** : liens internes
+   vers handmaroc.com au lieu de malam-a1f50.web.app (`lib/features/invite/presentation/invite.dart`,
+   `lib/features/profile/domain/app_user.dart`, `lib/features/profile/presentation/profile_form_screen.dart`,
+   `test/features/requests/new_request_flow_test.dart`). En attendant, la redirection les fait marcher.
+6. **iOS** (plus tard) : compte Apple Developer, fichier `GoogleService-Info.plist`, publication App Store.
+7. Après le lancement : améliorations proposées (profil artisan, prix habituel, demande urgente),
+   plan de lancement dans le document « Hand – Plan de lancement et feuille de route ».
