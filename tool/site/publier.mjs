@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SRC = path.join(ROOT, 'hosting');
@@ -76,7 +77,42 @@ const ALT = {
   'ai/clim': ['تقني تكييف أثناء العمل (صورة توضيحية)', 'Technicien en climatisation (photo d’illustration)'],
   'ai/menuisier': ['نجّار في ورشته (صورة توضيحية)', 'Menuisier dans son atelier (photo d’illustration)'],
   'ai/cliente': ['زبونة تطلب حرفياً من هاتفها (صورة توضيحية)', 'Cliente qui demande un artisan sur son téléphone (photo d’illustration)'],
+  'ai/serrurier': ['مصلح أقفال أثناء العمل (صورة توضيحية)', 'Serrurier au travail sur une porte (photo d’illustration)'],
+  'ai/macon': ['بنّاء أثناء العمل (صورة توضيحية)', 'Maçon au travail sur un chantier (photo d’illustration)'],
+  'ai/carreleur': ['زلّايجي يضع الزليج (صورة توضيحية)', 'Carreleur posant du carrelage (photo d’illustration)'],
+  'ai/platrier': ['جبّاس أثناء العمل (صورة توضيحية)', 'Plâtrier (gebs) au travail (photo d’illustration)'],
+  'ai/aluminium': ['تركيب الألمنيوم والزجاج (صورة توضيحية)', 'Pose de menuiserie aluminium et vitrage (photo d’illustration)'],
+  'ai/ferronnier': ['حدّاد يلحم (صورة توضيحية)', 'Ferronnier en train de souder (photo d’illustration)'],
+  'ai/etancheite': ['أشغال العزل المائي على سطح (صورة توضيحية)', 'Travaux d’étanchéité sur un toit-terrasse (photo d’illustration)'],
+  'ai/electromenager': ['تقني يصلح جهازاً منزلياً (صورة توضيحية)', 'Technicien réparant un appareil électroménager (photo d’illustration)'],
+  'ai/jardinier': ['بستاني أثناء العمل (صورة توضيحية)', 'Jardinier entretenant un jardin (photo d’illustration)'],
+  'ai/menage': ['عاملة تنظيف في منزل (صورة توضيحية)', 'Ménage et nettoyage d’un logement (photo d’illustration)'],
+  'ai/demenagement': ['عمال نقل الأثاث (صورة توضيحية)', 'Déménageurs transportant des meubles (photo d’illustration)'],
 };
+
+// Métier de chaque page « métier » (données structurées Service). Clé = fichier de hosting/.
+const TRADE = {
+  'plombier-tanger.html': ['السباكة', 'Plomberie'], 'electricien-tanger.html': ['الكهرباء', 'Électricité'],
+  'peintre-tanger.html': ['الصباغة', 'Peinture'], 'menuisier-tanger.html': ['النجارة', 'Menuiserie'],
+  'climatisation-tanger.html': ['التكييف', 'Climatisation'], 'serrurier-tanger.html': ['الأقفال', 'Serrurerie'],
+  'macon-tanger.html': ['البناء', 'Maçonnerie'], 'carreleur-tanger.html': ['الزليج والبلاط', 'Carrelage'],
+  'platrier-tanger.html': ['الجبس', 'Plâtre / Gebs'], 'aluminium-vitrerie-tanger.html': ['الألمنيوم والزجاج', 'Aluminium et vitrerie'],
+  'ferronnier-soudeur-tanger.html': ['الحدادة واللحام', 'Ferronnerie / Soudure'], 'etancheite-tanger.html': ['العزل المائي', 'Étanchéité'],
+  'reparation-electromenager-tanger.html': ['إصلاح الأجهزة المنزلية', 'Réparation électroménager'],
+  'jardinier-tanger.html': ['البستنة', 'Jardinage'], 'menage-tanger.html': ['التنظيف', 'Ménage'],
+  'demenagement-tanger.html': ['نقل الأثاث', 'Déménagement'],
+};
+
+// Réseaux officiels (schema.org « sameAs » : aide Google à relier la marque à ses comptes).
+const SAME_AS = ['https://www.facebook.com/share/1JTXPd9rnR/', 'https://www.instagram.com/hand.app.contact/', 'https://www.tiktok.com/@hand33213'];
+
+// Date de dernière modification d'un fichier de hosting/ (sitemap). Repli : aujourd'hui.
+function lastmod(file) {
+  try {
+    const d = execFileSync('git', ['log', '-1', '--format=%cs', '--', path.join('hosting', file)], { cwd: ROOT, encoding: 'utf8' }).trim();
+    return /^\d{4}-\d\d-\d\d$/.test(d) ? d : TODAY;
+  } catch { return TODAY; }
+}
 
 // Guide vidéo : titre, description, durée en secondes.
 const VIDEO = {
@@ -179,7 +215,9 @@ function localize(file, src, lang) {
   if (file === 'index.html') {
     graph.push(
       { '@type': 'Organization', '@id': SITE + '#org', name: 'Hand', alternateName: 'هاند', url: SITE, logo: SITE + 'icone.png',
-        email: 'hand.app.contact@gmail.com', address: { '@type': 'PostalAddress', addressLocality: 'Tanger', addressCountry: 'MA' } },
+        email: 'hand.app.contact@gmail.com', telephone: '+212675002124', sameAs: SAME_AS,
+        address: { '@type': 'PostalAddress', addressLocality: 'Tanger', addressCountry: 'MA' },
+        areaServed: { '@type': 'City', name: 'Tanger' } },
       { '@type': 'WebSite', '@id': SITE + '#site', name: 'Hand', url: SITE, inLanguage: ['ar', 'fr'], publisher: { '@id': SITE + '#org' } });
     h = h.replace('<link rel="icon"', '<link rel="preload" as="image" href="img/ai/hero.webp" fetchpriority="high">\n<link rel="icon"');
     const marks = [...h.matchAll(/<button[^>]*data-t="([\d.]+)"[^>]*>([\s\S]*?)<\/button>/g)]
@@ -197,6 +235,13 @@ function localize(file, src, lang) {
     const L = lang === 'ar' ? 0 : 1, parent = PAGE[file]?.parent;
     const crumbs = [['Hand', home], ...(parent ? [[CRUMB[parent][L], SITE + URL[lang][parent]]] : []), [CRUMB[file][L], self]];
     graph.push({ '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) });
+    if (TRADE[file]) {
+      const bg = /--bg:url\((img\/[\w/.-]+)\)/.exec(h)?.[1];
+      graph.push({ '@type': 'Service', name: CRUMB[file][L], serviceType: TRADE[file][L], description: desc, url: self, inLanguage: lang,
+        ...(bg ? { image: SITE + bg } : {}),
+        provider: { '@type': 'Organization', '@id': SITE + '#org', name: 'Hand', url: SITE },
+        areaServed: { '@type': 'City', name: lang === 'ar' ? 'طنجة' : 'Tanger' } });
+    }
     const date = PAGE[file]?.article;
     if (date) graph.push({ '@type': 'BlogPosting', headline: title, description: desc, inLanguage: lang, url: self, mainEntityOfPage: self,
       datePublished: date, dateModified: PAGE[file].modified || date, image: SITE + 'img/partage.jpg',
@@ -264,9 +309,9 @@ let sm = '';
 for (const file of Object.keys(URL.ar)) {
   const alts = ['ar', 'fr'].map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${SITE + URL[l][file]}"/>`).join('')
     + `<xhtml:link rel="alternate" hreflang="x-default" href="${SITE + URL.ar[file]}"/>`;
-  for (const l of ['ar', 'fr']) sm += `  <url><loc>${SITE + URL[l][file]}</loc><lastmod>${TODAY}</lastmod>${alts}</url>\n`;
+  for (const l of ['ar', 'fr']) sm += `  <url><loc>${SITE + URL[l][file]}</loc><lastmod>${lastmod(file)}</lastmod>${alts}</url>\n`;
 }
-for (const u of LEGAL) sm += `  <url><loc>${SITE + u}</loc><lastmod>${TODAY}</lastmod></url>\n`;
+for (const u of LEGAL) sm += `  <url><loc>${SITE + u}</loc><lastmod>${lastmod(u + '.html')}</lastmod></url>\n`;
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n'
   + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + sm + '</urlset>\n');
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nDisallow: /admin\nSitemap: ${SITE}sitemap.xml\n`);
