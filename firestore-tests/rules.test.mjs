@@ -916,6 +916,24 @@ test('liste « Prévenez-moi » : tout le monde s’inscrit, seul l’admin lit'
   await assertSucceeds(deleteDoc(doc(admin(), 'siteWaitlist/a')));
 });
 
+// ---------------- Notifications par e-mail (mot de passe d'application) ----------------
+test('config/mail : l’admin l’écrit, personne ne le relit', async () => {
+  await seedAdmin();
+  const anon = () => env.unauthenticatedContext().firestore();
+  const pw = (o = {}) => ({ appPassword: 'abcdefghijklmnop', updatedAt: serverTimestamp(), ...o });
+  await assertFails(setDoc(doc(anon(), 'config/mail'), pw()));
+  await assertFails(setDoc(doc(said(), 'config/mail'), pw()));
+  await assertFails(setDoc(doc(admin(), 'config/mail'), pw({ appPassword: 'court' })));
+  await assertFails(setDoc(doc(admin(), 'config/mail'), pw({ extra: 1 })));
+  await assertSucceeds(setDoc(doc(admin(), 'config/mail'), pw()));
+  await assertFails(getDoc(doc(admin(), 'config/mail')));
+  await assertFails(getDoc(doc(anon(), 'config/mail')));
+  await assertSucceeds(getDoc(doc(admin(), 'config/mailInfo')));
+  await assertFails(getDoc(doc(said(), 'config/mailInfo')));
+  await assertFails(setDoc(doc(admin(), 'config/mailInfo'), { lastError: 'x' }));
+  await assertFails(setDoc(doc(admin(), 'config/autre'), { a: 1 }));
+});
+
 // ---------------- Chiffres affichés sur le site ----------------
 test('chiffres du site : lus par tous, écrits par l’admin ; visites +1 seulement', async () => {
   await seedAdmin();

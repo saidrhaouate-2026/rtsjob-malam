@@ -814,6 +814,24 @@ service cloud.firestore {
     }
 
     // Tout le reste est fermé pour l'instant.
+    // ---------- config/mail : mot de passe d'application Gmail (notifications par e-mail) ----------
+    // Écrit par l'admin depuis la page admin ; personne ne le relit (seules les Cloud Functions y accèdent).
+    match /config/mail {
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['appPassword', 'updatedAt'])
+        && request.resource.data.appPassword is string
+        && request.resource.data.appPassword.size() >= 16
+        && request.resource.data.appPassword.size() <= 40
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+      allow read: if false;
+    }
+    // config/mailInfo : état des envois d'e-mails, écrit par les Cloud Functions, lu par l'admin.
+    match /config/mailInfo {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
