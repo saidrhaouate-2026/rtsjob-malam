@@ -1,7 +1,7 @@
 /* Admin Hand — couleurs simples (bleu, jaune, vert, rouge) + boutons « Voir le site » et « Retour en haut ».
    Chargé après admin-moderne.js : ne fait que surcharger ses couleurs, sans rien changer à son fonctionnement. */
 (() => {
-  const BLEU = '#2563EB', JAUNE = '#FACC15', VERT = '#16A34A', ROUGE = '#DC2626', TEXTE_JAUNE = '#1F2937';
+  const BLEU = '#3B82F6', JAUNE = '#FACC15', VERT = '#16A34A', ROUGE = '#EF4444', TEXTE_JAUNE = '#1F2937';
 
   const css = document.createElement('style');
   css.id = 'hm-couleurs';
@@ -42,7 +42,7 @@
     background:${BLEU};color:#fff;font-size:22px;font-weight:800;cursor:pointer;box-shadow:0 10px 24px -10px rgba(15,23,42,.6);
     opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .2s,transform .2s}
   #hm-haut.on{opacity:1;pointer-events:auto;transform:none}
-  #hm-haut:hover{background:#1D4ED8}
+  #hm-haut:hover{background:#60A5FA}
   /* Survol : changement net quand la souris passe sur un bouton */
   .tabs button,.hm-k,.hm-t,#refresh,#hm-export,#logout,.hm-site,.hm-ib{transition:background .15s,color .15s,transform .15s,box-shadow .15s,filter .15s!important}
   .tabs button:not(.on):hover{background:#FFFFFF!important;color:${BLEU}!important;font-weight:700;transform:translateX(4px)}
@@ -50,15 +50,18 @@
   .tabs button.on:hover{background:#FDE047!important}
   .hm-k:hover{transform:translateY(-4px) scale(1.02)!important;filter:brightness(1.08)!important;box-shadow:0 16px 28px -12px rgba(15,23,42,.55)!important;outline:3px solid #FFFFFF;outline-offset:-3px}
   .hm-t:hover{transform:translateY(-3px)!important;box-shadow:0 0 0 2px ${BLEU},0 12px 22px -12px rgba(15,23,42,.4)!important}
-  #refresh:hover{background:#1D4ED8!important;transform:translateY(-2px)}
-  #hm-export:hover{background:#15803D!important;transform:translateY(-2px)}
+  #refresh:hover{background:#60A5FA!important;transform:translateY(-2px)}
+  #hm-export:hover{background:#22C55E!important;transform:translateY(-2px)}
   #logout:hover{background:${ROUGE}!important;color:#fff!important;transform:translateY(-2px)}
   .tabs .hm-site:hover{background:#FFFFFF!important;color:${BLEU}!important;filter:none;transform:translateY(-2px)}
   .hm-ib:hover{background:${JAUNE}!important;transform:translateY(-2px)}
   #hm-haut:hover{transform:translateY(-3px)}
   /* Les cartes sont des boutons : la règle générale « button:hover » de la page les peindrait en blanc */
   .hm-k:hover{background:linear-gradient(135deg,var(--c1),var(--c2))!important;color:#fff}
-  .hm-k:nth-child(4n+2):hover{color:${TEXTE_JAUNE}!important}`;
+  .hm-k:nth-child(4n+2):hover{color:${TEXTE_JAUNE}!important}
+  /* Écriture noire sur les boutons et les cartes de couleur (le menu de gauche reste en blanc sur bleu foncé) */
+  .hm-k,.hm-k *,.hm-k:hover,.hm-k:hover *{color:#111827!important}
+  #refresh,#refresh:hover,#hm-export,#hm-export:hover,#hm-haut,#hm-haut:hover,#logout,#logout:hover{color:#111827!important}`;
   document.head.appendChild(css);
 
   // « Voir le site » tout en haut du menu de gauche, sous « Hand Admin » (repli : dans l'en-tête)
