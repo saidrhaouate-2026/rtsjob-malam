@@ -61,3 +61,14 @@
 6. **iOS** (plus tard) : compte Apple Developer, fichier `GoogleService-Info.plist`, publication App Store.
 7. Après le lancement : améliorations proposées (profil artisan, prix habituel, demande urgente),
    plan de lancement dans le document « Hand – Plan de lancement et feuille de route ».
+
+## Idées en réflexion (pas encore décidées)
+
+- **Hand × RTSJOB** (idée du porteur, 13/12) : RTSJOB est une vraie société d'entretien de bâtiment et
+  d'aménagement, avec un bureau. Idée : la faire apparaître sur le site comme partenaire pour les gros
+  chantiers (rénovation complète, aménagement), par exemple une page « Projets de rénovation ».
+  - Garder la séparation : Hand = petits travaux par des artisans indépendants ; RTSJOB = chantiers
+    trop gros pour un seul artisan, pour que les artisans ne la voient pas comme une concurrente.
+  - Avantage : confiance (vraie société, vrai bureau), utile aussi pour la fiche Google Business.
+  - Moment conseillé : quand assez d'artisans seront inscrits.
+  - **Statut : le porteur y réfléchit encore. Ne rien construire sans sa décision.**
