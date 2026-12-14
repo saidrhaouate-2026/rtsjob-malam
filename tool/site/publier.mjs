@@ -314,6 +314,15 @@ if (fs.existsSync(nf)) {
   fs.writeFileSync(nf, h);
 }
 
+// Page admin : ses scripts sont gardés 1 an en cache, donc on ajoute ?v=empreinte
+// pour que chaque nouvelle version arrive tout de suite dans le navigateur.
+const adm = path.join(OUT, 'admin.html');
+if (fs.existsSync(adm)) {
+  let h = fs.readFileSync(adm, 'utf8');
+  h = h.replace(/src="(admin-[\w-]+\.js)"/g, (m, f) => fs.existsSync(path.join(SRC, f)) ? `src="${f}?v=${hash(f)}"` : m);
+  fs.writeFileSync(adm, h);
+}
+
 let sm = '';
 for (const file of Object.keys(URL.ar)) {
   const alts = ['ar', 'fr'].map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${SITE + URL[l][file]}"/>`).join('')

@@ -130,3 +130,59 @@ document.querySelectorAll('.filt').forEach((box) => {
     cat = b.dataset.f; chips.forEach((c) => { const on = c === b; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); }); apply();
   }));
 });
+
+// ---------- Page Contact : la carte d'illustration devient une vraie carte au clic
+// Leaflet (hébergé sur le site) + fond OpenStreetMap. Chargés seulement au clic.
+// La position du visiteur reste dans son navigateur : rien n'est envoyé à Hand.
+const amapBtn = document.querySelector('.amap-open');
+if (amapBtn) {
+  const AR = document.documentElement.lang === 'ar';
+  const T = AR ? {
+    locate: 'حدّد موقعي', locating: 'جارٍ تحديد موقعك…', me: 'أنت هنا', denied: 'تعذّر تحديد موقعك. يمكنك تحريك الخريطة يدوياً.',
+    note: 'تظهر في تطبيق Hand أسماء الحرفيين المتاحين حولك وأسعارهم. هذه الخريطة تبيّن منطقة البحث (5 كم).', err: 'تعذّر تحميل الخريطة.',
+  } : {
+    locate: 'Me localiser', locating: 'Recherche de votre position…', me: 'Vous êtes ici', denied: 'Position introuvable. Vous pouvez déplacer la carte à la main.',
+    note: 'Dans l’application Hand, les artisans disponibles autour de vous s’affichent avec leur prix. Cette carte montre la zone de recherche (5 km).', err: 'Impossible de charger la carte.',
+  };
+  const load = (tag, attrs) => new Promise((ok, ko) => {
+    const e = Object.assign(document.createElement(tag), attrs);
+    e.onload = ok; e.onerror = ko; document.head.appendChild(e);
+  });
+  amapBtn.addEventListener('click', async () => {
+    const box = document.createElement('div');
+    box.className = 'amap-live';
+    box.innerHTML = `<div class="amap-map" dir="ltr"></div><div class="amap-bar"><button type="button" class="amap-loc">${T.locate}</button><span class="amap-msg" aria-live="polite"></span></div><p class="amap-note">${T.note}</p>`;
+    amapBtn.replaceWith(box);
+    const msg = box.querySelector('.amap-msg');
+    try {
+      await Promise.all([
+        load('link', { rel: 'stylesheet', href: '/vendor/leaflet/leaflet.css' }),
+        window.L ? 0 : load('script', { src: '/vendor/leaflet/leaflet.js' }),
+      ]);
+    } catch { msg.textContent = T.err; return; }
+    const L = window.L, TANGER = [35.7595, -5.834];
+    const map = L.map(box.querySelector('.amap-map'), { scrollWheelZoom: false }).setView(TANGER, 13);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(map);
+    let me, zone;
+    const show = (ll) => {
+      me && me.remove(); zone && zone.remove();
+      zone = L.circle(ll, { radius: 5000, color: '#2563EB', weight: 2, dashArray: '6 7', fillColor: '#2563EB', fillOpacity: 0.07 }).addTo(map);
+      me = L.circleMarker(ll, { radius: 9, color: '#fff', weight: 3, fillColor: '#2563EB', fillOpacity: 1 }).addTo(map).bindTooltip(T.me);
+      map.fitBounds(zone.getBounds(), { padding: [10, 10] });
+    };
+    show(TANGER);
+    const locBtn = box.querySelector('.amap-loc');
+    locBtn.addEventListener('click', () => {
+      if (!navigator.geolocation) { msg.textContent = T.denied; return; }
+      msg.textContent = T.locating; locBtn.disabled = true;
+      navigator.geolocation.getCurrentPosition(
+        (p) => { msg.textContent = ''; locBtn.disabled = false; show([p.coords.latitude, p.coords.longitude]); },
+        () => { msg.textContent = T.denied; locBtn.disabled = false; },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
+      );
+    });
+    box.querySelector('.amap-map').focus?.();
+  });
+}

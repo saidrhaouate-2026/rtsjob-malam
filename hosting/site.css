@@ -543,3 +543,15 @@ footer .social a:hover{background:var(--blue);border-color:var(--blue);color:#ff
 .prose .afig{margin:6px 0 18px}
 .prose .afig img{display:block;width:100%;height:auto;border-radius:16px;background:#e6e1d6}
 .prose .afig figcaption{margin-top:8px;font-size:13px;color:var(--muted,#4D5A56)}
+/* Carte de la page Contact : bouton puis vraie carte */
+.amap-open{all:unset;display:block;position:relative;width:100%;cursor:pointer;border-radius:14px;overflow:hidden}
+.amap-open:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.amap-cta{position:absolute;left:50%;bottom:14px;translate:-50% 0;background:#17211E;color:#fff;font-weight:700;font-size:14px;border-radius:999px;padding:10px 18px;white-space:nowrap;box-shadow:0 8px 20px #17211E40;transition:transform .2s}
+.amap-open:hover .amap-cta{transform:scale(1.05)}
+.amap-map{height:340px;border-radius:14px;overflow:hidden;z-index:0}
+.amap-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+.amap-loc{min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.amap-loc:disabled{opacity:.6;cursor:wait}
+.amap-msg{font-size:14px;color:var(--muted)}
+.amap-note{margin:10px 0 0;font-size:14px;color:var(--muted)}
+.amap:has(.amap-live) .amap-leg,.amap:has(.amap-live)>p{display:none}
