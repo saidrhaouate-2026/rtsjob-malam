@@ -332,6 +332,6 @@ for (const file of Object.keys(URL.ar)) {
 for (const u of LEGAL) sm += `  <url><loc>${SITE + u}</loc><lastmod>${lastmod(u + '.html')}</lastmod></url>\n`;
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n'
   + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + sm + '</urlset>\n');
-fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nDisallow: /admin\nSitemap: ${SITE}sitemap.xml\n`);
+fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nDisallow: /admin\n# Fichiers techniques de Firebase (pas des pages)\nDisallow: /__/\nSitemap: ${SITE}sitemap.xml\n`);
 
 console.log('Site prêt dans dist-site/ :\n' + report.join('\n'));

@@ -42,6 +42,7 @@
 | Site | Article Conseils « Peinture : les nouvelles tendances 2027 » (AR/FR), 5 photos d'illustration générées avec Figma (fichier « Hand – photos article peinture »), filtre « Décoration » dans Conseils, validé par le porteur | 13/12 |
 | Site | Article Conseils « Grand ménage avant Ramadan » (AR/FR), 3 photos d'illustration (Figma), lié depuis la page ménage, validé par le porteur. Date de Ramadan donnée comme prévision (8 ou 9 février 2027) : à vérifier après l'annonce officielle | 13/12 |
 | Admin | Couleurs simples (bleu, jaune, vert, rouge) avec écriture noire, effet net au survol, bouton « Voir le site » en haut du menu, bouton « Retour en haut », titres du menu agrandis : fichier séparé hosting/admin-couleurs.js chargé après admin-moderne.js (surcharge les couleurs seulement), validé par le porteur | 13/12 |
+| Site | Search Console : « Page avec redirection » = variantes http/www de l'accueil, normal (rien à corriger). robots.txt bloque /__/ (fichiers Firebase explorés par Google). Sitemap renvoyé et indexation demandée pour les pages « Détectées / Explorées, non indexées » | 17/12 |
 | Google Cloud | Branding OAuth validé et publié (accueil, confidentialité et conditions sur handmaroc.com ; domaines autorisés malam-a1f50.web.app + handmaroc.com) | 13/12 |
 | Firebase Auth | handmaroc.com dans les domaines autorisés | 13/12 |
 | Google Cloud | Alerte de budget créée (projet en formule Blaze) | 13/12 |
