@@ -1,3 +1,5 @@
 User-agent: *
 Disallow: /admin
+# Fichiers techniques de Firebase (pas des pages)
+Disallow: /__/
 Sitemap: https://handmaroc.com/sitemap.xml

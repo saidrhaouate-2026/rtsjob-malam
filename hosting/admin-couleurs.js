@@ -71,7 +71,7 @@
     if (deja) { if (brand && brand.nextElementSibling !== deja) brand.after(deja); return !!brand; }
     if (!brand && !header) return false;
     const a = document.createElement('a');
-    a.className = 'hm-site'; a.href = '/fr'; a.target = '_blank'; a.rel = 'noopener';
+    a.className = 'hm-site'; a.href = '/'; a.target = '_blank'; a.rel = 'noopener';
     a.title = 'Ouvrir handmaroc.com dans un nouvel onglet';
     a.textContent = '🌐 Voir le site';
     brand ? brand.after(a) : header.querySelector('#who')?.before(a) ?? header.appendChild(a);
