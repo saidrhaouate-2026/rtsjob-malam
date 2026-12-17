@@ -33,13 +33,13 @@ const META = {
     ar: ['Hand – حرفي قريب منك في طنجة بالسعر الذي تختاره',
       'Hand تطبيق مجاني يربطك بحرفيين قريبين منك في طنجة: سبّاك، كهربائي، صبّاغ، نجّار، تقني تكييف. انشر طلبك، تصلك العروض في دقائق، واختر السعر المناسب.'],
     fr: ['Hand – Trouvez un artisan à Tanger au prix que vous choisissez',
-      'Plombier, électricien, peintre, menuisier à Tanger : publiez votre demande gratuitement sur Hand, recevez les offres des artisans proches en quelques minutes et choisissez.'],
+      'Plombier, électricien, peintre, menuisier à Tanger : publiez votre demande gratuitement sur Hand, recevez les offres des artisans proches et choisissez.'],
   },
   'clients.html': {
     ar: ['اطلب حرفياً في طنجة وقارن العروض – Hand',
       'تحتاج سبّاكاً أو كهربائياً أو صبّاغاً في طنجة؟ صف المشكلة في Hand، اقترح سعرك، قارن عروض الحرفيين القريبين منك واختر. التطبيق مجاني للزبائن.'],
     fr: ['Demander un artisan à Tanger et comparer les offres – Hand',
-      'Besoin d’un plombier, d’un électricien ou d’un peintre à Tanger ? Décrivez le problème sur Hand, proposez votre prix, comparez les offres des artisans proches et choisissez.'],
+      'Besoin d’un plombier, d’un électricien ou d’un peintre à Tanger ? Décrivez le problème sur Hand, proposez votre prix et comparez les offres des artisans proches.'],
   },
   'artisans.html': {
     ar: ['حرفي في طنجة؟ اعثر على زبائن قريبين منك – Hand',
@@ -49,15 +49,15 @@ const META = {
   },
   'avis.html': {
     ar: ['آراء مستعملي تطبيق Hand في طنجة',
-      'آراء حقيقية لزبائن وحرفيين استعملوا تطبيق Hand في طنجة. شاركنا رأيك أنت أيضاً.'],
+      'آراء حقيقية لزبائن وحرفيين استعملوا تطبيق Hand لطلب حرفي أو للعثور على زبائن في طنجة. اقرأ تجاربهم وشاركنا رأيك أنت أيضاً.'],
     fr: ['Avis des utilisateurs de l’application Hand à Tanger',
       'Avis réels de clients et d’artisans qui utilisent l’application Hand à Tanger. Donnez votre avis vous aussi.'],
   },
   'contact.html': {
-    ar: ['اتصل بفريق Hand',
-      'سؤال أو اقتراح أو شراكة؟ راسل فريق Hand، تطبيق الربط بين الزبائن والحرفيين في طنجة.'],
-    fr: ['Contacter l’équipe Hand',
-      'Une question, une idée ou un partenariat ? Écrivez à l’équipe Hand, l’application qui met en relation clients et artisans à Tanger.'],
+    ar: ['اتصل بفريق Hand – تطبيق الحرفيين في طنجة',
+      'سؤال أو اقتراح أو شراكة؟ راسل فريق Hand عبر واتساب أو البريد الإلكتروني أو الاستمارة. Hand تطبيق يربط الزبائن بالحرفيين في طنجة.'],
+    fr: ['Contacter l’équipe Hand – artisans à Tanger',
+      'Une question, une idée ou un partenariat ? Écrivez à l’équipe Hand par WhatsApp, e-mail ou formulaire : l’application qui relie clients et artisans à Tanger.'],
   },
 };
 const CRUMB = { 'clients.html': ['للزبائن', 'Clients'], 'artisans.html': ['للحرفيين', 'Artisans'], 'avis.html': ['الآراء', 'Avis'], 'contact.html': ['اتصل بنا', 'Contact'] };
@@ -171,6 +171,51 @@ function setTag(html, re, value, label) {
 const hash = (f) => crypto.createHash('md5').update(fs.readFileSync(path.join(SRC, f))).digest('hex').slice(0, 8);
 const VER = { 'site.css': hash('site.css'), 'site.js': hash('site.js') };
 
+// ---------------------------------------------------------------- vitesse (Core Web Vitals)
+// Taille réelle d'une image (PNG, JPEG, WebP), lue dans son en-tête, sans bibliothèque.
+const SIZE = {};
+function imgSize(rel) {
+  if (rel in SIZE) return SIZE[rel];
+  let r = null;
+  try {
+    const b = fs.readFileSync(path.join(SRC, rel));
+    if (b.readUInt32BE(0) === 0x89504e47) r = [b.readUInt32BE(16), b.readUInt32BE(20)];
+    else if (b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') {
+      const k = b.toString('ascii', 12, 16);
+      if (k === 'VP8 ') r = [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+      else if (k === 'VP8L') { const n = b.readUInt32LE(21); r = [(n & 0x3fff) + 1, ((n >> 14) & 0x3fff) + 1]; }
+      else if (k === 'VP8X') r = [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
+    } else if (b[0] === 0xff && b[1] === 0xd8) {
+      for (let i = 2; i < b.length - 9;) {
+        if (b[i] !== 0xff) { i++; continue; }
+        const m = b[i + 1];
+        if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) { r = [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)]; break; }
+        i += 2 + b.readUInt16BE(i + 2);
+      }
+    }
+  } catch { r = null; }
+  return (SIZE[rel] = r);
+}
+const FONT_CSS = /<link href="(https:\/\/fonts\.googleapis\.com\/css2\?[^"]+)" rel="stylesheet">/;
+function speed(h) {
+  // Logo : petite image WebP (6 Ko) au lieu du PNG 512 px (27 Ko). icone.png reste l'icône de partage.
+  h = h.replace(/(<img\b[^>]*\bsrc=")icone\.png"/g, '$1img/logo.webp"');
+  // Largeur et hauteur sur chaque image : la page ne « saute » plus pendant le chargement.
+  h = h.replace(/<img\b[^>]*>/g, (tag) => {
+    if (/\bwidth=/.test(tag) || /\bheight=/.test(tag)) return tag;
+    const src = /\bsrc="([^"?#:]+)"/.exec(tag)?.[1];
+    const wh = src && imgSize(src);
+    return wh ? tag.replace(/^<img/, `<img width="${wh[0]}" height="${wh[1]}"`) : tag;
+  });
+  // Grande photo du haut de page : chargée en priorité (élément le plus visible).
+  const bg = /<header\b[^>]*--bg:url\((img\/[\w/.-]+)\)/.exec(h)?.[1];
+  if (bg && !h.includes(`rel="preload" as="image" href="${bg}"`))
+    h = h.replace('<link rel="icon"', `<link rel="preload" as="image" href="${bg}" fetchpriority="high">\n<link rel="icon"`);
+  // Polices Google : chargées sans bloquer l'affichage du texte.
+  h = h.replace(FONT_CSS, (x, u) => `<link rel="preload" as="style" href="${u}" onload="this.onload=null;this.rel='stylesheet'">\n<noscript><link href="${u}" rel="stylesheet"></noscript>`);
+  return h;
+}
+
 // ---------------------------------------------------------------- une page dans une langue
 function localize(file, src, lang) {
   const other = lang === 'ar' ? 'fr' : 'ar';
@@ -250,6 +295,15 @@ function localize(file, src, lang) {
         provider: { '@type': 'Organization', '@id': SITE + '#org', name: 'Hand', url: SITE },
         areaServed: { '@type': 'City', name: lang === 'ar' ? 'طنجة' : 'Tanger' } });
     }
+    // Pages rubriques (Métiers, Conseils) : liste des pages qu'elles contiennent.
+    const kids = Object.keys(PAGE).filter((f) => PAGE[f].parent === file);
+    if (kids.length) graph.push({ '@type': 'CollectionPage', name: title, description: desc, url: self, inLanguage: lang,
+      mainEntity: { '@type': 'ItemList', numberOfItems: kids.length,
+        itemListElement: kids.map((f, i) => ({ '@type': 'ListItem', position: i + 1, name: CRUMB[f][L], url: SITE + URL[lang][f] })) } });
+    if (file === 'contact.html') graph.push({ '@type': 'ContactPage', name: title, url: self, inLanguage: lang,
+      mainEntity: { '@type': 'Organization', '@id': SITE + '#org', name: 'Hand', url: SITE,
+        contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', telephone: '+212675002124',
+          email: 'hand.app.contact@gmail.com', areaServed: 'MA', availableLanguage: ['ar', 'fr'] } } });
     const date = PAGE[file]?.article;
     if (date) graph.push({ '@type': 'BlogPosting', headline: title, description: desc, inLanguage: lang, url: self, mainEntityOfPage: self,
       datePublished: date, dateModified: PAGE[file].modified || date,
@@ -261,7 +315,7 @@ function localize(file, src, lang) {
   if (qa.length && file !== 'index.html') graph.push({ '@type': 'FAQPage', inLanguage: lang,
     mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
   const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('</', '<\\/');
-  return h.replace('</head>', `<script type="application/ld+json">${ld}</script>\n</head>`);
+  return speed(h.replace('</head>', `<script type="application/ld+json">${ld}</script>\n</head>`));
 }
 
 // ---------------------------------------------------------------- pages ajoutées (articles « Conseils »…)
@@ -311,7 +365,25 @@ if (fs.existsSync(nf)) {
   let h = fs.readFileSync(nf, 'utf8');
   if (!h.includes('name="robots"')) h = h.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">');
   for (const f of Object.keys(VER)) h = h.replaceAll(`"/${f}"`, `"/${f}?v=${VER[f]}"`).replaceAll(`"${f}"`, `"/${f}?v=${VER[f]}"`);
-  fs.writeFileSync(nf, h);
+  fs.writeFileSync(nf, speed(h));
+}
+
+// Pages légales et page « Télécharger » : aperçu au partage (Facebook, WhatsApp, X) + vitesse.
+for (const f of [...LEGAL, 'telecharger']) {
+  const p = path.join(OUT, f + '.html');
+  if (!fs.existsSync(p)) continue;
+  let h = fs.readFileSync(p, 'utf8');
+  const title = text(/<title>([\s\S]*?)<\/title>/.exec(h)?.[1] || 'Hand');
+  const desc = /<meta name="description" content="([^"]*)">/.exec(h)?.[1] || '';
+  const add = [];
+  if (!/rel="canonical"/.test(h)) add.push(`<link rel="canonical" href="${SITE + f}">`);
+  if (!/property="og:title"/.test(h)) add.push(`<meta property="og:title" content="${attr(title)}">`);
+  if (!/property="og:description"/.test(h) && desc) add.push(`<meta property="og:description" content="${desc}">`);
+  if (!/property="og:image"/.test(h)) add.push(`<meta property="og:image" content="${SITE}img/partage.jpg">`);
+  if (!/property="og:url"/.test(h)) add.push(`<meta property="og:url" content="${SITE + f}">`, '<meta property="og:type" content="website">', '<meta property="og:site_name" content="Hand">');
+  if (!/name="twitter:card"/.test(h)) add.push('<meta name="twitter:card" content="summary_large_image">');
+  if (add.length) h = h.replace('</head>', add.join('\n') + '\n</head>');
+  fs.writeFileSync(p, speed(h));
 }
 
 // Page admin : ses scripts sont gardés 1 an en cache, donc on ajoute ?v=empreinte
