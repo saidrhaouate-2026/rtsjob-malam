@@ -36,10 +36,10 @@ const META = {
       'Plombier, électricien, peintre, menuisier à Tanger : publiez votre demande gratuitement sur Hand, recevez les offres des artisans proches et choisissez.'],
   },
   'clients.html': {
-    ar: ['اطلب حرفياً في طنجة وقارن العروض – Hand',
-      'تحتاج سبّاكاً أو كهربائياً أو صبّاغاً في طنجة؟ صف المشكلة في Hand، اقترح سعرك، قارن عروض الحرفيين القريبين منك واختر. التطبيق مجاني للزبائن.'],
-    fr: ['Demander un artisan à Tanger et comparer les offres – Hand',
-      'Besoin d’un plombier, d’un électricien ou d’un peintre à Tanger ? Décrivez le problème sur Hand, proposez votre prix et comparez les offres des artisans proches.'],
+    ar: ['اطلب حرفياً في طنجة دون عناء: دليل الزبون – Hand',
+      'كيف تطلب حرفياً في طنجة عبر Hand: صف المشكلة، اقترح سعراً أو لا، قارن عروض الحرفيين القريبين، تابع وصول الحرفي، وادفع نقداً.'],
+    fr: ['Trouver un artisan à Tanger sans chercher : guide client – Hand',
+      'Comment demander un artisan à Tanger sur Hand : décrire le problème, proposer ou non un prix, comparer les offres, suivre l’arrivée, payer en espèces.'],
   },
   'artisans.html': {
     ar: ['حرفي في طنجة؟ اعثر على زبائن قريبين منك – Hand',
@@ -48,10 +48,10 @@ const META = {
       'Plombier, électricien, peintre ou menuisier à Tanger ? Inscrivez-vous gratuitement sur Hand, recevez les demandes des clients proches et proposez votre prix.'],
   },
   'avis.html': {
-    ar: ['آراء مستعملي تطبيق Hand في طنجة',
-      'آراء حقيقية لزبائن وحرفيين استعملوا تطبيق Hand لطلب حرفي أو للعثور على زبائن في طنجة. اقرأ تجاربهم وشاركنا رأيك أنت أيضاً.'],
-    fr: ['Avis des utilisateurs de l’application Hand à Tanger',
-      'Avis réels de clients et d’artisans qui utilisent l’application Hand à Tanger. Donnez votre avis vous aussi.'],
+    ar: ['آراء Hand: كيف تعمل التقييمات وكيف تشارك رأيك',
+      'في Hand، يقيّم الزبون والحرفي كلٌّ منهما الآخر بعد كل تدخل مكتمل، رأي واحد لكل تدخل ودون آراء مزيفة. اعرف كيف تعمل الآراء وشاركنا رأيك.'],
+    fr: ['Avis sur Hand : comment marchent les notes et les avis',
+      'Sur Hand, client et artisan se notent après chaque intervention terminée : un avis par intervention, aucun faux avis. Comment ça marche, et donnez le vôtre.'],
   },
   'contact.html': {
     ar: ['اتصل بفريق Hand – تطبيق الحرفيين في طنجة',
