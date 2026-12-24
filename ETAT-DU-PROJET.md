@@ -51,6 +51,7 @@
 | Firebase Auth | handmaroc.com dans les domaines autorisés | 13/12 |
 | Google Cloud | Alerte de budget créée (projet en formule Blaze) | 13/12 |
 | Play Console | Site web de la fiche = https://handmaroc.com (d'après le porteur) | — |
+| E-mails du site | Chaque message Contact et chaque inscription « Prévenez-moi » est envoyé à hand.app.contact@gmail.com (Cloud Functions + nodemailer). Validation en deux étapes activée sur ce compte ; mot de passe d'application « Site Hand » collé par le porteur dans l'admin (config/mail, jamais lisible). Test réussi le 24/12 | 24/12 |
 
 ## À faire
 
