@@ -231,19 +231,21 @@ function localize(file, src, lang) {
   h = setTag(h, /<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${attr(desc)}">`, 'og:description');
   h = h.replace(/<meta name="claude:search" content="[^"]*">\n?/, '');
   h = h.replace(/<meta name="hand:[\w-]+" content="[^"]*">\n?/g, '');
+  const solo = ONLY[file];
   h = setTag(h, /<link rel="canonical" href="[^"]*">/, [
     `<link rel="canonical" href="${self}">`,
-    `<link rel="alternate" hreflang="ar" href="${SITE + URL.ar[file]}">`,
-    `<link rel="alternate" hreflang="fr" href="${SITE + URL.fr[file]}">`,
-    `<link rel="alternate" hreflang="x-default" href="${SITE + URL.ar[file]}">`,
+    ...(solo ? [] : [
+      `<link rel="alternate" hreflang="ar" href="${SITE + URL.ar[file]}">`,
+      `<link rel="alternate" hreflang="fr" href="${SITE + URL.fr[file]}">`,
+      `<link rel="alternate" hreflang="x-default" href="${SITE + URL.ar[file]}">`]),
     `<meta property="og:url" content="${self}">`,
     `<meta property="og:locale" content="${lang === 'ar' ? 'ar_MA' : 'fr_MA'}">`,
-    `<meta property="og:locale:alternate" content="${lang === 'ar' ? 'fr_MA' : 'ar_MA'}">`,
+    ...(solo ? [] : [`<meta property="og:locale:alternate" content="${lang === 'ar' ? 'fr_MA' : 'ar_MA'}">`]),
   ].join('\n'), 'canonical');
 
   // Bouton de langue → lien vers la même page dans l'autre langue.
   h = setTag(h, /<button class="lang" id="lang"[^>]*>[\s\S]*?<\/button>/,
-    `<a class="lang" id="lang" href="${URL[other][file] || './'}" hreflang="${other}" lang="${other}" aria-label="${lang === 'ar' ? 'Français' : 'العربية'}"><span class="l-long">${lang === 'ar' ? 'Français' : 'العربية'}</span><span class="l-short" aria-hidden="true">${lang === 'ar' ? 'FR' : 'عربي'}</span></a>`, 'bouton de langue');
+    `<a class="lang" id="lang" href="${(solo ? URL[other][PAGE[file].parent || 'index.html'] : URL[other][file]) || './'}" hreflang="${other}" lang="${other}" aria-label="${lang === 'ar' ? 'Français' : 'العربية'}"><span class="l-long">${lang === 'ar' ? 'Français' : 'العربية'}</span><span class="l-short" aria-hidden="true">${lang === 'ar' ? 'FR' : 'عربي'}</span></a>`, 'bouton de langue');
 
   // Liens internes : adresses propres, dans la même langue.
   h = h.replace(/href="([\w-]+)\.html(#[^"]*)?"/g, (x, base, frag = '') => {
@@ -296,7 +298,7 @@ function localize(file, src, lang) {
         areaServed: { '@type': 'City', name: lang === 'ar' ? 'طنجة' : 'Tanger' } });
     }
     // Pages rubriques (Métiers, Conseils) : liste des pages qu'elles contiennent.
-    const kids = Object.keys(PAGE).filter((f) => PAGE[f].parent === file);
+    const kids = Object.keys(PAGE).filter((f) => PAGE[f].parent === file && (!ONLY[f] || ONLY[f] === lang));
     if (kids.length) graph.push({ '@type': 'CollectionPage', name: title, description: desc, url: self, inLanguage: lang,
       mainEntity: { '@type': 'ItemList', numberOfItems: kids.length,
         itemListElement: kids.map((f, i) => ({ '@type': 'ListItem', position: i + 1, name: CRUMB[f][L], url: SITE + URL[lang][f] })) } });
@@ -328,6 +330,9 @@ function localize(file, src, lang) {
 //                <meta name="hand:modifie" content="2027-01-20">     (date de mise à jour)
 // Adresses : conseils.html → /conseils (arabe) et /fr-conseils (français).
 const PAGE = {};
+// Page dans une seule langue : <meta name="hand:langues" content="fr"> (balises -ar inutiles).
+// Pas de page arabe, pas de hreflang ; le bouton de langue mène à la rubrique dans l'autre langue.
+const ONLY = {};
 const metaOf = (h, n) => {
   const v = new RegExp(`<meta name="hand:${n}" content="([^"]*)">`).exec(h)?.[1];
   return v && v.replace(/&(#?\w+);/g, (x, e) => ENT[e] ?? x);
@@ -336,12 +341,14 @@ for (const f of fs.readdirSync(SRC).filter((x) => x.endsWith('.html')).sort()) {
   const h = fs.readFileSync(path.join(SRC, f), 'utf8');
   const tf = metaOf(h, 'titre-fr');
   if (!tf || META[f]) continue;
-  const need = ['titre-ar', 'desc-ar', 'desc-fr'].filter((n) => !metaOf(h, n));
+  const solo = metaOf(h, 'langues') === 'fr';
+  const need = (solo ? ['desc-fr'] : ['titre-ar', 'desc-ar', 'desc-fr']).filter((n) => !metaOf(h, n));
   if (need.length) throw new Error(`${f} : balise hand:${need.join(', hand:')} manquante`);
   const base = f.slice(0, -5);
-  URL.ar[f] = base; URL.fr[f] = 'fr-' + base;
-  META[f] = { ar: [metaOf(h, 'titre-ar'), metaOf(h, 'desc-ar')], fr: [tf, metaOf(h, 'desc-fr')] };
-  CRUMB[f] = [metaOf(h, 'fil-ar') || META[f].ar[0], metaOf(h, 'fil-fr') || tf];
+  if (solo) ONLY[f] = 'fr';
+  URL.ar[f] = solo ? 'fr-' + base : base; URL.fr[f] = 'fr-' + base;
+  META[f] = { ar: solo ? [tf, metaOf(h, 'desc-fr')] : [metaOf(h, 'titre-ar'), metaOf(h, 'desc-ar')], fr: [tf, metaOf(h, 'desc-fr')] };
+  CRUMB[f] = [metaOf(h, 'fil-ar') || metaOf(h, 'fil-fr') || META[f].ar[0], metaOf(h, 'fil-fr') || tf];
   PAGE[f] = { parent: metaOf(h, 'parent'), article: metaOf(h, 'article'), modified: metaOf(h, 'modifie') };
 }
 for (const [f, p] of Object.entries(PAGE)) if (p.parent && !URL.ar[p.parent]) throw new Error(`${f} : rubrique ${p.parent} inconnue`);
@@ -352,7 +359,9 @@ fs.cpSync(SRC, OUT, { recursive: true });
 const report = [];
 for (const file of Object.keys(URL.ar)) {
   const src = fs.readFileSync(path.join(SRC, file), 'utf8');
-  for (const lang of ['ar', 'fr']) {
+  // Page en une seule langue : la copie brute (adresse sans « fr- ») ne doit pas être publiée.
+  if (ONLY[file]) fs.rmSync(path.join(OUT, file), { force: true });
+  for (const lang of ONLY[file] ? [ONLY[file]] : ['ar', 'fr']) {
     const name = (URL[lang][file] || 'index') + '.html';
     const html = localize(file, src, lang);
     fs.writeFileSync(path.join(OUT, name), html);
@@ -397,6 +406,7 @@ if (fs.existsSync(adm)) {
 
 let sm = '';
 for (const file of Object.keys(URL.ar)) {
+  if (ONLY[file]) { sm += `  <url><loc>${SITE + URL[ONLY[file]][file]}</loc><lastmod>${lastmod(file)}</lastmod></url>\n`; continue; }
   const alts = ['ar', 'fr'].map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${SITE + URL[l][file]}"/>`).join('')
     + `<xhtml:link rel="alternate" hreflang="x-default" href="${SITE + URL.ar[file]}"/>`;
   for (const l of ['ar', 'fr']) sm += `  <url><loc>${SITE + URL[l][file]}</loc><lastmod>${lastmod(file)}</lastmod>${alts}</url>\n`;

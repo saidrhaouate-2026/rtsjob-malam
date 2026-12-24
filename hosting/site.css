@@ -555,3 +555,10 @@ footer .social a:hover{background:var(--blue);border-color:var(--blue);color:#ff
 .amap-msg{font-size:14px;color:var(--muted)}
 .amap-note{margin:10px 0 0;font-size:14px;color:var(--muted)}
 .amap:has(.amap-live) .amap-leg,.amap:has(.amap-live)>p{display:none}
+
+/* Tableaux dans les articles (défilent sur téléphone) */
+.prose .tbl{overflow-x:auto;margin:16px 0}
+.prose table{border-collapse:collapse;width:100%;min-width:520px;font-size:16px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.prose th,.prose td{text-align:start;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+.prose th{font-weight:800}
+.prose tr:last-child td{border-bottom:0}
