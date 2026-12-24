@@ -57,7 +57,7 @@
 
 1. **Play Console** : vérifier que les règles de confidentialité = https://handmaroc.com/confidentialite
    et que la suppression du compte = https://handmaroc.com/suppression-compte.
-2. **Test fermé** (13/12 : 5 testeurs inscrits sur 12 ; viser 15–20) : 12 testeurs pendant 14 jours de suite, puis demander l'accès à la production
+2. **Test fermé** (24/12 : 2 inscrits affichés. Cause trouvée : les testeurs avaient reçu le lien du test INTERNE (play.google.com/apps/internaltest/…), qui ne compte pas. Bon lien du test fermé : https://play.google.com/apps/testing/ma.rtsjob.malem → « Become a tester », sans désinstaller. Le porteur l'a fait le 24/12 ; vérifier le compteur le 25–26/12 ; viser 15–20) : 12 testeurs pendant 14 jours de suite, puis demander l'accès à la production
    (décision du porteur ; le compte de service n'envoie que sur les pistes de test).
 3. **LWS** : activer le renouvellement automatique de handmaroc.com.
 4. **Le jour du lancement public** :
