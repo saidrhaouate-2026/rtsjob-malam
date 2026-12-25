@@ -51,18 +51,19 @@
 | Firebase Auth | handmaroc.com dans les domaines autorisés | 13/12 |
 | Google Cloud | Alerte de budget créée (projet en formule Blaze) | 13/12 |
 | Play Console | Site web de la fiche = https://handmaroc.com (d'après le porteur) | — |
+| E-mails du site | Chaque message Contact et chaque inscription « Prévenez-moi » est envoyé à hand.app.contact@gmail.com (Cloud Functions + nodemailer). Validation en deux étapes activée sur ce compte ; mot de passe d'application « Site Hand » collé par le porteur dans l'admin (config/mail, jamais lisible). Test réussi le 24/12 | 24/12 |
 
 ## À faire
 
 1. **Play Console** : vérifier que les règles de confidentialité = https://handmaroc.com/confidentialite
    et que la suppression du compte = https://handmaroc.com/suppression-compte.
-2. **Test fermé** (13/12 : 5 testeurs inscrits sur 12 ; viser 15–20) : 12 testeurs pendant 14 jours de suite, puis demander l'accès à la production
+2. **Test fermé** : **12 testeurs inscrits atteints le 24/12** (cause du retard : lien du test INTERNE envoyé au début ; bon lien https://play.google.com/apps/testing/ma.rtsjob.malem). Les 14 jours de suite courent depuis le 24/12 → demande de production possible vers le **7/01/2027**, si le nombre reste ≥ 12 (viser 15–20). Ensuite : aider à répondre aux questions de Google ; la mise en production reste la décision du porteur
    (décision du porteur ; le compte de service n'envoie que sur les pistes de test).
 3. **LWS** : activer le renouvellement automatique de handmaroc.com.
 4. **Le jour du lancement public** :
    - remettre les boutons « Télécharger sur Google Play » sur le site (aujourd'hui « Bientôt ») ;
    - le porteur prévient les personnes de la liste « Prévenez-moi », puis la supprime (promis sur le site).
-5. **Prochaine version de l'application (après validation, APK de test d'abord)** : liens internes
+5. **Prochaine version de l'application (après validation, APK de test d'abord)** : liens internes ; **position de l'artisan mise à jour automatiquement** (à l'ouverture et toutes les quelques minutes quand l'appli est ouverte) : aujourd'hui elle n'est enregistrée qu'au passage à « Disponible », d'où des demandes non reçues quand l'artisan a changé de quartier (constaté le 25/12 : 3 téléphones artisans, 16 métiers, demande visible seulement après Hors ligne → Disponible). En attendant : consigne aux artisans de refaire Hors ligne → Disponible en changeant de quartier
    vers handmaroc.com au lieu de malam-a1f50.web.app (`lib/features/invite/presentation/invite.dart`,
    `lib/features/profile/domain/app_user.dart`, `lib/features/profile/presentation/profile_form_screen.dart`,
    `test/features/requests/new_request_flow_test.dart`). En attendant, la redirection les fait marcher.
