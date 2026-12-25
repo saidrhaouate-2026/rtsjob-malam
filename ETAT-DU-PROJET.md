@@ -63,7 +63,7 @@
 4. **Le jour du lancement public** :
    - remettre les boutons « Télécharger sur Google Play » sur le site (aujourd'hui « Bientôt ») ;
    - le porteur prévient les personnes de la liste « Prévenez-moi », puis la supprime (promis sur le site).
-5. **Prochaine version de l'application (après validation, APK de test d'abord)** : liens internes
+5. **Prochaine version de l'application (après validation, APK de test d'abord)** : liens internes ; **position de l'artisan mise à jour automatiquement** (à l'ouverture et toutes les quelques minutes quand l'appli est ouverte) : aujourd'hui elle n'est enregistrée qu'au passage à « Disponible », d'où des demandes non reçues quand l'artisan a changé de quartier (constaté le 25/12 : 3 téléphones artisans, 16 métiers, demande visible seulement après Hors ligne → Disponible). En attendant : consigne aux artisans de refaire Hors ligne → Disponible en changeant de quartier
    vers handmaroc.com au lieu de malam-a1f50.web.app (`lib/features/invite/presentation/invite.dart`,
    `lib/features/profile/domain/app_user.dart`, `lib/features/profile/presentation/profile_form_screen.dart`,
    `test/features/requests/new_request_flow_test.dart`). En attendant, la redirection les fait marcher.
