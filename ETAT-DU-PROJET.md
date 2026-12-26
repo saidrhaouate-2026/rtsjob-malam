@@ -58,7 +58,7 @@
 
 1. **Play Console** : vérifier que les règles de confidentialité = https://handmaroc.com/confidentialite
    et que la suppression du compte = https://handmaroc.com/suppression-compte.
-2. **Test fermé** : **12 testeurs inscrits atteints le 24/12** (cause du retard : lien du test INTERNE envoyé au début ; bon lien https://play.google.com/apps/testing/ma.rtsjob.malem). Les 14 jours de suite courent depuis le 24/12 → demande de production possible vers le **7/01/2027**, si le nombre reste ≥ 12 (viser 15–20). Ensuite : aider à répondre aux questions de Google ; la mise en production reste la décision du porteur
+2. **Test fermé** : **12 testeurs inscrits atteints le 24/12** (cause du retard : lien du test INTERNE envoyé au début ; bon lien https://play.google.com/apps/testing/ma.rtsjob.malem). Le 26/12 : redescendu à **10** (2 testeurs ont quitté) → les 14 jours devront probablement repartir du jour où l'on repasse à 12. Recruter jusqu'à 15–20 ; Play Console ne montre pas les noms (demander une capture du lien du test fermé à chacun). Ensuite : aider à répondre aux questions de Google ; la mise en production reste la décision du porteur
    (décision du porteur ; le compte de service n'envoie que sur les pistes de test).
 3. **LWS** : activer le renouvellement automatique de handmaroc.com.
 4. **Le jour du lancement public** :
